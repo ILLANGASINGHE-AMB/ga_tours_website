@@ -105,7 +105,7 @@ export default function FreightScroll() {
     };
 
     const span = () => {
-      const duration = Number.isFinite(clip.duration) && clip.duration > 0 ? clip.duration : 5.0;
+      const duration = Number.isFinite(clip.duration) && clip.duration > 0 ? clip.duration : 10.0;
       return Math.max(0, duration - 1 / 48);
     };
 
@@ -215,8 +215,14 @@ export default function FreightScroll() {
             playsInline
             preload="auto"
             poster={POSTER_SRC}
-            aria-label="Aerial view rising above a scenic train crossing the Sri Lankan highlands into the clouds"
+            aria-label="Aerial view of a train winding through misty Sri Lankan mountain forests seen through clouds"
           />
+          <div className={styles.cloudVeil} aria-hidden="true">
+            <div className={styles.cloudDriftMid} />
+            <div className={styles.cloudTopWisp} />
+            <div className={styles.cloudBottomBank} />
+            <div className={styles.cloudFrame} />
+          </div>
           <div className={styles.tint} />
         </div>
 

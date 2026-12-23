@@ -58,17 +58,124 @@
   display: block;
 }
 
+/* ---------- layered cloud veil: video appears seen through parting mountain clouds ---------- */
+.cloudVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cloudDriftMid,
+.cloudTopWisp,
+.cloudBottomBank {
+  position: absolute;
+  left: -14%;
+  width: 128%;
+  background-image: url('/images/ga-cloud-bank.webp');
+  background-repeat: repeat-x;
+  background-size: 76% 100%;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.cloudDriftMid {
+  top: 6%;
+  height: 88%;
+  opacity: 0.24;
+  filter: blur(16px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.75) 28%,
+    rgba(0, 0, 0, 0.55) 72%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.75) 28%,
+    rgba(0, 0, 0, 0.55) 72%,
+    transparent 100%
+  );
+  animation: gaCloudDriftRight 44s ease-in-out infinite alternate;
+}
+
+.cloudTopWisp {
+  top: -10%;
+  height: 54%;
+  opacity: 0.48;
+  filter: blur(10px);
+  transform-origin: top center;
+  transform: scaleY(-1);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 38%, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 38%, black 100%);
+  animation: gaCloudTopDrift 36s ease-in-out infinite alternate;
+}
+
+.cloudBottomBank {
+  bottom: -12%;
+  height: 60%;
+  opacity: 0.58;
+  filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 24%, black 60%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 24%, black 60%);
+  animation: gaCloudDriftLeft 32s ease-in-out infinite alternate;
+}
+
+.cloudFrame {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 62% 58% at 50% 50%,
+      rgba(255, 255, 255, 0) 24%,
+      rgba(235, 232, 228, 0.22) 60%,
+      rgba(226, 222, 221, 0.68) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(247, 217, 198, 0.26) 0%,
+      rgba(255, 255, 255, 0) 22%,
+      rgba(255, 255, 255, 0) 76%,
+      rgba(226, 222, 221, 0.48) 100%
+    );
+}
+
+@keyframes gaCloudDriftRight {
+  from { transform: translate3d(-4%, 0, 0) scale(1.04); }
+  to { transform: translate3d(5%, -2%, 0) scale(1.08); }
+}
+
+@keyframes gaCloudTopDrift {
+  from { transform: scaleY(-1) translate3d(3%, 0, 0); }
+  to { transform: scaleY(-1) translate3d(-4%, 2%, 0); }
+}
+
+@keyframes gaCloudDriftLeft {
+  from { transform: translate3d(4%, 0, 0); }
+  to { transform: translate3d(-4%, -2%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloudDriftMid,
+  .cloudTopWisp,
+  .cloudBottomBank {
+    animation: none;
+  }
+}
+
 .tint {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.18) 0%,
-    rgba(0, 0, 0, 0.1) 30%,
-    rgba(0, 0, 0, 0.08) 50%,
-    rgba(0, 0, 0, 0.12) 75%,
-    rgba(0, 0, 0, 0.18) 100%
+  background: radial-gradient(
+    ellipse 74% 70% at 50% 50%,
+    rgba(10, 14, 12, 0.28) 0%,
+    rgba(10, 14, 12, 0.16) 62%,
+    rgba(10, 14, 12, 0.08) 100%
   );
 }
 
