@@ -187,7 +187,7 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
         observer.unobserve(target);
       });
     }, { threshold:.08 });
-    destinationGrid.current?.querySelectorAll(".ga-card").forEach(el => observer.observe(el));
+    destinationGrid.current?.querySelectorAll(".ga-section-heading, .ga-card").forEach(el => observer.observe(el));
     return () => observer.disconnect();
   }, [filter]);
 

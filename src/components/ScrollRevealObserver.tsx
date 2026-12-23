@@ -8,6 +8,7 @@ const SKIP_SECTION_SELECTOR = [
   "[aria-labelledby='about-ga-tours-heading']",
   "[aria-labelledby='moments-gallery-title']",
   "[aria-labelledby='ga-services-title']",
+  "#destinations",
   "[data-no-reveal]",
   ".ga-hero",
 ].join(",");
