@@ -42,6 +42,20 @@ const vehiclesSchema = z.array(
   })
 ).refine((v) => new Set(v.map((x) => x.slug)).size === v.length && new Set(v.map((x) => x.id)).size === v.length, "Duplicate vehicle slug or id.");
 
+const gallerySchema = z.array(
+  z.object({
+    id: str(80).min(1),
+    title: str(120).min(1),
+    caption: str(400),
+    category: z.enum(["Vehicles", "Tourism", "Weddings", "Events", "Company"]),
+    image: assetPath,
+    alt: str(200),
+    featured: z.boolean(),
+    visible: z.boolean(),
+    order: z.number(),
+  })
+).refine((items) => new Set(items.map((x) => x.id)).size === items.length, "Duplicate gallery item id.");
+
 export const dynamic = "force-dynamic";
 
 export async function GET() {
@@ -96,6 +110,13 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: `vehicles.${i.path.join(".")}: ${i.message}` }, { status: 400 });
       }
       value = parsed.data;
+    } else if (body.section === "gallery") {
+      const parsed = gallerySchema.safeParse(value);
+      if (!parsed.success) {
+        const i = parsed.error.issues[0];
+        return NextResponse.json({ error: `gallery.${i.path.join(".")}: ${i.message}` }, { status: 400 });
+      }
+      value = parsed.data;
     }
 
     const db = await readDb();
@@ -117,6 +138,9 @@ export async function PATCH(request: Request) {
       revalidatePath("/rent-a-car");
       revalidatePath("/tourism");
       revalidatePath("/wedding-and-events");
+    } else if (body.section === "gallery") {
+      revalidatePath("/");
+      revalidatePath("/gallery");
     }
 
     const { users: _users, ...safeDb } = db;

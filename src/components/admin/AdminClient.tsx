@@ -15,8 +15,6 @@ import {
   ExternalLink,
   ArrowUp,
   ArrowDown,
-  Trash2,
-  Plus,
   ShieldCheck,
   Menu,
   X,
@@ -25,19 +23,17 @@ import { useAdminUi } from "@/components/admin/AdminUi";
 import { useSiteImage } from "@/components/SiteImagesProvider";
 import { ChangePasswordButton } from "@/components/admin/ChangePassword";
 import { FleetEditor } from "@/components/admin/FleetEditor";
+import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { ContentEditor } from "@/components/admin/ContentEditor";
 import { AppearanceEditor } from "@/components/admin/AppearanceEditor";
 import type {
   Database,
-  GalleryCategory,
-  GalleryItem,
   Vehicle,
 } from "@/types/cms";
 import {
   cn,
   formatDateTime,
   formatServiceName,
-  generateId,
 } from "@/lib/utils";
 
 type AdminData = Omit<Database, "users">;
@@ -59,7 +55,7 @@ export function AdminClient() {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
   const [barHidden, setBarHidden] = useState(false);
-  const { notify, confirmDelete } = useAdminUi();
+  const { notify } = useAdminUi();
   const siteImg = useSiteImage();
 
   // Login state
@@ -67,13 +63,6 @@ export function AdminClient() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginBusy, setLoginBusy] = useState(false);
-
-  // Gallery new item
-  const [newGalTitle, setNewGalTitle] = useState("");
-  const [newGalCaption, setNewGalCaption] = useState("");
-  const [newGalCat, setNewGalCat] = useState<GalleryCategory>("Vehicles");
-  const [newGalImage, setNewGalImage] = useState("/images/toyota-hiace.jpg");
-  const [showAddGal, setShowAddGal] = useState(false);
 
   async function loadAdmin() {
     setLoading(true);
@@ -617,134 +606,11 @@ export function AdminClient() {
 
         {/* GALLERY */}
         {tab === "gallery" && (
-          <div className="space-y-6">
-            {/* Title + add form stay pinned together (desktop); on phones they scroll normally to save space */}
-            <div className="max-lg:contents lg:sticky lg:top-0 lg:z-30 lg:-mx-8 lg:-mt-8 lg:border-b lg:border-border-soft lg:bg-surface lg:px-8 lg:pb-4 lg:pt-8 lg:space-y-3">
-              <div className="min-w-0 max-lg:sticky max-lg:top-[var(--bar,2.75rem)] max-lg:z-30 max-lg:-mx-5 max-lg:-mt-5 max-lg:border-b max-lg:border-border-soft max-lg:bg-surface/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur max-lg:transition-[top] max-lg:duration-200 sm:max-lg:-mx-8 sm:max-lg:px-8">
-                <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">Gallery Management</h1>
-                <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">Add, feature, hide, or remove approved fleet, tour, and wedding photos.</p>
-              </div>
-
-            <div className="rounded-2xl border border-border-soft bg-white">
-              <button
-                type="button"
-                onClick={() => setShowAddGal((o) => !o)}
-                aria-expanded={showAddGal}
-                className="flex w-full items-center justify-between px-4 py-3 text-left lg:hidden"
-              >
-                <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  <Plus className="h-4 w-4" /> Add new photo
-                </span>
-                <ArrowDown className={cn("h-4 w-4 text-ink-muted transition", showAddGal && "rotate-180")} />
-              </button>
-              <div className={cn("p-4 pt-2 lg:block lg:p-5", showAddGal ? "block" : "hidden")}>
-                <h2 className="mb-3 hidden text-xs font-bold uppercase tracking-wider text-ink-muted lg:block">Add Gallery Item</h2>
-                <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
-                  <input
-                    type="text"
-                    value={newGalTitle}
-                    onChange={(e) => setNewGalTitle(e.target.value)}
-                    placeholder="Title"
-                    className="col-span-2 rounded-xl border border-border-soft bg-surface px-3 py-2.5 text-base lg:col-span-1 lg:py-2 lg:text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={newGalCaption}
-                    onChange={(e) => setNewGalCaption(e.target.value)}
-                    placeholder="Caption"
-                    className="col-span-2 rounded-xl border border-border-soft bg-surface px-3 py-2.5 text-base lg:col-span-1 lg:py-2 lg:text-xs"
-                  />
-                  <select
-                    value={newGalCat}
-                    onChange={(e) => setNewGalCat(e.target.value as GalleryCategory)}
-                    className="rounded-xl border border-border-soft bg-surface px-3 py-2.5 text-base lg:py-2 lg:text-xs"
-                  >
-                    <option>Vehicles</option>
-                    <option>Tourism</option>
-                    <option>Weddings</option>
-                    <option>Events</option>
-                    <option>Company</option>
-                  </select>
-                  <select
-                    value={newGalImage}
-                    onChange={(e) => setNewGalImage(e.target.value)}
-                    aria-label="Image"
-                    className="rounded-xl border border-border-soft bg-surface px-3 py-2.5 text-base lg:order-last lg:col-span-2 lg:py-2 lg:text-xs"
-                  >
-                    <option value="/images/toyota-hiace.jpg">Toyota HiAce</option>
-                    <option value="/images/toyota-aqua.jpg">Toyota Aqua</option>
-                    <option value="/images/suzuki-wagon-r-01.jpg">Wagon R 01</option>
-                    <option value="/images/suzuki-wagon-r-02.jpg">Wagon R 02</option>
-                    <option value="/images/mercedes-benz-sedan.jpg">Mercedes-Benz Sedan</option>
-                    <option value="/images/toyota-prado.jpg">Toyota Prado</option>
-                    <option value="/images/tourism-highlands.jpg">Sri Lanka Highlands</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!newGalTitle.trim()) return;
-                      const item: GalleryItem = {
-                        id: generateId("gal"),
-                        title: newGalTitle.trim(),
-                        caption: newGalCaption.trim() || "Approved GA Tours photo",
-                        category: newGalCat,
-                        image: newGalImage,
-                        alt: newGalTitle.trim(),
-                        featured: true,
-                        visible: true,
-                        order: data.gallery.length + 1,
-                      };
-                      setNewGalTitle("");
-                      setNewGalCaption("");
-                      setShowAddGal(false);
-                      saveSection("gallery", [item, ...data.gallery], "Added new gallery photo.");
-                    }}
-                    className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest lg:col-span-1 lg:py-2 lg:text-xs"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add Photo
-                  </button>
-                </div>
-              </div>
-            </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {data.gallery.map((item) => (
-                <div key={item.id} className="overflow-hidden rounded-2xl border border-border-soft bg-white shadow-sm">
-                  <img src={item.image} alt={item.alt} className="aspect-[4/3] w-full object-cover" />
-                  <div className="p-4">
-                    <p className="text-[10px] font-bold uppercase text-accent-dark">{item.category}</p>
-                    <p className="font-serif text-lg font-semibold text-ink">{item.title}</p>
-                    <div className="mt-3 flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const updated = data.gallery.map((g) => (g.id === item.id ? { ...g, visible: !g.visible } : g));
-                          saveSection("gallery", updated, "Updated gallery visibility.");
-                        }}
-                        className="rounded-full border border-border-soft px-3 py-1 text-[11px] font-semibold"
-                      >
-                        {item.visible ? "Visible" : "Hidden"}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Delete photo"
-                        onClick={async () => {
-                          if (!(await confirmDelete({ title: "Delete this photo?", message: `"${item.title}" will be removed from the gallery.` }))) return;
-                          const updated = data.gallery.filter((g) => g.id !== item.id);
-                          saveSection("gallery", updated, "Photo deleted from gallery.");
-                        }}
-                        className="rounded-full p-1.5 text-red-600 hover:bg-red-50"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <GalleryEditor
+            items={data.gallery}
+            onChange={(gallery) => setData({ ...data, gallery })}
+            onSave={(gallery, summary) => saveSection("gallery", gallery, summary || "Gallery saved and live.")}
+          />
         )}
 
         {/* FEEDBACK */}
