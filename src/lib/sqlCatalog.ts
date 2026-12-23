@@ -1,0 +1,351 @@
+import { USE_SUPABASE, supabaseHeaders, supabaseUrl } from "@/lib/backend";
+import type {
+  DestinationEntry,
+  GalleryItem,
+  ServiceContent,
+  Vehicle,
+} from "@/types/cms";
+
+/**
+ * Supabase Postgres REST repository for the 4 normalized catalog tables:
+ *   - public.gallery_items
+ *   - public.vehicles
+ *   - public.services
+ *   - public.destinations
+ *
+ * Returns `null` when Supabase is disabled or when a table does not exist yet (404/PGRST205),
+ * allowing callers to fall back gracefully to site_data until `supabase/schema.sql` is run.
+ * Once a table exists, returns the exact database rows (even if empty — never resurrects hardcoded items).
+ */
+
+function isMissingTable(status: number, body: string): boolean {
+  if (status === 404) return true;
+  return body.includes("PGRST205") || body.includes("does not exist");
+}
+
+async function pgSelect<T>(table: string, query: string): Promise<T[] | null> {
+  if (!USE_SUPABASE) return null;
+  try {
+    const res = await fetch(`${supabaseUrl()}/rest/v1/${table}?${query}`, {
+      headers: supabaseHeaders(),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      if (isMissingTable(res.status, txt)) return null;
+      console.error(`Supabase SELECT ${table} failed (${res.status}):`, txt);
+      return null;
+    }
+    return (await res.json()) as T[];
+  } catch (err) {
+    console.error(`Supabase SELECT ${table} error:`, err);
+    return null;
+  }
+}
+
+async function pgSyncTable(
+  table: string,
+  pk: string,
+  rows: Record<string, unknown>[]
+): Promise<boolean> {
+  if (!USE_SUPABASE) return false;
+  const base = `${supabaseUrl()}/rest/v1/${table}`;
+
+  // 1. Read existing PKs so deleted rows are removed cleanly
+  const existingRes = await fetch(`${base}?select=${encodeURIComponent(pk)}`, {
+    headers: supabaseHeaders(),
+    cache: "no-store",
+  });
+  if (!existingRes.ok) {
+    const txt = await existingRes.text().catch(() => "");
+    if (isMissingTable(existingRes.status, txt)) return false;
+    throw new Error(`Supabase read ${table} failed (${existingRes.status}): ${txt}`);
+  }
+  const existing = (await existingRes.json()) as Record<string, string>[];
+  const keep = new Set(rows.map((r) => String(r[pk])));
+  const toDelete = existing.map((r) => String(r[pk])).filter((id) => !keep.has(id));
+
+  // 2. Upsert current rows
+  if (rows.length > 0) {
+    const upsertRes = await fetch(`${base}?on_conflict=${encodeURIComponent(pk)}`, {
+      method: "POST",
+      headers: supabaseHeaders({
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      }),
+      body: JSON.stringify(rows),
+      cache: "no-store",
+    });
+    if (!upsertRes.ok) {
+      const txt = await upsertRes.text().catch(() => "");
+      throw new Error(`Supabase upsert ${table} failed (${upsertRes.status}): ${txt}`);
+    }
+  }
+
+  // 3. Delete rows removed in the admin panel
+  for (const id of toDelete) {
+    const delRes = await fetch(
+      `${base}?${encodeURIComponent(pk)}=eq.${encodeURIComponent(id)}`,
+      {
+        method: "DELETE",
+        headers: supabaseHeaders(),
+        cache: "no-store",
+      }
+    );
+    if (!delRes.ok) {
+      const txt = await delRes.text().catch(() => "");
+      console.error(`Supabase delete ${table} ${id} failed (${delRes.status}):`, txt);
+    }
+  }
+
+  return true;
+}
+
+/* ---------- Row mappers ---------- */
+
+interface GalleryRow {
+  id: string;
+  title: string;
+  caption: string;
+  category: GalleryItem["category"];
+  image_url: string;
+  alt_text: string;
+  featured: boolean;
+  visible: boolean;
+  sort_order: number;
+}
+
+export async function sqlListGallery(): Promise<GalleryItem[] | null> {
+  const rows = await pgSelect<GalleryRow>(
+    "gallery_items",
+    "select=*&order=sort_order.asc,created_at.desc"
+  );
+  if (!rows) return null;
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    caption: r.caption || "",
+    category: r.category,
+    image: r.image_url,
+    alt: r.alt_text || r.title,
+    featured: Boolean(r.featured),
+    visible: Boolean(r.visible),
+    order: r.sort_order ?? 0,
+  }));
+}
+
+export async function sqlSyncGallery(items: GalleryItem[]): Promise<boolean> {
+  const rows = items.map((g, i) => ({
+    id: g.id,
+    title: g.title,
+    caption: g.caption || "",
+    category: g.category,
+    image_url: g.image,
+    alt_text: g.alt || g.title,
+    featured: Boolean(g.featured),
+    visible: Boolean(g.visible),
+    sort_order: g.order || i + 1,
+  }));
+  return pgSyncTable("gallery_items", "id", rows);
+}
+
+interface VehicleRow {
+  id: string;
+  slug: string;
+  name: string;
+  short_name: string;
+  service: Vehicle["service"];
+  category_label: string;
+  manufacturer: string;
+  backdrop_word: string;
+  tagline: string;
+  description: string;
+  starting_price: string;
+  price_unit: string;
+  availability_note: string;
+  featured: boolean;
+  active: boolean;
+  archived: boolean;
+  image_url: string;
+  cutout_image_url: string;
+  gallery_images: string[];
+  features: string[];
+  specs: Vehicle["specs"];
+  sort_order: number;
+}
+
+export async function sqlListVehicles(): Promise<Vehicle[] | null> {
+  const rows = await pgSelect<VehicleRow>(
+    "vehicles",
+    "select=*&order=sort_order.asc,name.asc"
+  );
+  if (!rows) return null;
+  return rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    shortName: r.short_name || r.name,
+    service: r.service,
+    categoryLabel: r.category_label || "",
+    manufacturer: r.manufacturer || "",
+    backdropWord: r.backdrop_word || "",
+    tagline: r.tagline || "",
+    description: r.description || "",
+    startingPrice: r.starting_price || "",
+    priceUnit: r.price_unit || "",
+    availabilityNote: r.availability_note || "Available for inquiry",
+    featured: Boolean(r.featured),
+    active: Boolean(r.active),
+    archived: Boolean(r.archived),
+    image: r.image_url,
+    cutoutImage: r.cutout_image_url || "",
+    galleryImages: Array.isArray(r.gallery_images) ? r.gallery_images : [],
+    features: Array.isArray(r.features) ? r.features : [],
+    specs: r.specs || {
+      capacity: "",
+      transmission: "Automatic",
+      fuelType: "Petrol",
+      luggage: "",
+      ac: "",
+      driverOption: "",
+      year: "",
+      color: "",
+    },
+    order: r.sort_order ?? 0,
+  }));
+}
+
+export async function sqlSyncVehicles(vehicles: Vehicle[]): Promise<boolean> {
+  const rows = vehicles.map((v, i) => ({
+    id: v.id,
+    slug: v.slug,
+    name: v.name,
+    short_name: v.shortName || v.name,
+    service: v.service,
+    category_label: v.categoryLabel || "",
+    manufacturer: v.manufacturer || "",
+    backdrop_word: v.backdropWord || "",
+    tagline: v.tagline || "",
+    description: v.description || "",
+    starting_price: v.startingPrice || "",
+    price_unit: v.priceUnit || "",
+    availability_note: v.availabilityNote || "Available for inquiry",
+    featured: Boolean(v.featured),
+    active: Boolean(v.active),
+    archived: Boolean(v.archived),
+    image_url: v.image,
+    cutout_image_url: v.cutoutImage || "",
+    gallery_images: v.galleryImages || [],
+    features: v.features || [],
+    specs: v.specs,
+    sort_order: v.order || i + 1,
+  }));
+  return pgSyncTable("vehicles", "id", rows);
+}
+
+interface ServiceRow {
+  slug: string;
+  title: string;
+  short_title: string;
+  badge: string;
+  summary: string;
+  description: string;
+  image_url: string;
+  highlights: string[];
+  use_cases: string[];
+  requirements: string[];
+  whatsapp_number: string;
+  cta_label: string;
+  href: string;
+  sort_order: number;
+}
+
+export async function sqlListServices(): Promise<ServiceContent[] | null> {
+  const rows = await pgSelect<ServiceRow>(
+    "services",
+    "select=*&order=sort_order.asc,slug.asc"
+  );
+  if (!rows) return null;
+  return rows.map((r) => ({
+    slug: r.slug,
+    title: r.title,
+    shortTitle: r.short_title || r.title,
+    badge: r.badge || "",
+    summary: r.summary || "",
+    description: r.description || "",
+    image: r.image_url || "",
+    highlights: Array.isArray(r.highlights) ? r.highlights : [],
+    useCases: Array.isArray(r.use_cases) ? r.use_cases : [],
+    requirements: Array.isArray(r.requirements) ? r.requirements : [],
+    whatsappNumber: r.whatsapp_number || "",
+    ctaLabel: r.cta_label || "Explore Service",
+    href: r.href || `/${r.slug}`,
+  }));
+}
+
+export async function sqlSyncServices(services: ServiceContent[]): Promise<boolean> {
+  const rows = services.map((s, i) => ({
+    slug: s.slug,
+    title: s.title,
+    short_title: s.shortTitle || s.title,
+    badge: s.badge || "",
+    summary: s.summary || "",
+    description: s.description || "",
+    image_url: s.image || "",
+    highlights: s.highlights || [],
+    use_cases: s.useCases || [],
+    requirements: s.requirements || [],
+    whatsapp_number: s.whatsappNumber || "",
+    cta_label: s.ctaLabel || "Explore Service",
+    href: s.href || `/${s.slug}`,
+    sort_order: i + 1,
+  }));
+  return pgSyncTable("services", "slug", rows);
+}
+
+interface DestinationRow {
+  slug: string;
+  name: string;
+  area: string;
+  description: string;
+  image_url: string;
+  hero_image_url: string;
+  highlights: string[];
+  nearby: string[];
+  sort_order: number;
+}
+
+export async function sqlListDestinations(): Promise<DestinationEntry[] | null> {
+  const rows = await pgSelect<DestinationRow>(
+    "destinations",
+    "select=*&order=sort_order.asc,name.asc"
+  );
+  if (!rows) return null;
+  return rows.map((r) => ({
+    slug: r.slug,
+    name: r.name,
+    area: r.area || "",
+    description: r.description || "",
+    image: r.image_url || "",
+    heroImage: r.hero_image_url || r.image_url || "",
+    highlights: Array.isArray(r.highlights) ? r.highlights : [],
+    nearby: Array.isArray(r.nearby) ? r.nearby : [],
+  }));
+}
+
+export async function sqlSyncDestinations(
+  destinations: DestinationEntry[]
+): Promise<boolean> {
+  const rows = destinations.map((d, i) => ({
+    slug: d.slug,
+    name: d.name,
+    area: d.area || "",
+    description: d.description || "",
+    image_url: d.image || "",
+    hero_image_url: d.heroImage || d.image || "",
+    highlights: d.highlights || [],
+    nearby: d.nearby || [],
+    sort_order: i + 1,
+  }));
+  return pgSyncTable("destinations", "slug", rows);
+}

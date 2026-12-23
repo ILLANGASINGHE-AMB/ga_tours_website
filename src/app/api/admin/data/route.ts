@@ -3,19 +3,40 @@ import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
 import { readDb, writeDb, addActivity } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
-import type { Database } from "@/types/cms";
+import {
+  sqlListDestinations,
+  sqlListGallery,
+  sqlListServices,
+  sqlListVehicles,
+  sqlSyncDestinations,
+  sqlSyncGallery,
+  sqlSyncServices,
+  sqlSyncVehicles,
+} from "@/lib/sqlCatalog";
+import type {
+  Database,
+  DestinationEntry,
+  GalleryItem,
+  ServiceContent,
+  Vehicle,
+} from "@/types/cms";
 import { z } from "zod";
 import { assetPath } from "@/lib/siteConfig";
 
 const str = (max: number) => z.string().trim().max(max);
+const slugStr = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80);
+const optionalAsset = z.union([z.literal(""), assetPath]);
+
 const vehiclesSchema = z.array(
   z.object({
     id: str(80).min(1),
-    slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80),
+    slug: slugStr,
     name: str(80).min(1),
     shortName: str(60),
     service: z.enum(["rent-a-car", "tourism", "wedding-and-events"]),
     categoryLabel: str(60),
+    manufacturer: str(60).optional(),
+    backdropWord: str(40).optional(),
     tagline: str(300),
     description: str(3000),
     startingPrice: str(60).optional(),
@@ -25,7 +46,7 @@ const vehiclesSchema = z.array(
     active: z.boolean(),
     archived: z.boolean(),
     image: assetPath,
-    cutoutImage: z.union([z.literal(""), assetPath]).optional(),
+    cutoutImage: optionalAsset.optional(),
     galleryImages: z.array(assetPath).max(20),
     features: z.array(str(120)).max(30),
     specs: z.object({
@@ -40,7 +61,12 @@ const vehiclesSchema = z.array(
     }),
     order: z.number(),
   })
-).refine((v) => new Set(v.map((x) => x.slug)).size === v.length && new Set(v.map((x) => x.id)).size === v.length, "Duplicate vehicle slug or id.");
+).refine(
+  (v) =>
+    new Set(v.map((x) => x.slug)).size === v.length &&
+    new Set(v.map((x) => x.id)).size === v.length,
+  "Duplicate vehicle slug or id."
+);
 
 const gallerySchema = z.array(
   z.object({
@@ -54,16 +80,75 @@ const gallerySchema = z.array(
     visible: z.boolean(),
     order: z.number(),
   })
-).refine((items) => new Set(items.map((x) => x.id)).size === items.length, "Duplicate gallery item id.");
+).refine(
+  (items) => new Set(items.map((x) => x.id)).size === items.length,
+  "Duplicate gallery item id."
+);
+
+const servicesSchema = z.array(
+  z.object({
+    slug: slugStr,
+    title: str(100).min(1),
+    shortTitle: str(60),
+    badge: str(60),
+    summary: str(400),
+    description: str(3000),
+    image: optionalAsset,
+    highlights: z.array(str(160)).max(20),
+    useCases: z.array(str(160)).max(20),
+    requirements: z.array(str(200)).max(20).optional(),
+    whatsappNumber: str(40),
+    ctaLabel: str(60),
+    href: z.string().startsWith("/").max(120),
+  })
+).refine(
+  (items) => new Set(items.map((x) => x.slug)).size === items.length,
+  "Duplicate service slug."
+);
+
+const destinationsSchema = z.array(
+  z.object({
+    slug: slugStr,
+    name: str(80).min(1),
+    area: str(80),
+    description: str(2000),
+    image: optionalAsset,
+    heroImage: optionalAsset.optional(),
+    highlights: z.array(str(120)).max(20),
+    nearby: z.array(str(120)).max(20),
+  })
+).refine(
+  (items) => new Set(items.map((x) => x.slug)).size === items.length,
+  "Duplicate destination slug."
+);
 
 export const dynamic = "force-dynamic";
+
+async function hydrateFromSqlTables(db: Database) {
+  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations] = await Promise.all([
+    sqlListVehicles(),
+    sqlListGallery(),
+    sqlListServices(),
+    sqlListDestinations(),
+  ]);
+  if (sqlVehicles !== null) db.vehicles = sqlVehicles;
+  if (sqlGallery !== null) db.gallery = sqlGallery;
+  if (sqlServices !== null) {
+    db.services = sqlServices;
+    if (db.siteContent?.published) db.siteContent.published.services = sqlServices;
+  }
+  if (sqlDestinations !== null && db.siteContent?.published) {
+    db.siteContent.published.destinations = sqlDestinations;
+  }
+  return db;
+}
 
 export async function GET() {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const db = await readDb();
+  const db = await hydrateFromSqlTables(await readDb());
   const { users: _users, ...safeDb } = db;
   void _users;
   return NextResponse.json({
@@ -71,6 +156,10 @@ export async function GET() {
     data: safeDb,
   });
 }
+
+type AllowedSection =
+  | keyof Omit<Database, "users" | "activityLogs">
+  | "destinations";
 
 export async function PATCH(request: Request) {
   const session = await getAdminSession();
@@ -80,18 +169,20 @@ export async function PATCH(request: Request) {
 
   try {
     const body = (await request.json()) as {
-      section: keyof Omit<Database, "users" | "activityLogs">;
+      section: AllowedSection;
       value: unknown;
       summary?: string;
     };
 
-    const allowed: (keyof Omit<Database, "users" | "activityLogs">)[] = [
+    const allowed: AllowedSection[] = [
       "settings",
       "hero",
       "homepageSections",
       "whyChooseUs",
       "navigation",
       "vehicles",
+      "services",
+      "destinations",
       "faqs",
       "testimonials",
       "gallery",
@@ -117,11 +208,48 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: `gallery.${i.path.join(".")}: ${i.message}` }, { status: 400 });
       }
       value = parsed.data;
+    } else if (body.section === "services") {
+      const parsed = servicesSchema.safeParse(value);
+      if (!parsed.success) {
+        const i = parsed.error.issues[0];
+        return NextResponse.json({ error: `services.${i.path.join(".")}: ${i.message}` }, { status: 400 });
+      }
+      value = parsed.data;
+    } else if (body.section === "destinations") {
+      const parsed = destinationsSchema.safeParse(value);
+      if (!parsed.success) {
+        const i = parsed.error.issues[0];
+        return NextResponse.json({ error: `destinations.${i.path.join(".")}: ${i.message}` }, { status: 400 });
+      }
+      value = parsed.data;
     }
 
-    const db = await readDb();
+    const db = await hydrateFromSqlTables(await readDb());
     const beforeMedia = collectMediaNames(db);
-    (db as unknown as Record<string, unknown>)[body.section] = value;
+
+    if (body.section === "vehicles") {
+      const list = value as Vehicle[];
+      await sqlSyncVehicles(list);
+      db.vehicles = list;
+    } else if (body.section === "gallery") {
+      const list = value as GalleryItem[];
+      await sqlSyncGallery(list);
+      db.gallery = list;
+    } else if (body.section === "services") {
+      const list = value as ServiceContent[];
+      await sqlSyncServices(list);
+      db.services = list;
+      db.siteContent.published.services = list;
+      if (db.siteContent.draft) db.siteContent.draft.services = list;
+    } else if (body.section === "destinations") {
+      const list = value as DestinationEntry[];
+      await sqlSyncDestinations(list);
+      db.siteContent.published.destinations = list;
+      if (db.siteContent.draft) db.siteContent.draft.destinations = list;
+    } else {
+      (db as unknown as Record<string, unknown>)[body.section] = value;
+    }
+
     addActivity(
       db,
       session.name,
@@ -141,12 +269,25 @@ export async function PATCH(request: Request) {
     } else if (body.section === "gallery") {
       revalidatePath("/");
       revalidatePath("/gallery");
+    } else if (body.section === "services") {
+      revalidatePath("/");
+      revalidatePath("/rent-a-car");
+      revalidatePath("/tourism");
+      revalidatePath("/wedding-and-events");
+      revalidatePath("/services/[slug]", "page");
+    } else if (body.section === "destinations") {
+      revalidatePath("/");
+      revalidatePath("/destinations");
+      revalidatePath("/destinations/[slug]", "page");
     }
 
     const { users: _users, ...safeDb } = db;
     void _users;
     return NextResponse.json({ ok: true, data: safeDb });
-  } catch {
-    return NextResponse.json({ error: "Failed to save changes." }, { status: 400 });
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Failed to save changes." },
+      { status: 400 }
+    );
   }
 }

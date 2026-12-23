@@ -5,6 +5,8 @@ import Link from "next/link";
 import {
   LayoutDashboard,
   Car,
+  Briefcase,
+  MapPin,
   FileEdit,
   Image as ImageIcon,
   MessageSquareHeart,
@@ -23,6 +25,8 @@ import { useAdminUi } from "@/components/admin/AdminUi";
 import { useSiteImage } from "@/components/SiteImagesProvider";
 import { ChangePasswordButton } from "@/components/admin/ChangePassword";
 import { FleetEditor } from "@/components/admin/FleetEditor";
+import { ServicesEditor } from "@/components/admin/ServicesEditor";
+import { DestinationsEditor } from "@/components/admin/DestinationsEditor";
 import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { ContentEditor } from "@/components/admin/ContentEditor";
 import { AppearanceEditor } from "@/components/admin/AppearanceEditor";
@@ -37,9 +41,12 @@ import {
 } from "@/lib/utils";
 
 type AdminData = Omit<Database, "users">;
+type SaveSection = keyof Omit<AdminData, "activityLogs"> | "destinations";
 type Tab =
   | "dashboard"
   | "fleet"
+  | "services"
+  | "destinations"
   | "cms"
   | "appearance"
   | "content"
@@ -129,9 +136,9 @@ export function AdminClient() {
     setPassword("");
   }
 
-  async function saveSection<K extends keyof Omit<AdminData, "activityLogs">>(
-    section: K,
-    value: AdminData[K],
+  async function saveSection(
+    section: SaveSection,
+    value: unknown,
     summary?: string
   ) {
     const res = await fetch("/api/admin/data", {
@@ -233,10 +240,12 @@ export function AdminClient() {
   const navItems: { id: Tab; label: string; icon: typeof LayoutDashboard; count?: number }[] = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "fleet", label: "Fleet", icon: Car },
+    { id: "services", label: "Services", icon: Briefcase },
+    { id: "destinations", label: "Destinations", icon: MapPin },
+    { id: "gallery", label: "Gallery", icon: ImageIcon },
     { id: "cms", label: "Homepage & CMS", icon: FileEdit },
     { id: "appearance", label: "Appearance", icon: Palette },
     { id: "content", label: "Pages & Sections", icon: LayoutTemplate },
-    { id: "gallery", label: "Gallery", icon: ImageIcon },
     {
       id: "feedback",
       label: "Feedback",
@@ -249,8 +258,8 @@ export function AdminClient() {
   // Dashboard Metrics computed dynamically from DB
   const stats = [
     { label: "Active Vehicles", value: data.vehicles.filter((v) => v.active && !v.archived).length },
-    { label: "Published Reviews", value: data.testimonials.filter((t) => t.published && t.status === "Approved").length },
-    { label: "Pending Reviews", value: data.testimonials.filter((t) => t.status === "Pending").length },
+    { label: "Services", value: (data.services ?? data.siteContent?.published?.services ?? []).length },
+    { label: "Destinations", value: (data.siteContent?.published?.destinations ?? []).length },
     { label: "Visible Gallery Photos", value: data.gallery.filter((g) => g.visible).length },
   ];
 
@@ -460,6 +469,49 @@ export function AdminClient() {
             vehicles={data.vehicles}
             onChange={(vehicles) => setData({ ...data, vehicles })}
             onSave={(vehicles) => saveSection("vehicles", vehicles, "Fleet saved and live.")}
+          />
+        )}
+
+        {/* SERVICES */}
+        {tab === "services" && (
+          <ServicesEditor
+            services={data.services ?? data.siteContent?.published?.services ?? []}
+            onChange={(services) =>
+              setData({
+                ...data,
+                services,
+                siteContent: data.siteContent
+                  ? {
+                      ...data.siteContent,
+                      published: { ...data.siteContent.published, services },
+                    }
+                  : data.siteContent,
+              })
+            }
+            onSave={(services, summary) =>
+              saveSection("services", services, summary || "Services saved and live.")
+            }
+          />
+        )}
+
+        {/* DESTINATIONS */}
+        {tab === "destinations" && (
+          <DestinationsEditor
+            destinations={data.siteContent?.published?.destinations ?? []}
+            onChange={(destinations) =>
+              setData({
+                ...data,
+                siteContent: data.siteContent
+                  ? {
+                      ...data.siteContent,
+                      published: { ...data.siteContent.published, destinations },
+                    }
+                  : data.siteContent,
+              })
+            }
+            onSave={(destinations, summary) =>
+              saveSection("destinations", destinations, summary || "Destinations saved and live.")
+            }
           />
         )}
 

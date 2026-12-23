@@ -49,7 +49,13 @@ export default async function ServicePage({ params }: Props) {
             </ul>
           </div>
           <div className="overflow-hidden rounded-3xl shadow-2xl ga-hero-enter-delay">
-            <img src={service.image} alt={service.title} className="aspect-[4/3] w-full object-cover" />
+            {service.image ? (
+              <img src={service.image} alt={service.title} className="aspect-[4/3] w-full object-cover" />
+            ) : (
+              <div className="flex aspect-[4/3] w-full items-center justify-center bg-surface-alt text-sm text-ink-muted">
+                No image uploaded yet
+              </div>
+            )}
           </div>
         </div>
       </section>

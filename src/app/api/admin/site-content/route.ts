@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
 import { addActivity, readDb, writeDb } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
+import {
+  sqlListDestinations,
+  sqlListServices,
+  sqlSyncDestinations,
+  sqlSyncServices,
+} from "@/lib/sqlCatalog";
 import { PREVIEW_COOKIE } from "@/lib/siteConfig";
 import { siteContentSchema } from "@/lib/siteContent";
 
@@ -11,7 +18,14 @@ const unauthorized = () => NextResponse.json({ error: "Unauthorized" }, { status
 
 export async function GET() {
   if (!(await getAdminSession())) return unauthorized();
-  return NextResponse.json({ siteContent: (await readDb()).siteContent });
+  const db = await readDb();
+  const [sqlServices, sqlDestinations] = await Promise.all([
+    sqlListServices(),
+    sqlListDestinations(),
+  ]);
+  if (sqlServices !== null) db.siteContent.published.services = sqlServices;
+  if (sqlDestinations !== null) db.siteContent.published.destinations = sqlDestinations;
+  return NextResponse.json({ siteContent: db.siteContent });
 }
 
 /** Save the draft. Nothing the public sees changes until "publish". */
@@ -51,6 +65,11 @@ export async function POST(request: Request) {
       state.published = state.draft;
       state.draft = null;
       state.publishedAt = new Date().toISOString();
+      db.services = state.published.services;
+      await Promise.all([
+        sqlSyncServices(state.published.services),
+        sqlSyncDestinations(state.published.destinations),
+      ]);
       addActivity(db, session.name, "Published", "Site Content", "Published page-content changes live.");
       break;
     case "discard":
@@ -61,6 +80,11 @@ export async function POST(request: Request) {
       if (!state.previous) return NextResponse.json({ error: "No previous version." }, { status: 400 });
       [state.published, state.previous] = [state.previous, state.published];
       state.publishedAt = new Date().toISOString();
+      db.services = state.published.services;
+      await Promise.all([
+        sqlSyncServices(state.published.services),
+        sqlSyncDestinations(state.published.destinations),
+      ]);
       addActivity(db, session.name, "Rolled Back", "Site Content", "Restored previous published page content.");
       break;
     case "preview-on":
@@ -76,5 +100,9 @@ export async function POST(request: Request) {
   }
   await writeDb(db);
   await cleanupRemovedUploads(beforeMedia, db);
+  revalidatePath("/");
+  revalidatePath("/destinations");
+  revalidatePath("/destinations/[slug]", "page");
+  revalidatePath("/services/[slug]", "page");
   return NextResponse.json({ siteContent: state });
 }

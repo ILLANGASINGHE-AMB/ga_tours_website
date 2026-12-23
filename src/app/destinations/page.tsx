@@ -51,11 +51,15 @@ export default async function DestinationsPage() {
               className="group relative overflow-hidden rounded-2xl border border-border-soft bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
               <div className="relative aspect-[4/5] w-full overflow-hidden">
-                <img
-                  src={entry.image}
-                  alt={entry.name}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
+                {entry.image ? (
+                  <img
+                    src={entry.image}
+                    alt={entry.name}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-surface-alt" />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                 <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink backdrop-blur-sm">
                   Explore

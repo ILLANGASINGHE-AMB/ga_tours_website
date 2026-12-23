@@ -25,6 +25,8 @@ export interface Vehicle {
   shortName: string;
   service: ServiceSlug;
   categoryLabel: string;
+  manufacturer?: string;
+  backdropWord?: string;
   tagline: string;
   description: string;
   startingPrice?: string;
@@ -268,6 +270,7 @@ export interface DestinationEntry {
   highlights: string[];
   nearby: string[];
   image: string;
+  heroImage?: string;
 }
 
 export interface MomentPhoto {

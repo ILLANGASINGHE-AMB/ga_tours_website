@@ -60,11 +60,17 @@ export default async function DestinationDetailPage({
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <div className="overflow-hidden rounded-3xl border border-border-soft bg-white shadow-sm">
-              <img
-                src={entry.image}
-                alt={entry.name}
-                className="aspect-[4/3] w-full object-cover"
-              />
+              {entry.heroImage || entry.image ? (
+                <img
+                  src={entry.heroImage || entry.image}
+                  alt={entry.name}
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              ) : (
+                <div className="flex aspect-[4/3] w-full items-center justify-center bg-surface-alt text-sm text-ink-muted">
+                  No image uploaded yet
+                </div>
+              )}
             </div>
           </div>
 
@@ -136,11 +142,15 @@ export default async function DestinationDetailPage({
                 className="group relative overflow-hidden rounded-2xl border border-border-soft bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
               >
                 <div className="relative aspect-[4/5] w-full overflow-hidden">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-surface-alt" />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-4 text-white">
                     <h3 className="font-serif text-lg font-medium leading-tight">

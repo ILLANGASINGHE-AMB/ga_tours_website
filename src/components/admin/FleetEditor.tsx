@@ -25,6 +25,8 @@ function blankVehicle(name: string, service: ServiceSlug, order: number, slugs: 
     shortName: name,
     service,
     categoryLabel: "",
+    manufacturer: name.split(" ")[0]?.toUpperCase() || "",
+    backdropWord: name.toUpperCase().slice(0, 20),
     tagline: "",
     description: "",
     startingPrice: "",
@@ -353,6 +355,8 @@ function FleetCard({
                 {SERVICES.map((s) => <option key={s} value={s}>{formatServiceName(s)}</option>)}
               </select></div>
             <div><label className={label}>Category label</label><input className={input} value={v.categoryLabel} onChange={(e) => set("categoryLabel", e.target.value)} /></div>
+            <div><label className={label}>Brand eyebrow (e.g. TOYOTA)</label><input className={input} value={v.manufacturer || ""} placeholder={v.name.split(" ")[0]?.toUpperCase() || "BRAND"} onChange={(e) => set("manufacturer", e.target.value.toUpperCase())} /></div>
+            <div><label className={label}>Hero backdrop word (e.g. HIACE)</label><input className={input} value={v.backdropWord || ""} placeholder={(v.shortName || v.name).toUpperCase()} onChange={(e) => set("backdropWord", e.target.value.toUpperCase())} /></div>
             <div><label className={label}>Price unit</label><input className={input} value={v.priceUnit || ""} onChange={(e) => set("priceUnit", e.target.value)} placeholder="per day (indicative)" /></div>
             <div><label className={label}>Availability note</label><input className={input} value={v.availabilityNote} onChange={(e) => set("availabilityNote", e.target.value)} /></div>
           </div>

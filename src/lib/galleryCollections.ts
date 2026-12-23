@@ -267,21 +267,5 @@ export function getCollectionPhotos(
     }
   }
 
-  collection.curatedPhotos.forEach((photo, index) => {
-    if (seen.has(photo.image)) return;
-    seen.add(photo.image);
-    result.push({
-      id: photo.id,
-      title: photo.title,
-      caption: photo.caption,
-      category: photo.category,
-      image: photo.image,
-      alt: photo.alt,
-      featured: true,
-      visible: true,
-      order: result.length + index + 1,
-    });
-  });
-
   return result;
 }

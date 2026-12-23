@@ -5,6 +5,12 @@ import type { Database } from "@/types/cms";
 import { generateId } from "@/lib/utils";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 import { DEFAULT_FREIGHT, DEFAULT_HERO, DEFAULT_MARQUEE, DEFAULT_NAV, DEFAULT_WHY, createDefaultSiteContentState } from "@/lib/siteContent";
+import {
+  sqlListDestinations,
+  sqlListGallery,
+  sqlListServices,
+  sqlListVehicles,
+} from "@/lib/sqlCatalog";
 
 function migrate(parsed: Database): Database {
   if (!parsed.siteConfig) parsed.siteConfig = createDefaultSiteConfigState();
@@ -69,18 +75,30 @@ export function addActivity(
 }
 
 export async function getPublicData() {
-  const db = await readDbCached();
+  const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations] = await Promise.all([
+    readDbCached(),
+    sqlListVehicles(),
+    sqlListGallery(),
+    sqlListServices(),
+    sqlListDestinations(),
+  ]);
+  const vehicles = sqlVehicles ?? db.vehicles;
+  const gallery = sqlGallery ?? db.gallery;
+  const services = sqlServices ?? db.siteContent.published.services;
+  const destinations = sqlDestinations ?? db.siteContent.published.destinations;
+
   return {
     settings: db.settings,
     hero: db.hero,
     homepageSections: [...db.homepageSections].sort((a, b) => a.order - b.order),
-    services: db.siteContent.published.services,
+    services,
+    destinations,
     whyChooseUs: [...db.whyChooseUs].sort((a, b) => a.order - b.order),
     navigation: [...db.navigation].filter((n) => n.visible).sort((a, b) => a.order - b.order),
-    vehicles: [...db.vehicles].filter((v) => v.active && !v.archived).sort((a, b) => a.order - b.order),
+    vehicles: [...vehicles].filter((v) => v.active && !v.archived).sort((a, b) => a.order - b.order),
     faqs: [...db.faqs].filter((f) => f.visible).sort((a, b) => a.order - b.order),
     testimonials: db.testimonials.filter((t) => t.status === "Approved" && t.published),
-    gallery: [...db.gallery].filter((g) => g.visible).sort((a, b) => a.order - b.order),
+    gallery: [...gallery].filter((g) => g.visible).sort((a, b) => a.order - b.order),
     seo: db.seo,
   };
 }

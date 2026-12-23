@@ -32,12 +32,10 @@ const DISPLAY_META_BY_SLUG: Record<
 };
 
 function getVehicleDisplayMeta(vehicle: Vehicle) {
-  const preset = DISPLAY_META_BY_SLUG[vehicle.slug];
-  if (preset) return preset;
   const firstWord = vehicle.name.split(" ")[0]?.toUpperCase() || "GA TOURS";
   return {
-    manufacturer: firstWord,
-    backdropWord: (vehicle.shortName || vehicle.name).toUpperCase(),
+    manufacturer: (vehicle.manufacturer || DISPLAY_META_BY_SLUG[vehicle.slug]?.manufacturer || firstWord).toUpperCase(),
+    backdropWord: (vehicle.backdropWord || DISPLAY_META_BY_SLUG[vehicle.slug]?.backdropWord || vehicle.shortName || vehicle.name).toUpperCase(),
   };
 }
 
