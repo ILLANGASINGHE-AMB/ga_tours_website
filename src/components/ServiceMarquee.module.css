@@ -1,0 +1,59 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #141516;
+  color: #fdf0e7;
+  padding: 15px 0;
+  border-top: 1px solid rgba(247, 217, 198, 0.14);
+  border-bottom: 1px solid rgba(247, 217, 198, 0.14);
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: gaMarqueeScroll 34s linear infinite;
+  will-change: transform;
+}
+
+.wrap:hover .track {
+  animation-play-state: paused;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+  font-family: "Exo 2", "Public Sans", system-ui, sans-serif;
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(253, 240, 231, 0.92);
+}
+
+.diamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: #c47c54;
+  flex-shrink: 0;
+}
+
+@keyframes gaMarqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}

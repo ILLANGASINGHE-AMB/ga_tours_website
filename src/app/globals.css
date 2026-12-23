@@ -185,6 +185,50 @@ body.ga-landing-reveal > :not([role="status"]) {
   animation: gaLandingAppear 0.8s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
+/* Subtle angled photo stack (About page) — straightens smoothly on hover */
+.ga-photo-stack {
+  position: relative;
+  padding: 16px 14px 28px 18px;
+}
+
+.ga-stack-back,
+.ga-stack-front {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 22px;
+  border: 6px solid #ffffff;
+  box-shadow: 0 18px 42px rgba(29, 26, 28, 0.14);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+}
+
+.ga-stack-back {
+  position: absolute;
+  top: 28px;
+  left: 0;
+  width: 92%;
+  transform: rotate(-4.5deg);
+  opacity: 0.92;
+  z-index: 1;
+}
+
+.ga-stack-front {
+  position: relative;
+  transform: rotate(2deg);
+  z-index: 2;
+}
+
+.ga-photo-stack:hover .ga-stack-back {
+  transform: rotate(-7deg) translate(-8px, 6px);
+  box-shadow: 0 22px 48px rgba(29, 26, 28, 0.18);
+}
+
+.ga-photo-stack:hover .ga-stack-front {
+  transform: rotate(0deg) translate(4px, -4px);
+  box-shadow: 0 24px 54px rgba(29, 26, 28, 0.2);
+}
+
 /* Hide right-side scrollbar while preserving smooth scrolling */
 html,
 body {

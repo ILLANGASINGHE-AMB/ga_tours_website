@@ -62,11 +62,18 @@ export default function AboutUsPage() {
           </div>
 
           <div className="lg:col-span-5 space-y-6">
-            <img
-              src="/images/tourism-highlands.jpg"
-              alt="Scenic Sri Lanka tourism landscape"
-              className="aspect-[4/3] w-full rounded-3xl object-cover shadow-md"
-            />
+            <div className="ga-photo-stack">
+              <img
+                src="/images/hero-sri-lanka.jpg"
+                alt="GA Tours white vehicle fleet"
+                className="ga-stack-back"
+              />
+              <img
+                src="/images/tourism-highlands.jpg"
+                alt="Scenic Sri Lanka tourism landscape"
+                className="ga-stack-front"
+              />
+            </div>
             <div className="grid grid-cols-2 gap-4">
               {settings.aboutStats.map((st) => (
                 <div

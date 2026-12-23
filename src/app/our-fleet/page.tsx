@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
+import { FleetAccordion } from "@/components/FleetAccordion";
 import { FleetExplorer } from "@/components/FleetExplorer";
 import { getPublicData } from "@/lib/store";
 
@@ -32,6 +33,7 @@ export default function OurFleetPage() {
         </div>
       </section>
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <FleetAccordion vehicles={data.vehicles} />
         <FleetExplorer vehicles={data.vehicles} />
       </section>
     </PublicShell>

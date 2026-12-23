@@ -6,6 +6,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Footer } from "@/components/Footer";
 import { MomentsGallery } from "@/components/MomentsGallery";
+import { ServiceMarquee } from "@/components/ServiceMarquee";
 import { WhyGaToursScroll } from "@/components/WhyGaToursScroll";
 import { getPublicData } from "@/lib/store";
 import { buildWhatsAppUrl } from "@/lib/utils";
@@ -36,7 +37,12 @@ export default function HomePage() {
       case "services":
         return null;
       case "why-choose-us":
-        return <WhyGaToursScroll key={id} />;
+        return (
+          <div key={id}>
+            <ServiceMarquee />
+            <WhyGaToursScroll />
+          </div>
+        );
       case "about-preview":
         return <AboutGaTours key={id} />;
       case "gallery-preview":
