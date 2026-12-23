@@ -10,7 +10,7 @@ const VIDEO_HD = "/videos/sri-lanka-train-aerial.mp4";
 const VIDEO_SD = "/videos/sri-lanka-train-aerial-720p.mp4";
 const VIDEO_MOBILE = "/videos/sri-lanka-train-aerial-mobile.mp4";
 
-const CLIMB = 0.46;
+const CLIMB = 0.62;
 
 const SERVICE_CATEGORIES = [
   {
@@ -88,9 +88,9 @@ export default function FreightScroll() {
       const last = content.lastElementChild as HTMLElement | null;
       if (!last) return;
       const bottom = last.offsetTop + last.offsetHeight;
-      end = Math.max(vh, bottom + vh * 0.75);
+      end = Math.max(vh, bottom + vh * 0.25);
       knee = Math.min(0.95, Math.max(0.05, bottom / end));
-      const nextHeight = `${Math.round(end + vh)}px`;
+      const nextHeight = `${Math.round(end + vh * 0.35)}px`;
       if (track.style.height !== nextHeight) {
         track.style.height = nextHeight;
       }

@@ -18,7 +18,7 @@
 /* ---------- the scroll track: a sticky aerial clip, scrubbed by scroll ---------- */
 .track {
   position: relative;
-  height: 444vh;
+  height: 268vh;
   background: #0a0b0c;
 }
 
@@ -200,9 +200,9 @@
   margin: 0;
 }
 
-/* headline group: enters from below after 140 design px of scroll, rises up the axis */
+/* headline group: enters promptly as user scrolls into the train scene */
 .intro {
-  top: calc(940 / 8 * 1vh);
+  top: 46vh;
   width: calc(1280 * var(--s));
   transform: translateX(-50%);
   text-align: center;
@@ -300,37 +300,37 @@
 }
 
 .f1 {
-  top: calc(1540 / 8 * 1vh);
+  top: 108vh;
   margin-left: calc(-498 * var(--s));
 }
 
 .f2 {
-  top: calc(1540 / 8 * 1vh);
+  top: 108vh;
   margin-left: calc(78 * var(--s));
 }
 
 .f3 {
-  top: calc(1870 / 8 * 1vh);
+  top: 144vh;
   margin-left: calc(-508 * var(--s));
 }
 
 .f4 {
-  top: calc(1870 / 8 * 1vh);
+  top: 144vh;
   margin-left: calc(88 * var(--s));
 }
 
 .f5 {
-  top: calc(2220 / 8 * 1vh);
+  top: 182vh;
 }
 
 /* ---------- cloud transition section ---------- */
 .cloud {
   position: relative;
   z-index: 5;
-  margin-top: -34vh;
-  padding: 34vh 0 0;
+  margin-top: -28vh;
+  padding: 28vh 0 0;
   color: #141516;
-  background: linear-gradient(to bottom, rgba(226, 222, 221, 0) 0, #e2dedd 34vh);
+  background: linear-gradient(to bottom, rgba(226, 222, 221, 0) 0, #e2dedd 28vh);
 }
 
 .cloudIn {
@@ -565,7 +565,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 112vh 22px 0;
+    padding: 46vh 22px 0;
   }
 
   .block {
@@ -591,11 +591,11 @@
 
   .feature {
     text-align: center;
-    margin-top: 24vh;
+    margin-top: 14vh;
   }
 
   .feature + .feature {
-    margin-top: 16vh;
+    margin-top: 10vh;
   }
 
   .fL .icon,
