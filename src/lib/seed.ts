@@ -1,11 +1,12 @@
 import { hashPassword } from "@/lib/auth";
 import type { Database } from "@/types/cms";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
+import { createDefaultSiteContentState } from "@/lib/siteContent";
 
 export function createSeedDatabase(): Database {
   const now = new Date().toISOString();
 
-  return {
+  const db: Database = {
     users: [
       {
         id: "user-admin-1",
@@ -700,5 +701,8 @@ export function createSeedDatabase(): Database {
       },
     ],
     siteConfig: createDefaultSiteConfigState(),
+    siteContent: undefined as unknown as Database["siteContent"], // filled below from services + settings
   };
+  db.siteContent = createDefaultSiteContentState(db.services, db.settings);
+  return db;
 }

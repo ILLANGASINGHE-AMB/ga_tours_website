@@ -72,7 +72,6 @@ export async function PATCH(request: Request) {
       "settings",
       "hero",
       "homepageSections",
-      "services",
       "whyChooseUs",
       "navigation",
       "vehicles",

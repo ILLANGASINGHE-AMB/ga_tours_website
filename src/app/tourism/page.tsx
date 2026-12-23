@@ -3,6 +3,7 @@ import { CheckCircle2, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { VehicleCard } from "@/components/VehicleCard";
 import { InquiryCta } from "@/components/InquiryCta";
+import { getSiteContent } from "@/lib/content";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { getPublicData } from "@/lib/store";
 
@@ -17,9 +18,10 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function TourismPage() {
+export default async function TourismPage() {
   const data = getPublicData();
-  const service = data.services.find((s) => s.slug === "tourism")!;
+  const { services } = await getSiteContent();
+  const service = services.find((s) => s.slug === "tourism")!;
   const vehicles = data.vehicles.filter((v) => v.service === "tourism");
   const faqs = data.faqs.filter((f) => f.service === "tourism" || f.service === "general");
 

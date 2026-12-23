@@ -1,20 +1,7 @@
 import styles from "./ServiceMarquee.module.css";
 
-const ITEMS = [
-  "Rent a Car",
-  "Airport Transfers",
-  "Private Island Tours",
-  "Wedding Car Hire",
-  "VIP Chauffeur",
-  "Suzuki Wagon R",
-  "Toyota HiAce",
-  "Toyota Aqua",
-  "Mercedes-Benz C200",
-  "Toyota Prado LC150",
-];
-
-export function ServiceMarquee() {
-  const repeated = [...ITEMS, ...ITEMS];
+export function ServiceMarquee({ items }: { items: string[] }) {
+  const repeated = [...items, ...items];
 
   return (
     <div

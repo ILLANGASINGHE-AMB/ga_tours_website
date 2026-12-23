@@ -5,11 +5,11 @@ import { ArrowLeft } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import {
-  GALLERY_COLLECTIONS,
   getCollectionPhotos,
   getGalleryCollection,
 } from "@/lib/galleryCollections";
 import { getPublicData } from "@/lib/store";
+import { getSiteContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,8 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const collection = getGalleryCollection(slug);
+  const { moments } = await getSiteContent();
+  const collection = getGalleryCollection(slug, moments);
   if (!collection) {
     return { title: "Gallery Collection | GA Tours" };
   }
@@ -31,7 +32,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function GalleryCollectionPage({ params }: PageProps) {
   const { slug } = await params;
-  const collection = getGalleryCollection(slug);
+  const { moments } = await getSiteContent();
+  const collection = getGalleryCollection(slug, moments);
   if (!collection) notFound();
 
   const { gallery } = getPublicData();
@@ -56,7 +58,7 @@ export default async function GalleryCollectionPage({ params }: PageProps) {
           </p>
 
           <nav aria-label="Other gallery collections" className="mt-8 flex flex-wrap gap-2">
-            {GALLERY_COLLECTIONS.map((item) => {
+            {moments.map((item) => {
               const isCurrent = item.slug === collection.slug;
               return (
                 <Link

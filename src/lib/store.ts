@@ -5,6 +5,7 @@ import { createSeedDatabase } from "@/lib/seed";
 import type { Database, ServiceSlug } from "@/types/cms";
 import { generateId } from "@/lib/utils";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
+import { DEFAULT_FREIGHT, DEFAULT_MARQUEE, DEFAULT_WHY, createDefaultSiteContentState } from "@/lib/siteContent";
 
 const IS_SERVERLESS = Boolean(
   process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
@@ -38,6 +39,13 @@ export function readDb(): Database {
       const parsed = JSON.parse(raw) as Database;
       // Migrate databases created before siteConfig existed
       if (!parsed.siteConfig) parsed.siteConfig = createDefaultSiteConfigState();
+      if (!parsed.siteContent) parsed.siteContent = createDefaultSiteContentState(parsed.services, parsed.settings);
+      for (const v of [parsed.siteContent.published, parsed.siteContent.draft, parsed.siteContent.previous]) {
+        if (!v) continue;
+        if (!v.freight) v.freight = structuredClone(DEFAULT_FREIGHT);
+        if (!v.marquee) v.marquee = [...DEFAULT_MARQUEE];
+        if (!v.why) v.why = structuredClone(DEFAULT_WHY);
+      }
       memoryDb = parsed;
       return parsed;
     } catch {
@@ -93,7 +101,7 @@ export function getPublicData() {
     settings: db.settings,
     hero: db.hero,
     homepageSections: [...db.homepageSections].sort((a, b) => a.order - b.order),
-    services: db.services,
+    services: db.siteContent.published.services,
     whyChooseUs: [...db.whyChooseUs].sort((a, b) => a.order - b.order),
     navigation: [...db.navigation].filter((n) => n.visible).sort((a, b) => a.order - b.order),
     vehicles: [...db.vehicles].filter((v) => v.active && !v.archived).sort((a, b) => a.order - b.order),

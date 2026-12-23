@@ -110,16 +110,23 @@ export function AppearanceEditor() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface px-5 pb-4 pt-5 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8">
-        <div>
-          <h1 className="font-serif text-2xl">Appearance</h1>
-          <p className="text-sm text-ink-muted">
+      <div className="flex items-center justify-between gap-3 sticky top-[var(--bar,2.75rem)] z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface/95 px-4 py-2 backdrop-blur transition-[top] duration-200 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pb-3 sm:pt-5 lg:top-0 lg:pb-4 lg:pt-8">
+        <div className="min-w-0">
+          <h1 className="font-serif text-base font-semibold leading-tight sm:text-xl lg:text-2xl">Appearance</h1>
+          <p className="truncate text-[11px] text-ink-muted sm:whitespace-normal sm:text-xs lg:text-sm">
             Colors, loading screen and branding. Changes stay in a draft until you publish.
           </p>
         </div>
-        <span className={cn("rounded-full px-3 py-1 text-xs font-bold", dirty ? "bg-amber-200" : hasDraft ? "bg-sky-200" : "bg-emerald-200")}>
-          {dirty ? "Unsaved changes" : hasDraft ? "Draft saved (not live)" : "Live = no pending changes"}
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className={cn("whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold sm:px-3 sm:text-xs", dirty ? "bg-amber-200" : hasDraft ? "bg-sky-200" : "bg-emerald-200")}>
+            {dirty ? "Unsaved" : hasDraft ? "Draft saved" : "Live"}
+          </span>
+          {dirty && (
+            <button type="button" disabled={busy} onClick={saveDraft} className="rounded-full bg-accent-dark px-3.5 py-1.5 text-xs font-bold text-white lg:hidden">
+              Save
+            </button>
+          )}
+        </div>
       </div>
 
       <div className={cn(card, "flex flex-wrap gap-2")}>

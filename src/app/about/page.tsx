@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { getPublicData } from "@/lib/store";
+import { getSiteContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -15,18 +16,19 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
   const { settings } = getPublicData();
+  const { aboutPage: about } = await getSiteContent();
 
   return (
     <PublicShell theme="about">
       <section className="ga-sl-hero py-16 text-ink lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            Our Story
+            {about.eyebrow}
           </p>
           <h1 className="mt-3 max-w-3xl font-serif text-4xl font-normal leading-tight sm:text-5xl text-ink">
-            {settings.aboutHeadline}
+            {about.headline}
           </h1>
         </div>
       </section>
@@ -34,7 +36,7 @@ export default function AboutPage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-5 text-base leading-relaxed text-ink-muted">
-            {settings.aboutStory.split("\n\n").map((para, i) => (
+            {about.story.split("\n\n").map((para, i) => (
               <p key={i}>{para}</p>
             ))}
 
@@ -43,7 +45,7 @@ export default function AboutPage() {
                 <MapPin className="mt-0.5 h-5 w-5 text-forest shrink-0" />
                 <div>
                   <h2 className="font-serif text-xl font-semibold text-ink">
-                    Service Coverage
+                    {about.coverageTitle}
                   </h2>
                   <p className="mt-1 text-sm text-ink-muted">{settings.serviceArea}</p>
                 </div>
@@ -55,7 +57,7 @@ export default function AboutPage() {
                 href="/our-fleet"
                 className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-forest"
               >
-                Explore Our Fleet
+                {about.ctaLabel}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -64,18 +66,18 @@ export default function AboutPage() {
           <div className="lg:col-span-5 space-y-6">
             <div className="ga-photo-stack">
               <img
-                src="/images/hero-sri-lanka.jpg"
-                alt="GA Tours white vehicle fleet"
+                src={about.photoBack}
+                alt={about.photoBackAlt}
                 className="ga-stack-back"
               />
               <img
-                src="/images/tourism-highlands.jpg"
-                alt="Scenic Sri Lanka tourism landscape"
+                src={about.photoFront}
+                alt={about.photoFrontAlt}
                 className="ga-stack-front"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              {settings.aboutStats.map((st) => (
+              {about.stats.map((st) => (
                 <div
                   key={st.label}
                   className="rounded-2xl border border-border-soft bg-white p-5 text-center"

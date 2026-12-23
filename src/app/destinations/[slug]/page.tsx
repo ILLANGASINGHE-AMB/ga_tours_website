@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Compass, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
-import { destinations } from "@/lib/destinations";
+import { getSiteContent } from "@/lib/content";
 
-export function generateStaticParams() {
-  return destinations.map((d) => ({ slug: d.slug }));
-}
+// Destinations are edited in the admin, so render on demand instead of at build time.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -15,6 +14,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const { destinations } = await getSiteContent();
   const entry = destinations.find((d) => d.slug === slug);
   if (!entry) return { title: "Destination Not Found | GA Tours" };
   return {
@@ -29,6 +29,7 @@ export default async function DestinationDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const { destinations } = await getSiteContent();
   const entry = destinations.find((d) => d.slug === slug);
   if (!entry) notFound();
 

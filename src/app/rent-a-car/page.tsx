@@ -3,6 +3,7 @@ import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { VehicleCard } from "@/components/VehicleCard";
 import { InquiryCta } from "@/components/InquiryCta";
+import { getSiteContent } from "@/lib/content";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { getPublicData } from "@/lib/store";
 
@@ -17,9 +18,10 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function RentACarPage() {
+export default async function RentACarPage() {
   const data = getPublicData();
-  const service = data.services.find((s) => s.slug === "rent-a-car")!;
+  const { services } = await getSiteContent();
+  const service = services.find((s) => s.slug === "rent-a-car")!;
   const vehicles = data.vehicles.filter((v) => v.service === "rent-a-car");
   const faqs = data.faqs.filter((f) => f.service === "rent-a-car" || f.service === "general");
 
