@@ -10,13 +10,16 @@
   color: #ffffff;
   overflow: hidden;
   opacity: 1;
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .leaving {
   opacity: 0;
-  transform: scale(1.03);
+  transform: scale(1.08);
+  filter: blur(10px);
   pointer-events: none;
 }
 
@@ -295,7 +298,7 @@
   width: 100%;
   background: linear-gradient(90deg, #b88a3b, #f0c975);
   transform-origin: left center;
-  animation: fillProgress 3.6s linear forwards;
+  animation: fillProgress 8s linear forwards;
 }
 
 @keyframes fillProgress {

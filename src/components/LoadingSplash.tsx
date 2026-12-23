@@ -33,10 +33,10 @@ const SLIDES: readonly SplashSlide[] = [
   },
 ];
 
-const DURATION_MS = 3600;
-const FADE_MS = 550;
-const SLIDE_INTERVAL_MS = DURATION_MS / SLIDES.length; // 900ms per photo
-const STORAGE_KEY = "ga_tours_home_splash_v6";
+const SLIDE_INTERVAL_MS = 2000; // 2 seconds per photo
+const DURATION_MS = SLIDE_INTERVAL_MS * SLIDES.length; // 8 seconds total
+const FADE_MS = 850;
+const STORAGE_KEY = "ga_tours_home_splash_v7";
 
 export function LoadingSplash({
   companyName,
@@ -84,12 +84,14 @@ export function LoadingSplash({
 
     const fadeTimer = window.setTimeout(() => {
       setLeaving(true);
+      document.body.classList.add("ga-landing-reveal");
       document.body.style.overflow = prevOverflow;
     }, DURATION_MS);
 
     const hideTimer = window.setTimeout(() => {
+      document.body.classList.remove("ga-landing-reveal");
       setActive(false);
-    }, DURATION_MS + FADE_MS);
+    }, DURATION_MS + FADE_MS + 100);
 
     return () => {
       window.clearInterval(intervalId);
@@ -106,8 +108,12 @@ export function LoadingSplash({
 
   const handleSkip = () => {
     setLeaving(true);
+    document.body.classList.add("ga-landing-reveal");
     document.body.style.overflow = "";
-    window.setTimeout(() => setActive(false), FADE_MS);
+    window.setTimeout(() => {
+      document.body.classList.remove("ga-landing-reveal");
+      setActive(false);
+    }, FADE_MS + 100);
   };
 
   return (
