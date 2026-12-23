@@ -35,8 +35,8 @@ export default async function DestinationDetailPage({
   const related = destinations.filter((d) => d.slug !== entry.slug).slice(0, 4);
 
   return (
-    <PublicShell>
-      <section className="bg-gradient-to-b from-[#f7d9c6] via-[#fbe7da] to-[#fdf0e7] py-12 text-ink">
+    <PublicShell theme="destinations">
+      <section className="ga-sl-hero py-12 text-ink">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/destinations"

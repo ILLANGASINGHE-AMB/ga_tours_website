@@ -20,8 +20,8 @@ export function generateMetadata(): Metadata {
 
 export default function DestinationsPage() {
   return (
-    <PublicShell>
-      <section className="bg-gradient-to-b from-[#f7d9c6] via-[#fbe7da] to-[#fdf0e7] py-16 text-ink lg:py-20">
+    <PublicShell theme="destinations">
+      <section className="ga-sl-hero py-16 text-ink lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
             Explore Sri Lanka

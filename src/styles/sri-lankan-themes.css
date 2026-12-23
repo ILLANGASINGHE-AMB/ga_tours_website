@@ -1,0 +1,313 @@
+/* ==========================================================================
+   Sri Lankan Tradition & Culture — Per-Page Background Themes
+   Applied solely to inner pages via <PublicShell theme="..." /> so the
+   cinematic Home page remains completely untouched.
+   ========================================================================== */
+
+.ga-inner-page[data-sl-theme] {
+  position: relative;
+  background-color: var(--sl-bg, #faf4ec);
+  background-image:
+    var(--sl-pattern),
+    linear-gradient(180deg, var(--sl-bg-top, #f8efe2) 0%, var(--sl-bg, #faf4ec) 460px, var(--sl-bg-bottom, #f3e8d8) 100%);
+  background-size: var(--sl-pattern-size, 120px 120px), 100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-attachment: scroll, scroll;
+}
+
+/* Harmonize alternating booking / secondary bands with each page's palette */
+.ga-inner-page[data-sl-theme] .bg-surface-alt {
+  background-color: var(--sl-band, rgba(255, 252, 247, 0.58));
+  background-image: var(--sl-pattern);
+  background-size: var(--sl-pattern-size, 120px 120px);
+}
+
+/* Hero band with large cultural watermark motif + ornate border trim */
+.ga-inner-page[data-sl-theme] .ga-sl-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--sl-hero-bg, #f5e6d2);
+  background-image:
+    var(--sl-hero-pattern, var(--sl-pattern)),
+    radial-gradient(ellipse 75% 95% at 88% 50%, var(--sl-hero-glow, rgba(190, 130, 60, 0.16)), transparent 70%),
+    linear-gradient(135deg, var(--sl-hero-from, #f6e7d4) 0%, var(--sl-hero-via, #faf1e4) 55%, var(--sl-hero-to, #efe0cc) 100%);
+  background-size: var(--sl-hero-pattern-size, var(--sl-pattern-size, 120px 120px)), 100% 100%, 100% 100%;
+  border-bottom: 1px solid var(--sl-border, rgba(157, 85, 51, 0.22));
+}
+
+.ga-inner-page[data-sl-theme] .ga-sl-hero > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Large traditional Sri Lankan emblem watermark on the right side of the hero */
+.ga-inner-page[data-sl-theme] .ga-sl-hero::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  right: var(--sl-emblem-right, -40px);
+  top: var(--sl-emblem-top, 50%);
+  width: var(--sl-emblem-size, 420px);
+  height: var(--sl-emblem-size, 420px);
+  transform: var(--sl-emblem-transform, translateY(-50%));
+  background-image: var(--sl-emblem);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: var(--sl-emblem-opacity, 0.9);
+}
+
+/* Decorative traditional frieze border along the bottom of every hero banner */
+.ga-inner-page[data-sl-theme] .ga-sl-hero::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: 18px;
+  background-image: var(--sl-frieze);
+  background-repeat: repeat-x;
+  background-position: bottom center;
+  background-size: auto 18px;
+  opacity: 0.92;
+}
+
+/* Subtle accent color tune per theme for eyebrow & pill badges in hero */
+.ga-inner-page[data-sl-theme] .ga-sl-hero .text-accent {
+  color: var(--sl-accent, #9d5533);
+}
+
+@media (max-width: 768px) {
+  .ga-inner-page[data-sl-theme] .ga-sl-hero::before {
+    width: 260px;
+    height: 260px;
+    right: -70px;
+    opacity: 0.42;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. ABOUT — Nelum Mal (Sacred Lotus) & Kandyan Gold Fresco
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="about"] {
+  --sl-accent: #8f4f24;
+  --sl-bg-top: #fbf3e6;
+  --sl-bg: #faf0e0;
+  --sl-bg-bottom: #f3e4cd;
+  --sl-hero-from: #f6e4cb;
+  --sl-hero-via: #fcf5e9;
+  --sl-hero-to: #f1dcc0;
+  --sl-hero-glow: rgba(196, 134, 52, 0.22);
+  --sl-border: rgba(168, 100, 40, 0.25);
+  --sl-band: rgba(247, 232, 209, 0.52);
+  --sl-pattern-size: 132px 132px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='none' stroke='%23a86428' stroke-opacity='0.11' stroke-width='1.1'%3E%3Ccircle cx='66' cy='66' r='22'/%3E%3Cpath d='M66 30c8 10 8 22 0 36-8-14-8-26 0-36zm0 72c8-10 8-22 0-36-8 14-8 26 0 36zM30 66c10-8 22-8 36 0-14 8-26 8-36 0zm72 0c-10-8-22-8-36 0 14 8 26 8 36 0z'/%3E%3Cpath d='M42 42c11 4 19 12 24 24-12-5-20-13-24-24zm48 0c-11 4-19 12-24 24 12-5 20-13 24-24zM42 90c11-4 19-12 24-24-12 5-20 13-24 24zm48 0c-11-4-19-12-24-24 12 5 20 13 24 24z'/%3E%3Ccircle cx='66' cy='66' r='4' fill='%23c48f36' fill-opacity='0.18'/%3E%3Ccircle cx='0' cy='0' r='8'/%3E%3Ccircle cx='132' cy='0' r='8'/%3E%3Ccircle cx='0' cy='132' r='8'/%3E%3Ccircle cx='132' cy='132' r='8'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%239c5823' stroke-opacity='0.22' stroke-width='1.8'%3E%3Ccircle cx='180' cy='180' r='150' stroke-dasharray='6 6'/%3E%3Ccircle cx='180' cy='180' r='126'/%3E%3Ccircle cx='180' cy='180' r='74' stroke='%23b9822d' stroke-opacity='0.28'/%3E%3Ccircle cx='180' cy='180' r='26' fill='%23c99335' fill-opacity='0.14'/%3E%3Cpath d='M180 42c24 38 24 88 0 138-24-50-24-100 0-138zm0 276c24-38 24-88 0-138-24 50-24 100 0 138zM42 180c38-24 88-24 138 0-50 24-100 24-138 0zm276 0c-38-24-88-24-138 0 50 24 100 24 138 0z' fill='%23c99335' fill-opacity='0.06'/%3E%3Cpath d='M82 82c42 16 74 48 98 98-50-24-82-56-98-98zm196 0c-42 16-74 48-98 98 50-24 82-56 98-98zM82 278c42-16 74-48 98-98-50 24-82 56-98 98zm196 0c-42-16-74-48-98-98 50 24 82 56 98 98z' fill='%239c5823' fill-opacity='0.05'/%3E%3Ccircle cx='180' cy='180' r='8' fill='%239c5823' fill-opacity='0.28'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18' viewBox='0 0 64 18'%3E%3Cpath d='M0 16h64M0 12h64' stroke='%23a86428' stroke-opacity='0.25' stroke-width='1'/%3E%3Cpath d='M8 12Q16 2 24 12Q32 2 40 12Q48 2 56 12' fill='none' stroke='%23a86428' stroke-opacity='0.35' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='8' r='1.8' fill='%23c48f36' fill-opacity='0.45'/%3E%3Ccircle cx='32' cy='8' r='1.8' fill='%238f4f24' fill-opacity='0.38'/%3E%3Ccircle cx='48' cy='8' r='1.8' fill='%23c48f36' fill-opacity='0.45'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   2. CONTACT — Beeralu Bobbin Lace & Brass Pahana Oil Lamp
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="contact"] {
+  --sl-accent: #954325;
+  --sl-bg-top: #fbf0e7;
+  --sl-bg: #f8e8dc;
+  --sl-bg-bottom: #f0dacf;
+  --sl-hero-from: #f4dace;
+  --sl-hero-via: #faeee5;
+  --sl-hero-to: #edd1c3;
+  --sl-hero-glow: rgba(190, 120, 56, 0.22);
+  --sl-border: rgba(149, 67, 37, 0.24);
+  --sl-band: rgba(244, 224, 211, 0.52);
+  --sl-pattern-size: 96px 96px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23984d2c' stroke-opacity='0.12' stroke-width='1'%3E%3Cpath d='M48 0L96 48L48 96L0 48Z'/%3E%3Cpath d='M48 16L80 48L48 80L16 48Z' stroke='%23b58237' stroke-opacity='0.16'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3Cpath d='M48 0c-6 10-14 10-18 0m18 0c6 10 14 10 18 0M48 96c-6-10-14-10-18 0m18 0c6-10 14-10 18 0M0 48c10-6 10-14 0-18m0 18c10 6 10 14 0 18M96 48c-10-6-10-14 0-18m0 18c-10 6-10 14 0 18'/%3E%3Ccircle cx='48' cy='24' r='2' fill='%23984d2c' fill-opacity='0.14'/%3E%3Ccircle cx='48' cy='72' r='2' fill='%23984d2c' fill-opacity='0.14'/%3E%3Ccircle cx='24' cy='48' r='2' fill='%23984d2c' fill-opacity='0.14'/%3E%3Ccircle cx='72' cy='48' r='2' fill='%23984d2c' fill-opacity='0.14'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23954325' stroke-opacity='0.22' stroke-width='1.8'%3E%3Cpath d='M180 62c18 28 24 48 0 72-24-24-18-44 0-72z' fill='%23c48c32' fill-opacity='0.2' stroke='%23b27622' stroke-opacity='0.35'/%3E%3Cpath d='M180 80c8 14 10 26 0 40-10-14-8-26 0-40z' fill='%23d49b38' fill-opacity='0.25' stroke='none'/%3E%3Cpath d='M126 144h108c-6 26-26 42-54 42s-48-16-54-42z' fill='%23954325' fill-opacity='0.08'/%3E%3Cpath d='M180 186v86M152 214h56M142 272h76M126 286h108' stroke-width='2.2'/%3E%3Ccircle cx='180' cy='180' r='148' stroke-dasharray='3 9' stroke='%23b58237' stroke-opacity='0.32'/%3E%3Ccircle cx='180' cy='180' r='132' stroke-opacity='0.16'/%3E%3Cpath d='M180 34l8 16h-16zM180 326l8-16h-16zM34 180l16 8v-16zM326 180l-16 8v-16z' fill='%23954325' fill-opacity='0.2' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='18' viewBox='0 0 48 18'%3E%3Cpath d='M0 15h48M0 12c6-9 12-9 18 0s12-9 18 0 12-9 12 0' fill='none' stroke='%23954325' stroke-opacity='0.34' stroke-width='1.2'/%3E%3Ccircle cx='9' cy='12' r='1.6' fill='%23be8b3c' fill-opacity='0.5'/%3E%3Ccircle cx='27' cy='12' r='1.6' fill='%23be8b3c' fill-opacity='0.5'/%3E%3Ccircle cx='45' cy='12' r='1.6' fill='%23be8b3c' fill-opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   3. DESTINATIONS — Pala Pethi (Lotus-Petal Carving) & Island Wave
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="destinations"] {
+  --sl-accent: #2f5b44;
+  --sl-bg-top: #f2f6ef;
+  --sl-bg: #eef4eb;
+  --sl-bg-bottom: #e2ebe0;
+  --sl-hero-from: #dce9db;
+  --sl-hero-via: #eff5ed;
+  --sl-hero-to: #d7e5d6;
+  --sl-hero-glow: rgba(53, 92, 71, 0.16);
+  --sl-border: rgba(47, 91, 68, 0.24);
+  --sl-band: rgba(224, 236, 222, 0.52);
+  --sl-pattern-size: 140px 84px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='84' viewBox='0 0 140 84'%3E%3Cg fill='none' stroke='%23355c47' stroke-opacity='0.12' stroke-width='1.1'%3E%3Cpath d='M0 28Q35 4 70 28T140 28'/%3E%3Cpath d='M0 56Q35 32 70 56T140 56' stroke='%23b08843' stroke-opacity='0.14'/%3E%3Cpath d='M0 84Q35 60 70 84T140 84'/%3E%3Cpath d='M35 16c6 8 6 16 0 24-6-8-6-16 0-24zm70 28c6 8 6 16 0 24-6-8-6-16 0-24z'/%3E%3Ccircle cx='70' cy='42' r='2.2' fill='%23b08843' fill-opacity='0.22'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 320'%3E%3Cg fill='none' stroke='%232f5b44' stroke-opacity='0.22' stroke-width='1.8'%3E%3Cpath d='M40 250C95 140 165 110 210 110s115 30 170 140' stroke-width='2'/%3E%3Cpath d='M85 250c35-70 85-100 125-100s90 30 125 100' stroke='%23b08843' stroke-opacity='0.3'/%3E%3Cpath d='M210 50v200M130 130l160 160M290 130L130 290' stroke-opacity='0.08'/%3E%3Ccircle cx='210' cy='110' r='34' stroke-dasharray='5 5'/%3E%3Cpath d='M210 66c12 18 12 36 0 54-12-18-12-36 0-54z' fill='%232f5b44' fill-opacity='0.12'/%3E%3Cpath d='M30 264Q105 242 180 264T330 264T410 264' stroke='%232f5b44' stroke-opacity='0.26'/%3E%3Cpath d='M30 282Q105 262 180 282T330 282T410 282' stroke='%23b08843' stroke-opacity='0.28'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem-size: 460px;
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cpath d='M0 17h36' stroke='%232f5b44' stroke-opacity='0.28' stroke-width='1.2'/%3E%3Cpath d='M2 17Q9 2 18 17Q27 2 34 17' fill='%232f5b44' fill-opacity='0.07' stroke='%232f5b44' stroke-opacity='0.34' stroke-width='1.1'/%3E%3Cpath d='M9 17V9M27 17V9' stroke='%23b08843' stroke-opacity='0.45' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   4. GALLERY — Sesatha (Ceremonial Sun Fan) & Batik Crackle
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="gallery"] {
+  --sl-accent: #7c2f2d;
+  --sl-bg-top: #f7f1e8;
+  --sl-bg: #f4ece0;
+  --sl-bg-bottom: #ebe0d0;
+  --sl-hero-from: #efe1d0;
+  --sl-hero-via: #f8f1e7;
+  --sl-hero-to: #e8d5c2;
+  --sl-hero-glow: rgba(124, 47, 45, 0.14);
+  --sl-border: rgba(124, 47, 45, 0.22);
+  --sl-band: rgba(236, 224, 206, 0.52);
+  --sl-pattern-size: 120px 120px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%237c2f2d' stroke-opacity='0.11' stroke-width='1'%3E%3Ccircle cx='60' cy='60' r='26'/%3E%3Ccircle cx='60' cy='60' r='16' stroke='%23bd8f3a' stroke-opacity='0.17'/%3E%3Ccircle cx='60' cy='60' r='4' fill='%237c2f2d' fill-opacity='0.15'/%3E%3Cpath d='M60 34v-8M60 94v-8M34 60h-8M94 60h-8M41 41l-6-6M85 85l-6-6M79 41l6-6M35 85l6-6'/%3E%3Cpath d='M0 0l20 20M120 0l-20 20M0 120l20-20M120 120l-20-20' stroke='%23bd8f3a' stroke-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%237c2f2d' stroke-opacity='0.22' stroke-width='1.8'%3E%3Ccircle cx='180' cy='150' r='112' fill='%237c2f2d' fill-opacity='0.04'/%3E%3Ccircle cx='180' cy='150' r='90' stroke='%23bd8f3a' stroke-opacity='0.34' stroke-dasharray='4 6'/%3E%3Ccircle cx='180' cy='150' r='62'/%3E%3Ccircle cx='180' cy='150' r='34' fill='%23bd8f3a' fill-opacity='0.12'/%3E%3Ccircle cx='180' cy='150' r='10' fill='%237c2f2d' fill-opacity='0.24'/%3E%3Cpath d='M180 38v40M180 222v100M68 150h40M252 150h40M101 71l28 28M231 201l28 28M259 71l-28 28M129 201l-28 28'/%3E%3Cpath d='M140 52l14 34M220 52l-14 34M82 110l34 14M278 110l-34 14M82 190l34-14M278 190l-34-14' stroke='%23bd8f3a' stroke-opacity='0.32'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='18' viewBox='0 0 56 18'%3E%3Cpath d='M0 16h56M0 4h56' stroke='%237c2f2d' stroke-opacity='0.22' stroke-width='1'/%3E%3Cpath d='M14 4l14 6-14 6L0 10zM42 4l14 6-14 6-14-6z' fill='%23bd8f3a' fill-opacity='0.14' stroke='%237c2f2d' stroke-opacity='0.32' stroke-width='1'/%3E%3Ccircle cx='14' cy='10' r='1.6' fill='%237c2f2d' fill-opacity='0.4'/%3E%3Ccircle cx='42' cy='10' r='1.6' fill='%237c2f2d' fill-opacity='0.4'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   5. TOURISM — Liya Vela (Sinhalese Floral Vine) & Tea Highlands
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="tourism"] {
+  --sl-accent: #275842;
+  --sl-bg-top: #f1f7f3;
+  --sl-bg: #eaf3ed;
+  --sl-bg-bottom: #deebe3;
+  --sl-hero-from: #d6e9dd;
+  --sl-hero-via: #eef6f0;
+  --sl-hero-to: #d2e4d8;
+  --sl-hero-glow: rgba(45, 94, 73, 0.16);
+  --sl-border: rgba(39, 88, 66, 0.24);
+  --sl-band: rgba(220, 236, 226, 0.54);
+  --sl-pattern-size: 160px 100px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100' viewBox='0 0 160 100'%3E%3Cg fill='none' stroke='%232d5e49' stroke-opacity='0.12' stroke-width='1.15'%3E%3Cpath d='M0 50C25 18 55 18 80 50s55 32 80 0'/%3E%3Cpath d='M36 30c-10-12 4-20 12-6 4 6 0 10-12 6zm86 40c-10-12 4-20 12-6 4 6 0 10-12 6z'/%3E%3Cpath d='M28 52c-8 10 6 18 12 6 3-5 0-8-12-6zm88-16c-8 10 6 18 12 6 3-5 0-8-12-6z' stroke='%23b88c3a' stroke-opacity='0.18'/%3E%3Ccircle cx='80' cy='50' r='3' fill='%23b88c3a' fill-opacity='0.22'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 380'%3E%3Cg fill='none' stroke='%23275842' stroke-opacity='0.22' stroke-width='1.8'%3E%3Cpath d='M190 40c60 60 80 120 40 180s-100 60-120 20 20-80 80-80' stroke-width='2.2'/%3E%3Cpath d='M190 70c40-20 80 0 70 40s-50 30-70 0zM155 150c-30-30-70-10-60 30s50 30 60 0zM235 200c40-20 80 10 60 45s-55 15-60-15z' fill='%23275842' fill-opacity='0.06'/%3E%3Ccircle cx='190' cy='190' r='140' stroke-dasharray='6 8' stroke='%23b88c3a' stroke-opacity='0.28'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='18' viewBox='0 0 80 18'%3E%3Cpath d='M0 11c12-10 28-10 40 0s28 10 40 0' fill='none' stroke='%23275842' stroke-opacity='0.34' stroke-width='1.3'/%3E%3Cpath d='M18 8c-4-5 4-7 6-1m34 5c-4-5 4-7 6-1' stroke='%23b88c3a' stroke-opacity='0.48' stroke-width='1.2'/%3E%3Ccircle cx='40' cy='11' r='2' fill='%23b88c3a' fill-opacity='0.45'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   6. RENT A CAR — Kundirakkan (Kandyan Diamond Lattice)
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="rent-a-car"] {
+  --sl-accent: #2c4257;
+  --sl-bg-top: #f3f5f7;
+  --sl-bg: #eef1f4;
+  --sl-bg-bottom: #e2e7ec;
+  --sl-hero-from: #dce3ea;
+  --sl-hero-via: #eff2f5;
+  --sl-hero-to: #d5dee7;
+  --sl-hero-glow: rgba(44, 66, 87, 0.14);
+  --sl-border: rgba(44, 66, 87, 0.22);
+  --sl-band: rgba(223, 230, 237, 0.52);
+  --sl-pattern-size: 72px 72px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%232c4257' stroke-opacity='0.1' stroke-width='1'%3E%3Cpath d='M36 0L72 36L36 72L0 36Z'/%3E%3Cpath d='M36 14L58 36L36 58L14 36Z' stroke='%23b07a35' stroke-opacity='0.16'/%3E%3Cpath d='M36 28L44 36L36 44L28 36Z' fill='%232c4257' fill-opacity='0.05'/%3E%3Ccircle cx='0' cy='0' r='3' fill='%23b07a35' fill-opacity='0.16'/%3E%3Ccircle cx='72' cy='0' r='3' fill='%23b07a35' fill-opacity='0.16'/%3E%3Ccircle cx='0' cy='72' r='3' fill='%23b07a35' fill-opacity='0.16'/%3E%3Ccircle cx='72' cy='72' r='3' fill='%23b07a35' fill-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%232c4257' stroke-opacity='0.19' stroke-width='1.8'%3E%3Cpath d='M180 28L332 180L180 332L28 180Z'/%3E%3Cpath d='M180 68L292 180L180 292L68 180Z' stroke='%23b07a35' stroke-opacity='0.28'/%3E%3Cpath d='M180 108L252 180L180 252L108 180Z' fill='%232c4257' fill-opacity='0.04'/%3E%3Crect x='110' y='110' width='140' height='140' stroke-dasharray='4 6' stroke='%232c4257' stroke-opacity='0.15'/%3E%3Ccircle cx='180' cy='180' r='22' fill='%23b07a35' fill-opacity='0.12' stroke='%23b07a35' stroke-opacity='0.34'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cpath d='M0 16h36M0 4h36' stroke='%232c4257' stroke-opacity='0.24' stroke-width='1'/%3E%3Cpath d='M18 4l9 6-9 6-9-6z' fill='%232c4257' fill-opacity='0.08' stroke='%232c4257' stroke-opacity='0.34' stroke-width='1'/%3E%3Cpath d='M0 10h9M27 10h9' stroke='%23b07a35' stroke-opacity='0.44' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   7. WEDDING & EVENTS — Poruwa & Kandyan Osariya Gold Brocade
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="wedding-and-events"] {
+  --sl-accent: #8f2936;
+  --sl-bg-top: #fcf3f0;
+  --sl-bg: #f8ebe7;
+  --sl-bg-bottom: #f1ddd7;
+  --sl-hero-from: #f5ddd8;
+  --sl-hero-via: #fcf1ee;
+  --sl-hero-to: #edd1cb;
+  --sl-hero-glow: rgba(194, 146, 56, 0.2);
+  --sl-border: rgba(143, 41, 54, 0.22);
+  --sl-band: rgba(244, 224, 219, 0.54);
+  --sl-pattern-size: 108px 108px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='108' viewBox='0 0 108 108'%3E%3Cg fill='none' stroke='%238f2936' stroke-opacity='0.1' stroke-width='1'%3E%3Cpath d='M54 6c16 14 32 30 48 48-16 18-32 34-48 48C38 88 22 72 6 54 22 36 38 20 54 6z'/%3E%3Cpath d='M54 32c6 8 6 14 0 22-6-8-6-14 0-22zm0 44c6-8 6-14 0-22-6 8-6 14 0 22zM32 54c8-6 14-6 22 0-8 6-14 6-22 0zm44 0c-8-6-14-6-22 0 8 6 14 6 22 0z' stroke='%23c29238' stroke-opacity='0.2'/%3E%3Ccircle cx='54' cy='54' r='2.5' fill='%23c29238' fill-opacity='0.25'/%3E%3Ccircle cx='0' cy='0' r='3' fill='%238f2936' fill-opacity='0.12'/%3E%3Ccircle cx='108' cy='0' r='3' fill='%238f2936' fill-opacity='0.12'/%3E%3Ccircle cx='0' cy='108' r='3' fill='%238f2936' fill-opacity='0.12'/%3E%3Ccircle cx='108' cy='108' r='3' fill='%238f2936' fill-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 380'%3E%3Cg fill='none' stroke='%238f2936' stroke-opacity='0.22' stroke-width='1.7'%3E%3Cpath d='M70 300V170c0-66 54-120 120-120s120 54 120 120v130' stroke-width='2.2'/%3E%3Cpath d='M92 300V172c0-54 44-98 98-98s98 44 98 98v128' stroke='%23c29238' stroke-opacity='0.34' stroke-dasharray='5 5'/%3E%3Cpath d='M190 50c-12 20 12 20 0 40M130 92c6 12-4 18 4 28M250 92c-6 12 4 18-4 28' stroke='%23c29238' stroke-opacity='0.34'/%3E%3Ccircle cx='190' cy='158' r='32' fill='%23c29238' fill-opacity='0.09'/%3E%3Ccircle cx='190' cy='158' r='8' fill='%238f2936' fill-opacity='0.22'/%3E%3Cpath d='M52 300h276' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='18' viewBox='0 0 60 18'%3E%3Cpath d='M0 3h60' stroke='%238f2936' stroke-opacity='0.28' stroke-width='1.2'/%3E%3Cpath d='M0 3Q15 18 30 3Q45 18 60 3' fill='none' stroke='%23c29238' stroke-opacity='0.48' stroke-width='1.2'/%3E%3Ccircle cx='15' cy='12' r='2' fill='%238f2936' fill-opacity='0.36'/%3E%3Ccircle cx='45' cy='12' r='2' fill='%238f2936' fill-opacity='0.36'/%3E%3Ccircle cx='30' cy='6' r='1.5' fill='%23c29238' fill-opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   8. OUR FLEET — Sandakada Pahana (Moonstone) Concentric Carvings
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="our-fleet"] {
+  --sl-accent: #6c4d30;
+  --sl-bg-top: #f4f1eb;
+  --sl-bg: #eeeae2;
+  --sl-bg-bottom: #e3ddd1;
+  --sl-hero-from: #e6ded0;
+  --sl-hero-via: #f3eee5;
+  --sl-hero-to: #ddd4c3;
+  --sl-hero-glow: rgba(122, 90, 58, 0.16);
+  --sl-border: rgba(108, 77, 48, 0.24);
+  --sl-band: rgba(230, 223, 210, 0.52);
+  --sl-pattern-size: 144px 72px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='72' viewBox='0 0 144 72'%3E%3Cg fill='none' stroke='%237a5a3a' stroke-opacity='0.12' stroke-width='1.1'%3E%3Cpath d='M0 72A72 72 0 0 1 144 72'/%3E%3Cpath d='M16 72A56 56 0 0 1 128 72' stroke='%233e5c5e' stroke-opacity='0.12'/%3E%3Cpath d='M32 72A40 40 0 0 1 112 72' stroke-dasharray='4 5'/%3E%3Cpath d='M48 72A24 24 0 0 1 96 72'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 260'%3E%3Cg fill='none' stroke='%237a5a3a' stroke-opacity='0.24' stroke-width='2'%3E%3Cpath d='M20 240A190 190 0 0 1 400 240' stroke-dasharray='8 7'/%3E%3Cpath d='M46 240A164 164 0 0 1 374 240'/%3E%3Cpath d='M78 240A132 132 0 0 1 342 240' stroke='%233e5c5e' stroke-opacity='0.26'/%3E%3Cpath d='M114 240A96 96 0 0 1 306 240' stroke-dasharray='3 6'/%3E%3Cpath d='M152 240A58 58 0 0 1 268 240' fill='%237a5a3a' fill-opacity='0.07'/%3E%3Cpath d='M10 240h400' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem-size: 460px;
+  --sl-emblem-top: auto;
+  --sl-emblem-right: 0px;
+  --sl-emblem-transform: translateY(18%);
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='18' viewBox='0 0 48 18'%3E%3Cpath d='M0 16h48' stroke='%237a5a3a' stroke-opacity='0.3' stroke-width='1.2'/%3E%3Cpath d='M4 16A20 20 0 0 1 44 16' fill='none' stroke='%237a5a3a' stroke-opacity='0.32' stroke-width='1.1'/%3E%3Cpath d='M12 16A12 12 0 0 1 36 16' fill='none' stroke='%233e5c5e' stroke-opacity='0.32' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   9. BOOK A JOURNEY — Surya (Sunburst Compass) & Temple Saffron
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="book"] {
+  --sl-accent: #a1521d;
+  --sl-bg-top: #fdf6e8;
+  --sl-bg: #faf0da;
+  --sl-bg-bottom: #f2e2c2;
+  --sl-hero-from: #f6e2be;
+  --sl-hero-via: #fdf4e2;
+  --sl-hero-to: #efd6aa;
+  --sl-hero-glow: rgba(190, 120, 38, 0.22);
+  --sl-border: rgba(166, 93, 36, 0.26);
+  --sl-band: rgba(246, 232, 203, 0.54);
+  --sl-pattern-size: 124px 124px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='124' viewBox='0 0 124 124'%3E%3Cg fill='none' stroke='%23a65d24' stroke-opacity='0.12' stroke-width='1'%3E%3Ccircle cx='62' cy='62' r='18'/%3E%3Cpath d='M62 32l4 12-4 0-4 0zm0 60l4-12h-8zM32 62l12 4v-8zm60 0l-12 4v-8zM41 41l10 6-4 4zm42 42l-10-6 4-4zm0-42l-6 10-4-4zM41 83l6-10 4 4z' fill='%23a65d24' fill-opacity='0.06'/%3E%3Ccircle cx='62' cy='62' r='3' fill='%237a2e2e' fill-opacity='0.14'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23a65d24' stroke-opacity='0.24' stroke-width='1.8'%3E%3Ccircle cx='180' cy='180' r='56' fill='%23d49b38' fill-opacity='0.12'/%3E%3Ccircle cx='180' cy='180' r='108' stroke-dasharray='5 7'/%3E%3Ccircle cx='180' cy='180' r='142' stroke-opacity='0.14'/%3E%3Cpath d='M180 28l12 72h-24zM180 332l12-72h-24zM28 180l72 12v-24zM332 180l-72 12v-24zM73 73l60 42-18 18zM287 287l-60-42 18-18zM287 73l-42 60-18-18zM73 287l42-60 18 18z' fill='%23a65d24' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='18' viewBox='0 0 40 18'%3E%3Cpath d='M0 16h40M0 12h40' stroke='%23a65d24' stroke-opacity='0.28' stroke-width='1'/%3E%3Cpath d='M10 12L20 3l10 9z' fill='%237a2e2e' fill-opacity='0.12' stroke='%23a65d24' stroke-opacity='0.36' stroke-width='1'/%3E%3Ccircle cx='20' cy='9' r='1.5' fill='%23d49b38' fill-opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   10. FEEDBACK — Sacred Bo Leaf (Bodhi) & Blessing Dots
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="feedback"] {
+  --sl-accent: #8a5e1e;
+  --sl-bg-top: #fcf7ee;
+  --sl-bg: #f6eedf;
+  --sl-bg-bottom: #ede0ca;
+  --sl-hero-from: #f2e4ca;
+  --sl-hero-via: #faf3e4;
+  --sl-hero-to: #ead7b7;
+  --sl-hero-glow: rgba(164, 114, 38, 0.2);
+  --sl-border: rgba(142, 101, 38, 0.24);
+  --sl-band: rgba(240, 228, 206, 0.52);
+  --sl-pattern-size: 136px 136px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='136' viewBox='0 0 136 136'%3E%3Cg fill='none' stroke='%238e6526' stroke-opacity='0.12' stroke-width='1.1'%3E%3Cpath d='M68 24c-2 10-20 18-20 34 0 12 9 20 20 16 11 4 20-4 20-16 0-16-18-24-20-34z'/%3E%3Cpath d='M68 28v56M68 50l-9-6M68 50l9-6M68 62l-11-6M68 62l11-6'/%3E%3Ccircle cx='24' cy='28' r='2' fill='%23a45435' fill-opacity='0.16'/%3E%3Ccircle cx='112' cy='102' r='2' fill='%23a45435' fill-opacity='0.16'/%3E%3Ccircle cx='22' cy='104' r='1.5' fill='%238e6526' fill-opacity='0.18'/%3E%3Ccircle cx='114' cy='32' r='1.5' fill='%238e6526' fill-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%238e6526' stroke-opacity='0.24' stroke-width='2'%3E%3Cpath d='M180 34c-6 44-86 82-86 154 0 48 38 78 86 62 48 16 86-14 86-62 0-72-80-110-86-154z' fill='%23c4973c' fill-opacity='0.08'/%3E%3Cpath d='M180 54v250M180 140l-42-22M180 140l42-22M180 184l-54-26M180 184l54-26M180 226l-44-20M180 226l44-20' stroke='%23a45435' stroke-opacity='0.22' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='18' viewBox='0 0 54 18'%3E%3Cpath d='M0 16h54' stroke='%238e6526' stroke-opacity='0.26' stroke-width='1'/%3E%3Cpath d='M27 3c-1 4-8 6-8 10 0 3 4 4 8 2 4 2 8 1 8-2 0-4-7-6-8-10z' fill='%23a45435' fill-opacity='0.14' stroke='%238e6526' stroke-opacity='0.34' stroke-width='1'/%3E%3Ccircle cx='8' cy='11' r='1.5' fill='%238e6526' fill-opacity='0.35'/%3E%3Ccircle cx='46' cy='11' r='1.5' fill='%238e6526' fill-opacity='0.35'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   11. LEGAL (Privacy / Terms) — Puskola Potha (Ola-Leaf Manuscript)
+   -------------------------------------------------------------------------- */
+.ga-inner-page[data-sl-theme="legal"] {
+  --sl-accent: #5b4c3d;
+  --sl-bg-top: #f7f3ec;
+  --sl-bg: #f3eee5;
+  --sl-bg-bottom: #e8e0d2;
+  --sl-hero-from: #ebe3d6;
+  --sl-hero-via: #f5f0e7;
+  --sl-hero-to: #e4dac9;
+  --sl-hero-glow: rgba(163, 132, 78, 0.14);
+  --sl-border: rgba(91, 76, 61, 0.22);
+  --sl-band: rgba(235, 228, 214, 0.5);
+  --sl-pattern-size: 160px 64px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64'%3E%3Cg fill='none' stroke='%235b4c3d' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M0 32h160'/%3E%3Cpath d='M0 64h160' stroke-dasharray='2 6' stroke='%23a3844e' stroke-opacity='0.14'/%3E%3Ccircle cx='80' cy='32' r='4' stroke='%23a3844e' stroke-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%235b4c3d' stroke-opacity='0.18' stroke-width='1.6'%3E%3Crect x='46' y='120' width='268' height='120' rx='60'/%3E%3Crect x='62' y='136' width='236' height='88' rx='44' stroke='%23a3844e' stroke-opacity='0.28'/%3E%3Ccircle cx='120' cy='180' r='12'/%3E%3Ccircle cx='240' cy='180' r='12'/%3E%3Cpath d='M150 180h60' stroke-dasharray='4 5'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='18' viewBox='0 0 48 18'%3E%3Cpath d='M0 14h48M0 10h48' stroke='%235b4c3d' stroke-opacity='0.22' stroke-width='1'/%3E%3Ccircle cx='24' cy='12' r='2.5' fill='%23a3844e' fill-opacity='0.34'/%3E%3C/svg%3E");
+}

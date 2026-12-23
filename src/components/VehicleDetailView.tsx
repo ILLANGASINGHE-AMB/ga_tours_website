@@ -20,7 +20,7 @@ export function VehicleDetailView({
 
   if (!vehicle) {
     return (
-      <PublicShell>
+      <PublicShell theme={service}>
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
           <h1 className="font-serif text-3xl font-semibold text-ink">Vehicle not found</h1>
           <p className="mt-3 text-sm text-ink-muted">This vehicle may be archived or unavailable.</p>
@@ -55,7 +55,7 @@ export function VehicleDetailView({
         : data.settings.whatsappEvents;
 
   return (
-    <PublicShell>
+    <PublicShell theme={service}>
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <Link
           href={`/${service}`}

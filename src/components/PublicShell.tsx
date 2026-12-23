@@ -2,13 +2,35 @@ import { getPublicData } from "@/lib/store";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import "@/styles/sri-lankan-themes.css";
 
-export function PublicShell({ children }: { children: React.ReactNode }) {
+export type PageTheme =
+  | "about"
+  | "contact"
+  | "destinations"
+  | "gallery"
+  | "tourism"
+  | "rent-a-car"
+  | "wedding-and-events"
+  | "our-fleet"
+  | "book"
+  | "feedback"
+  | "legal";
+
+export function PublicShell({
+  children,
+  theme = "about",
+}: {
+  children: React.ReactNode;
+  theme?: PageTheme;
+}) {
   const data = getPublicData();
   return (
     <div className="flex min-h-screen flex-col">
       <Header navItems={data.navigation} />
-      <main className="ga-inner-page flex-1 pt-[74px]">{children}</main>
+      <main className="ga-inner-page flex-1 pt-[74px]" data-sl-theme={theme}>
+        {children}
+      </main>
       <Footer
         settings={data.settings}
         navItems={data.navigation}

@@ -18,8 +18,8 @@ export function generateMetadata(): Metadata {
 export default function OurFleetPage() {
   const data = getPublicData();
   return (
-    <PublicShell>
-      <section className="bg-gradient-to-b from-[#f7d9c6] via-[#fbe7da] to-[#fdf0e7] py-16 text-ink">
+    <PublicShell theme="our-fleet">
+      <section className="ga-sl-hero py-16 text-ink">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
             Complete Fleet

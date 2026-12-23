@@ -24,9 +24,9 @@ export default function RentACarPage() {
   const faqs = data.faqs.filter((f) => f.service === "rent-a-car" || f.service === "general");
 
   return (
-    <PublicShell>
+    <PublicShell theme="rent-a-car">
       {/* Hero Banner */}
-      <section className="bg-gradient-to-b from-[#f7d9c6] via-[#fbe7da] to-[#fdf0e7] text-ink">
+      <section className="ga-sl-hero text-ink">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
           <div className="ga-hero-enter">
             <span className="inline-block rounded-full border border-accent/30 bg-white/75 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
