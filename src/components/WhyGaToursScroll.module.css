@@ -1,40 +1,33 @@
 .track {
   position: relative;
-  height: 300vh;
   background: #ffffff;
   color: #141414;
 }
 
 .stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100lvh;
-  overflow: hidden;
   background: #ffffff;
   display: flex;
   align-items: center;
 }
 
-/* Single massive headline element (~20vw) that sweeps right-to-left then transforms into upper-left heading */
+/* Settled upper-left heading matching the exact final visual appearance */
 .headline {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  margin: 0;
+  margin: 0 0 clamp(44px, 6vh, 76px);
   padding: 0;
   font-family: "Exo 2", "Urbanist", "Poppins", system-ui, sans-serif;
   font-weight: 800;
-  font-size: clamp(110px, 20vw, 320px);
-  line-height: 0.94;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1;
   letter-spacing: -0.025em;
   word-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
-  transform-origin: left top;
-  will-change: transform;
-  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
 }
 
 .why {
@@ -48,13 +41,7 @@
 .inner {
   width: min(1180px, 100% - 64px);
   margin: 0 auto;
-  padding: clamp(96px, 12vh, 136px) 0 clamp(48px, 6vh, 80px);
-}
-
-/* Invisible layout anchor matching the final upper-left heading size */
-.headingSlot {
-  height: clamp(30px, 3vw, 42px);
-  margin-bottom: clamp(44px, 6vh, 76px);
+  padding: clamp(96px, 12vh, 136px) 0 clamp(72px, 9vh, 112px);
 }
 
 .grid {
@@ -71,13 +58,31 @@
   transform-origin: left center;
   transform: scaleX(0);
   opacity: 0;
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 320ms,
+    opacity 0.5s ease 320ms;
   will-change: transform, opacity;
 }
 
 .feature {
   opacity: 0;
   transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
+}
+
+/* Scroll-triggered reveal state */
+.visible .headline,
+.visible .feature {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.visible .rowDivider {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 .number {
@@ -112,17 +117,13 @@
 
 /* ---------- tablet ---------- */
 @media (max-width: 900px) {
-  .track {
-    height: 260vh;
-  }
-
   .inner {
     width: calc(100% - 48px);
-    padding-top: 96px;
+    padding: 88px 0 72px;
   }
 
-  .headingSlot {
-    height: 30px;
+  .headline {
+    font-size: 30px;
     margin-bottom: 36px;
   }
 
@@ -138,25 +139,13 @@
 
 /* ---------- mobile ---------- */
 @media (max-width: 600px) {
-  .track {
-    height: 230vh;
-  }
-
-  .stage {
-    align-items: flex-start;
+  .inner {
+    width: calc(100% - 36px);
+    padding: 72px 0 56px;
   }
 
   .headline {
-    font-size: clamp(72px, 22vw, 140px);
-  }
-
-  .inner {
-    width: calc(100% - 36px);
-    padding: 90px 0 36px;
-  }
-
-  .headingSlot {
-    height: 24px;
+    font-size: 24px;
     margin-bottom: 24px;
   }
 
@@ -182,5 +171,15 @@
   .description {
     font-size: 13px;
     line-height: 1.42;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headline,
+  .feature,
+  .rowDivider {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
