@@ -6,6 +6,7 @@ import { preload } from "react-dom";
 import type { DestinationEntry, NavigationItem } from "@/types/cms";
 import { Header } from "./Header";
 import { HeroStatsBar } from "./HeroStatsBar";
+import { MobileHero } from "./MobileHero";
 import "./cinematic.css";
 
 interface HeroSlide {
@@ -355,7 +356,11 @@ export function CinematicLanding({ siteLinks, services, destinations: destinatio
     />
 
     <div inert={!!detail}>
-      <section className="ga-hero" ref={hero} aria-label="GA Tours services and fleet">
+      <div className="ga-mobile-hero-wrap">
+        <MobileHero />
+      </div>
+
+      <section className="ga-hero ga-hero--desktop" ref={hero} aria-label="GA Tours services and fleet">
         <div className="ga-cinema">
           <div className="ga-slides">{slides.map((slide,index) =>
             <div key={slide.title} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>

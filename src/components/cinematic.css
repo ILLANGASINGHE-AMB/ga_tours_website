@@ -657,213 +657,28 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
   .ga-spec-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 /* ==========================================================================
-   MOBILE-ONLY REDESIGN (<= 767px) — Desktop & tablet (>= 768px) untouched
+   MOBILE-ONLY HERO SWITCH & SPACING (<= 767px) — Desktop (>= 768px) untouched
    ========================================================================== */
+.ga-mobile-hero-wrap {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .ga-cinematic {
     --gutter: 18px;
+    min-height: auto;
+    background: #faf6f0;
   }
 
-  /* 1. Hero container & vertical spacing */
-  .ga-hero {
-    height: 100svh;
-    min-height: 670px;
-    max-height: 860px;
-    overflow: clip;
+  .ga-hero--desktop {
+    display: none !important;
   }
 
-  .ga-slides,
-  .ga-hero-titles {
-    transform: none !important;
-  }
-
-  /* 2. Refined ambient background blur (rich, smooth, zero harsh seams) */
-  .ga-slide-ambient {
+  .ga-mobile-hero-wrap {
     display: block;
-    position: absolute;
-    inset: -10%;
-    width: 120%;
-    height: 120%;
-    max-width: none;
-    max-height: none;
-    object-fit: cover;
-    filter: blur(26px) brightness(0.58) saturate(1.12);
-    transform: scale(1.08) translateZ(0);
-    backface-visibility: hidden;
-    pointer-events: none;
   }
 
-  /* 3. Balanced hero image focal positioning */
-  .ga-slide-photo {
-    position: absolute;
-    top: clamp(148px, 21svh, 184px);
-    left: 0;
-    right: 0;
-    bottom: auto;
-    width: 100%;
-    height: clamp(210px, 33svh, 295px);
-    max-width: 100%;
-    aspect-ratio: auto;
-    object-fit: cover;
-    object-position: center center !important;
-    transform: none !important;
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 10%,
-      #000 86%,
-      transparent 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 10%,
-      #000 86%,
-      transparent 100%
-    );
-  }
-
-  /* 4. Multi-stop readability scrim + lighter mobile cloud layer */
-  .ga-tint {
-    background: linear-gradient(
-      180deg,
-      rgba(18, 14, 13, 0.72) 0%,
-      rgba(18, 14, 13, 0.34) 24%,
-      rgba(18, 14, 13, 0.08) 44%,
-      rgba(18, 14, 13, 0.46) 68%,
-      rgba(18, 14, 13, 0.72) 100%
-    );
-  }
-
-  .ga-clouds {
-    opacity: 0.14;
-  }
-
-  .ga-cloud-front,
-  .ga-cloud-back {
-    animation: none;
-    will-change: auto;
-  }
-
-  .ga-hero-fade {
-    height: 16%;
-    background: linear-gradient(
-      transparent 0%,
-      rgba(247, 217, 198, 0.22) 55%,
-      #f7d9c6 100%
-    );
-  }
-
-  /* 5. Crisp mobile headline & caption readability with zero overlap */
-  .ga-title {
-    top: calc(max(10px, env(safe-area-inset-top)) + 68px);
-    left: 20px;
-    right: 20px;
-    max-width: calc(100% - 40px);
-    font-size: clamp(30px, 8.6vw, 44px);
-    line-height: 0.96;
-    letter-spacing: -0.03em;
-    white-space: normal;
-    text-align: left;
-    filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.42));
-  }
-
-  .ga-title-0 .ga-word-mask > span {
-    animation-duration: 0.72s;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .ga-caption {
-    top: auto;
-    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 148px);
-    left: 20px;
-    right: 20px;
-    max-width: calc(100% - 40px);
-    text-align: center;
-    padding: 0 4px;
-    filter: none;
-    animation: ga-caption-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .ga-caption h2 {
-    font-size: clamp(19px, 5.2vw, 25px);
-    line-height: 1.1;
-    letter-spacing: -0.015em;
-    color: #ffffff;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
-  }
-
-  .ga-caption p {
-    margin: 7px auto 0;
-    max-width: 330px;
-    font-size: 13.5px;
-    line-height: 1.48;
-    color: rgba(255, 255, 255, 0.94);
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
-  }
-
-  /* 6. High-contrast frosted 2x2 mobile statistics card */
-  .ga-stats-bar {
-    bottom: max(18px, env(safe-area-inset-bottom));
-    width: calc(100% - 32px);
-    padding: 12px 10px;
-    border-radius: 22px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 10px;
-    column-gap: 4px;
-    background: rgba(255, 252, 248, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(18px) saturate(150%);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    box-shadow:
-      0 14px 36px rgba(20, 16, 18, 0.22),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    animation: ga-search-in 0.65s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .ga-stat-item {
-    padding: 4px 8px;
-    transition:
-      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stat-i, 0) * 60ms),
-      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stat-i, 0) * 60ms);
-  }
-
-  .ga-stat-item + .ga-stat-item::before {
-    height: 24px;
-    background: rgba(29, 26, 28, 0.12);
-  }
-
-  .ga-stat-item:nth-child(odd)::before {
-    display: none;
-  }
-
-  .ga-stat-item:nth-child(n + 3)::after {
-    content: "";
-    position: absolute;
-    top: -5px;
-    left: 14px;
-    right: 14px;
-    height: 1px;
-    background: rgba(29, 26, 28, 0.1);
-  }
-
-  .ga-stat-value {
-    font-size: clamp(18px, 5vw, 23px);
-    line-height: 1.1;
-    color: #1d1a1c;
-    text-shadow: none;
-  }
-
-  .ga-stat-caption {
-    margin-top: 3px;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.28;
-    color: rgba(29, 26, 28, 0.72);
-    text-shadow: none;
-  }
-
-  /* 7. Mobile section spacing, touch targets & tactile feedback */
+  /* Mobile section spacing, touch targets & tactile feedback */
   .ga-fleet {
     padding: 40px 18px 56px;
   }
