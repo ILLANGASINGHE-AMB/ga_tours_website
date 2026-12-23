@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
+import type { FreightContent } from "@/types/cms";
 import styles from "./freight.module.css";
 
 const POSTER_SRC = "/images/sri-lanka-train-poster.webp";
@@ -11,33 +12,6 @@ const VIDEO_SD = "/videos/sri-lanka-train-aerial-720p.mp4";
 const VIDEO_MOBILE = "/videos/sri-lanka-train-aerial-mobile.mp4";
 
 const CLIMB = 0.62;
-
-const SERVICE_CATEGORIES = [
-  {
-    title: "TOURISM",
-    subtitle: "Explore Sri Lanka",
-    description:
-      "Discover breathtaking landscapes, rich cultural heritage and unforgettable adventures. Experience the island through journeys designed around you.",
-    cta: "Explore Tours",
-    href: "/tourism",
-  },
-  {
-    title: "RENT A CAR",
-    subtitle: "Freedom to Explore",
-    description:
-      "From everyday journeys to extraordinary road trips, find the right vehicle for your needs. Travel comfortably, conveniently and at your own pace.",
-    cta: "Browse Vehicles",
-    href: "/rent-a-car",
-  },
-  {
-    title: "WEDDINGS & EVENTS",
-    subtitle: "Make Every Moment Special",
-    description:
-      "From intimate weddings to grand celebrations, bring your vision to life with thoughtful planning, elegant details and memorable experiences.",
-    cta: "Explore Weddings & Events",
-    href: "/wedding-and-events",
-  },
-] as const;
 
 type NavigatorWithConnection = Navigator & {
   connection?: {
@@ -49,7 +23,7 @@ type RecorderWindow = Window & {
   __recTime?: (video: HTMLVideoElement, seconds: number) => number | null;
 };
 
-export default function FreightScroll() {
+export default function FreightScroll({ content }: { content: FreightContent }) {
   preload(POSTER_SRC, { as: "image", fetchPriority: "high" });
 
   const trackRef = useRef<HTMLDivElement>(null);
@@ -230,12 +204,11 @@ export default function FreightScroll() {
 
         <div className={styles.content} ref={contentRef}>
           <header className={`${styles.block} ${styles.intro}`}>
-            <p className={styles.eyebrow}>The GA Tours Experience</p>
+            <p className={styles.eyebrow}>{content.eyebrow}</p>
             <h2 className={styles.headline}>
-              <span>Every</span>
-              <span>journey</span>
-              <span>tells a</span>
-              <span>story.</span>
+              {content.headlineLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </h2>
           </header>
 
@@ -262,12 +235,14 @@ export default function FreightScroll() {
               </g>
             </svg>
             <h3>
-              <span>Discover</span>
-              <span>the unseen</span>
+              {content.features[0].titleLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </h3>
             <p>
-              <span>Go beyond the familiar and uncover</span>
-              <span>the hidden beauty of Sri Lanka.</span>
+              {content.features[0].descLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </p>
           </section>
 
@@ -280,12 +255,14 @@ export default function FreightScroll() {
               </g>
             </svg>
             <h3>
-              <span>Journey</span>
-              <span>your way</span>
+              {content.features[1].titleLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </h3>
             <p>
-              <span>Travel at your own pace, with experiences</span>
-              <span>shaped around your interests.</span>
+              {content.features[1].descLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </p>
           </section>
 
@@ -297,13 +274,14 @@ export default function FreightScroll() {
               </g>
             </svg>
             <h3>
-              <span>Live</span>
-              <span>the island</span>
+              {content.features[2].titleLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </h3>
             <p>
-              <span>Immerse yourself in authentic culture,</span>
-              <span>timeless traditions and breathtaking</span>
-              <span>landscapes.</span>
+              {content.features[2].descLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </p>
           </section>
 
@@ -329,13 +307,14 @@ export default function FreightScroll() {
               />
             </svg>
             <h3>
-              <span>Every detail</span>
-              <span>matters</span>
+              {content.features[3].titleLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </h3>
             <p>
-              <span>From your first arrival to your final</span>
-              <span>destination, enjoy a thoughtfully</span>
-              <span>planned journey.</span>
+              {content.features[3].descLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </p>
           </section>
 
@@ -347,13 +326,14 @@ export default function FreightScroll() {
               </g>
             </svg>
             <h3>
-              <span>Beyond the</span>
-              <span>destination</span>
+              {content.features[4].titleLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </h3>
             <p>
-              <span>Because the greatest journeys are not</span>
-              <span>just about places, but how they make</span>
-              <span>you feel.</span>
+              {content.features[4].descLines.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
             </p>
           </section>
         </div>
@@ -364,17 +344,14 @@ export default function FreightScroll() {
           <div className={styles.servicesSection}>
             <header className={styles.servicesHead}>
               <h2 id="ga-services-title">
-                <span>Your plans.</span>
-                <span className={styles.dim}>Our services.</span>
+                <span>{content.servicesHeading}</span>
+                <span className={styles.dim}>{content.servicesHeadingDim}</span>
               </h2>
-              <p>
-                Choose the service that suits your needs. From exploring Sri Lanka and renting a
-                vehicle to celebrating special occasions, we&apos;re here for every journey.
-              </p>
+              <p>{content.servicesParagraph}</p>
             </header>
 
             <ol className={styles.serviceRows}>
-              {SERVICE_CATEGORIES.map((service) => (
+              {content.serviceRows.map((service) => (
                 <li key={service.href}>
                   <Link href={service.href} className={styles.serviceRow}>
                     <div className={styles.serviceLeft}>

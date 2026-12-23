@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
-import { destinations } from "@/lib/destinations";
+import { getSiteContent } from "@/lib/content";
 import { getPublicData } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,8 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function DestinationsPage() {
+export default async function DestinationsPage() {
+  const { destinations } = await getSiteContent();
   return (
     <PublicShell theme="destinations">
       <section className="ga-sl-hero py-16 text-ink lg:py-20">

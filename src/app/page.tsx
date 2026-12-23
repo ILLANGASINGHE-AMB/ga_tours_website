@@ -8,6 +8,7 @@ import { MomentsGallery } from "@/components/MomentsGallery";
 import { ServiceMarquee } from "@/components/ServiceMarquee";
 import { WhyGaToursScroll } from "@/components/WhyGaToursScroll";
 import { getPublicData } from "@/lib/store";
+import { getSiteContent } from "@/lib/content";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -16,8 +17,10 @@ const section = "mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24";
 const eyebrow = "text-xs font-bold uppercase tracking-[0.2em] text-accent-dark";
 const heading = "mt-2 font-serif text-3xl font-semibold text-ink sm:text-4xl";
 
-export default function HomePage() {
-  const { settings, services, homepageSections, navigation } = getPublicData();
+export default async function HomePage() {
+  const { settings, homepageSections, navigation } = getPublicData();
+  const content = await getSiteContent();
+  const services = content.services;
   const waUrl = buildWhatsAppUrl(settings.whatsappDefault, `Hello ${settings.companyName}, I would like to inquire about booking a vehicle.`);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -39,9 +42,10 @@ export default function HomePage() {
       case "why-choose-us":
         return null;
       case "about-preview":
-        return <AboutGaTours key={id} />;
+        return <AboutGaTours key={id} content={content.home} />;
       case "gallery-preview":
-        return <MomentsGallery key={id} />;
+        // The carousel needs 5+ collections; skip it rather than crash if content is ever incomplete.
+        return content.moments.length < 5 ? null : <MomentsGallery key={id} collections={content.moments} heading={content.home.momentsHeading} subheading={content.home.momentsSubheading} />;
       case "contact":
         return <section key={id} className={section + " grid gap-12 lg:grid-cols-12"}>
           <div className="lg:col-span-5">
@@ -80,11 +84,14 @@ export default function HomePage() {
 
   return <CinematicLanding
     siteLinks={navigation}
-    afterHero={<FreightScroll />}
+    destinations={content.destinations}
+    exploreHeading={content.home.exploreHeading}
+    viewAllLabel={content.home.exploreViewAllLabel}
+    afterHero={<FreightScroll content={content.freight} />}
     beforeDestinations={showWhyChooseUs ? (
       <>
-        <ServiceMarquee />
-        <WhyGaToursScroll />
+        <ServiceMarquee items={content.marquee} />
+        <WhyGaToursScroll content={content.why} />
       </>
     ) : null}
     footer={<>

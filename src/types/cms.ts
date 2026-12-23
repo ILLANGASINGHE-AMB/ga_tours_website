@@ -203,6 +203,7 @@ export interface Database {
   seo: SeoEntry[];
   activityLogs: ActivityLog[];
   siteConfig: SiteConfigState;
+  siteContent: SiteContentState;
 }
 
 /* ---------- Site appearance config (draft / publish) ---------- */
@@ -254,4 +255,111 @@ export interface SiteConfigState {
   draft: SiteConfig | null;
   previous: SiteConfig | null;
   publishedAt: string;
+}
+
+/* ---------- Editable page content (draft / publish) ---------- */
+
+export interface DestinationEntry {
+  slug: string;
+  name: string;
+  area: string;
+  description: string;
+  highlights: string[];
+  nearby: string[];
+  image: string;
+}
+
+export interface MomentPhoto {
+  id: string;
+  title: string;
+  caption: string;
+  image: string;
+  alt: string;
+  category: GalleryCategory;
+}
+
+export interface MomentCollection {
+  slug: string;
+  title: string;
+  subtitle: string;
+  coverImage: string;
+  coverAlt: string;
+  categories: GalleryCategory[];
+  curatedPhotos: MomentPhoto[];
+}
+
+export interface HomeContent {
+  exploreHeading: string;
+  exploreViewAllLabel: string;
+  momentsHeading: string;
+  momentsSubheading: string;
+  aboutEyebrow: string;
+  aboutLine1: string;
+  aboutLine2: string;
+  aboutStatement: string;
+  aboutSupporting: string;
+  aboutLinkLabel: string;
+  aboutImage: string;
+  aboutImageAlt: string;
+}
+
+export interface AboutPageContent {
+  eyebrow: string;
+  headline: string;
+  story: string;
+  stats: { label: string; value: string }[];
+  coverageTitle: string;
+  ctaLabel: string;
+  photoBack: string;
+  photoBackAlt: string;
+  photoFront: string;
+  photoFrontAlt: string;
+}
+
+export interface SiteContent {
+  home: HomeContent;
+  services: ServiceContent[];
+  destinations: DestinationEntry[];
+  moments: MomentCollection[];
+  aboutPage: AboutPageContent;
+  freight: FreightContent;
+  marquee: string[];
+  why: WhyContent;
+}
+
+export interface SiteContentState {
+  published: SiteContent;
+  draft: SiteContent | null;
+  previous: SiteContent | null;
+  publishedAt: string;
+}
+
+export interface FreightFeature {
+  titleLines: string[];
+  descLines: string[];
+}
+
+export interface FreightServiceRow {
+  title: string;
+  subtitle: string;
+  description: string;
+  cta: string;
+  href: string;
+}
+
+/** All the text in the scroll-story section on the home page (the train video itself is fixed). */
+export interface FreightContent {
+  eyebrow: string;
+  headlineLines: string[];
+  features: FreightFeature[];
+  servicesHeading: string;
+  servicesHeadingDim: string;
+  servicesParagraph: string;
+  serviceRows: FreightServiceRow[];
+}
+
+export interface WhyContent {
+  headingAccent: string;
+  heading: string;
+  items: { title: string; description: string }[];
 }

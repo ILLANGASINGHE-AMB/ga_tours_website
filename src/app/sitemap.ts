@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { destinations } from "@/lib/destinations";
+import { getPublishedContent } from "@/lib/content";
 import { readDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  const destinationEntries: MetadataRoute.Sitemap = destinations.map((d) => ({
+  const destinationEntries: MetadataRoute.Sitemap = getPublishedContent().destinations.map((d) => ({
     url: `${baseUrl}/destinations/${d.slug}`,
     lastModified: new Date(),
     changeFrequency: "monthly",
