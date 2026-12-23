@@ -187,27 +187,27 @@
    1. ABOUT — Nelum Mal (Sacred Lotus) · Sandalwood & Kandyan Gold
    -------------------------------------------------------------------------- */
 [data-sl-theme="about"] {
-  --sl-accent: #8c5612;
-  --sl-focus-ring: rgba(140, 86, 18, 0.16);
-  --sl-chip-bg: #f1e1bc;
-  --sl-nav-bg: rgba(237, 214, 166, 0.9);
-  --sl-nav-ink: #271b0b;
-  --sl-input-bg: #fdf9ee;
-  --sl-input-border: rgba(140, 86, 18, 0.25);
-  --sl-btn-bg: #271b0b;
-  --sl-bg-top: #faf1dc;
-  --sl-bg: #f7ebd0;
-  --sl-bg-bottom: #efe0bd;
-  --sl-hero-from: #f1dfb6;
-  --sl-hero-via: #fbf3de;
-  --sl-hero-to: #ebd4a0;
-  --sl-hero-glow: rgba(188, 128, 30, 0.24);
-  --sl-border: rgba(140, 86, 18, 0.28);
-  --sl-band: rgba(242, 226, 188, 0.56);
-  --sl-pattern-size: 132px 132px;
-  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='none' stroke='%238c5612' stroke-opacity='0.12' stroke-width='1.1'%3E%3Ccircle cx='66' cy='66' r='22'/%3E%3Cpath d='M66 30c8 10 8 22 0 36-8-14-8-26 0-36zm0 72c8-10 8-22 0-36-8 14-8 26 0 36zM30 66c10-8 22-8 36 0-14 8-26 8-36 0zm72 0c-10-8-22-8-36 0 14 8 26 8 36 0z'/%3E%3Cpath d='M42 42c11 4 19 12 24 24-12-5-20-13-24-24zm48 0c-11 4-19 12-24 24 12-5 20-13 24-24zM42 90c11-4 19-12 24-24-12 5-20 13-24 24zm48 0c-11-4-19-12-24-24 12 5 20 13 24 24z'/%3E%3Ccircle cx='66' cy='66' r='4' fill='%23b57d1e' fill-opacity='0.22'/%3E%3Ccircle cx='0' cy='0' r='8'/%3E%3Ccircle cx='132' cy='0' r='8'/%3E%3Ccircle cx='0' cy='132' r='8'/%3E%3Ccircle cx='132' cy='132' r='8'/%3E%3C/g%3E%3C/svg%3E");
-  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%238c5612' stroke-opacity='0.24' stroke-width='1.8'%3E%3Ccircle cx='180' cy='180' r='150' stroke-dasharray='6 6'/%3E%3Ccircle cx='180' cy='180' r='126'/%3E%3Ccircle cx='180' cy='180' r='74' stroke='%23b57d1e' stroke-opacity='0.32'/%3E%3Ccircle cx='180' cy='180' r='26' fill='%23c48e2a' fill-opacity='0.18'/%3E%3Cpath d='M180 42c24 38 24 88 0 138-24-50-24-100 0-138zm0 276c24-38 24-88 0-138-24 50-24 100 0 138zM42 180c38-24 88-24 138 0-50 24-100 24-138 0zm276 0c-38-24-88-24-138 0 50 24 100 24 138 0z' fill='%23c48e2a' fill-opacity='0.08'/%3E%3Cpath d='M82 82c42 16 74 48 98 98-50-24-82-56-98-98zm196 0c-42 16-74 48-98 98 50-24 82-56 98-98zM82 278c42-16 74-48 98-98-50 24-82 56-98 98zm196 0c-42-16-74-48-98-98 50 24 82 56 98 98z' fill='%238c5612' fill-opacity='0.06'/%3E%3Ccircle cx='180' cy='180' r='8' fill='%238c5612' fill-opacity='0.3'/%3E%3C/g%3E%3C/svg%3E");
-  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18' viewBox='0 0 64 18'%3E%3Cpath d='M0 16h64M0 12h64' stroke='%238c5612' stroke-opacity='0.3' stroke-width='1'/%3E%3Cpath d='M8 12Q16 2 24 12Q32 2 40 12Q48 2 56 12' fill='none' stroke='%238c5612' stroke-opacity='0.4' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='8' r='1.8' fill='%23b57d1e' fill-opacity='0.52'/%3E%3Ccircle cx='32' cy='8' r='1.8' fill='%238c5612' fill-opacity='0.42'/%3E%3Ccircle cx='48' cy='8' r='1.8' fill='%23b57d1e' fill-opacity='0.52'/%3E%3C/svg%3E");
+  --sl-accent: #6b745d;
+  --sl-focus-ring: rgba(107, 116, 93, 0.16);
+  --sl-chip-bg: #efe8dd;
+  --sl-nav-bg: rgba(247, 241, 232, 0.9);
+  --sl-nav-ink: #2c2722;
+  --sl-input-bg: #fffcf7;
+  --sl-input-border: rgba(139, 126, 112, 0.22);
+  --sl-btn-bg: #2c2722;
+  --sl-bg-top: #faf6f0;
+  --sl-bg: #f5efe5;
+  --sl-bg-bottom: #f2ebe0;
+  --sl-hero-from: #faf6f0;
+  --sl-hero-via: #fdfaf5;
+  --sl-hero-to: #f2ebe0;
+  --sl-hero-glow: rgba(139, 126, 112, 0.08);
+  --sl-border: rgba(139, 126, 112, 0.18);
+  --sl-band: rgba(255, 252, 247, 0.72);
+  --sl-pattern-size: 96px 96px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%238c381a' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M48 0L96 48L48 96L0 48Z'/%3E%3Cpath d='M48 16L80 48L48 80L16 48Z' stroke='%23b57f2c' stroke-opacity='0.08'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3Ccircle cx='48' cy='24' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='48' cy='72' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='24' cy='48' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='72' cy='48' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%238b7e70' stroke-opacity='0.14' stroke-width='1.5'%3E%3Ccircle cx='180' cy='180' r='150' stroke-dasharray='6 6'/%3E%3Ccircle cx='180' cy='180' r='126'/%3E%3Ccircle cx='180' cy='180' r='74' stroke='%236b745d' stroke-opacity='0.16'/%3E%3Ccircle cx='180' cy='180' r='26' fill='%238b7e70' fill-opacity='0.06'/%3E%3Cpath d='M180 42c24 38 24 88 0 138-24-50-24-100 0-138zm0 276c24-38 24-88 0-138-24 50-24 100 0 138zM42 180c38-24 88-24 138 0-50 24-100 24-138 0zm276 0c-38-24-88-24-138 0 50 24 100 24 138 0z' fill='%238b7e70' fill-opacity='0.03'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18' viewBox='0 0 64 18'%3E%3Cpath d='M0 16h64M0 12h64' stroke='%238b7e70' stroke-opacity='0.18' stroke-width='1'/%3E%3Cpath d='M8 12Q16 2 24 12Q32 2 40 12Q48 2 56 12' fill='none' stroke='%238b7e70' stroke-opacity='0.24' stroke-width='1.1'/%3E%3Ccircle cx='16' cy='8' r='1.5' fill='%236b745d' fill-opacity='0.3'/%3E%3Ccircle cx='32' cy='8' r='1.5' fill='%238b7e70' fill-opacity='0.24'/%3E%3Ccircle cx='48' cy='8' r='1.5' fill='%236b745d' fill-opacity='0.3'/%3E%3C/svg%3E");
 }
 
 /* --------------------------------------------------------------------------
@@ -241,55 +241,55 @@
    3. DESTINATIONS — Pala Pethi & Island Wave · Sigiriya Emerald Mist
    -------------------------------------------------------------------------- */
 [data-sl-theme="destinations"] {
-  --sl-accent: #1d5940;
-  --sl-focus-ring: rgba(29, 89, 64, 0.16);
-  --sl-chip-bg: #cde2d3;
-  --sl-nav-bg: rgba(195, 222, 202, 0.9);
-  --sl-nav-ink: #0f261b;
-  --sl-input-bg: #f4faf5;
-  --sl-input-border: rgba(29, 89, 64, 0.24);
-  --sl-btn-bg: #122d21;
-  --sl-bg-top: #ebf4ed;
-  --sl-bg: #e4efe6;
-  --sl-bg-bottom: #d5e5d8;
-  --sl-hero-from: #cde2d2;
-  --sl-hero-via: #edf5ef;
-  --sl-hero-to: #c5ddca;
-  --sl-hero-glow: rgba(29, 89, 64, 0.18);
-  --sl-border: rgba(29, 89, 64, 0.26);
-  --sl-band: rgba(209, 229, 214, 0.54);
-  --sl-pattern-size: 140px 84px;
-  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='84' viewBox='0 0 140 84'%3E%3Cg fill='none' stroke='%231d5940' stroke-opacity='0.12' stroke-width='1.1'%3E%3Cpath d='M0 28Q35 4 70 28T140 28'/%3E%3Cpath d='M0 56Q35 32 70 56T140 56' stroke='%23a67d34' stroke-opacity='0.16'/%3E%3Cpath d='M0 84Q35 60 70 84T140 84'/%3E%3Cpath d='M35 16c6 8 6 16 0 24-6-8-6-16 0-24zm70 28c6 8 6 16 0 24-6-8-6-16 0-24z'/%3E%3Ccircle cx='70' cy='42' r='2.2' fill='%23a67d34' fill-opacity='0.24'/%3E%3C/g%3E%3C/svg%3E");
-  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 320'%3E%3Cg fill='none' stroke='%231d5940' stroke-opacity='0.24' stroke-width='1.8'%3E%3Cpath d='M40 250C95 140 165 110 210 110s115 30 170 140' stroke-width='2'/%3E%3Cpath d='M85 250c35-70 85-100 125-100s90 30 125 100' stroke='%23a67d34' stroke-opacity='0.34'/%3E%3Ccircle cx='210' cy='110' r='34' stroke-dasharray='5 5'/%3E%3Cpath d='M210 66c12 18 12 36 0 54-12-18-12-36 0-54z' fill='%231d5940' fill-opacity='0.14'/%3E%3Cpath d='M30 264Q105 242 180 264T330 264T410 264' stroke='%231d5940' stroke-opacity='0.28'/%3E%3Cpath d='M30 282Q105 262 180 282T330 282T410 282' stroke='%23a67d34' stroke-opacity='0.3'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-accent: #6b745d;
+  --sl-focus-ring: rgba(107, 116, 93, 0.16);
+  --sl-chip-bg: #efe8dd;
+  --sl-nav-bg: rgba(247, 241, 232, 0.9);
+  --sl-nav-ink: #2c2722;
+  --sl-input-bg: #fffcf7;
+  --sl-input-border: rgba(139, 126, 112, 0.22);
+  --sl-btn-bg: #2c2722;
+  --sl-bg-top: #faf6f0;
+  --sl-bg: #f5efe5;
+  --sl-bg-bottom: #f2ebe0;
+  --sl-hero-from: #faf6f0;
+  --sl-hero-via: #fdfaf5;
+  --sl-hero-to: #f2ebe0;
+  --sl-hero-glow: rgba(139, 126, 112, 0.08);
+  --sl-border: rgba(139, 126, 112, 0.18);
+  --sl-band: rgba(255, 252, 247, 0.72);
+  --sl-pattern-size: 96px 96px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%238c381a' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M48 0L96 48L48 96L0 48Z'/%3E%3Cpath d='M48 16L80 48L48 80L16 48Z' stroke='%23b57f2c' stroke-opacity='0.08'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3Ccircle cx='48' cy='24' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='48' cy='72' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='24' cy='48' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='72' cy='48' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 320'%3E%3Cg fill='none' stroke='%238b7e70' stroke-opacity='0.14' stroke-width='1.5'%3E%3Cpath d='M40 250C95 140 165 110 210 110s115 30 170 140' stroke-width='1.8'/%3E%3Cpath d='M85 250c35-70 85-100 125-100s90 30 125 100' stroke='%236b745d' stroke-opacity='0.16'/%3E%3Ccircle cx='210' cy='110' r='34' stroke-dasharray='5 5'/%3E%3Cpath d='M210 66c12 18 12 36 0 54-12-18-12-36 0-54z' fill='%238b7e70' fill-opacity='0.06'/%3E%3Cpath d='M30 264Q105 242 180 264T330 264T410 264' stroke='%238b7e70' stroke-opacity='0.16'/%3E%3Cpath d='M30 282Q105 262 180 282T330 282T410 282' stroke='%236b745d' stroke-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
   --sl-emblem-size: 460px;
-  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cpath d='M0 17h36' stroke='%231d5940' stroke-opacity='0.32' stroke-width='1.2'/%3E%3Cpath d='M2 17Q9 2 18 17Q27 2 34 17' fill='%231d5940' fill-opacity='0.09' stroke='%231d5940' stroke-opacity='0.38' stroke-width='1.1'/%3E%3Cpath d='M9 17V9M27 17V9' stroke='%23a67d34' stroke-opacity='0.5' stroke-width='1'/%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cpath d='M0 17h36' stroke='%238b7e70' stroke-opacity='0.2' stroke-width='1'/%3E%3Cpath d='M2 17Q9 2 18 17Q27 2 34 17' fill='%238b7e70' fill-opacity='0.04' stroke='%238b7e70' stroke-opacity='0.22' stroke-width='1'/%3E%3Cpath d='M9 17V9M27 17V9' stroke='%236b745d' stroke-opacity='0.26' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 /* --------------------------------------------------------------------------
    4. GALLERY — Sesatha Sun Fan & Batik · Sandstone & Lacquer Maroon
    -------------------------------------------------------------------------- */
 [data-sl-theme="gallery"] {
-  --sl-accent: #752224;
-  --sl-focus-ring: rgba(117, 34, 36, 0.16);
-  --sl-chip-bg: #e4d1c7;
-  --sl-nav-bg: rgba(222, 204, 192, 0.9);
-  --sl-nav-ink: #271212;
-  --sl-input-bg: #faf6f2;
-  --sl-input-border: rgba(117, 34, 36, 0.24);
-  --sl-btn-bg: #2a1213;
-  --sl-bg-top: #f3eae2;
-  --sl-bg: #eee3da;
-  --sl-bg-bottom: #e3d4c7;
-  --sl-hero-from: #e3d0c2;
-  --sl-hero-via: #f5ede6;
-  --sl-hero-to: #dbc3b4;
-  --sl-hero-glow: rgba(117, 34, 36, 0.16);
-  --sl-border: rgba(117, 34, 36, 0.26);
-  --sl-band: rgba(228, 211, 198, 0.54);
-  --sl-pattern-size: 120px 120px;
-  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23752224' stroke-opacity='0.11' stroke-width='1'%3E%3Ccircle cx='60' cy='60' r='26'/%3E%3Ccircle cx='60' cy='60' r='16' stroke='%23b5852e' stroke-opacity='0.18'/%3E%3Ccircle cx='60' cy='60' r='4' fill='%23752224' fill-opacity='0.16'/%3E%3Cpath d='M60 34v-8M60 94v-8M34 60h-8M94 60h-8M41 41l-6-6M85 85l-6-6M79 41l6-6M35 85l6-6'/%3E%3Cpath d='M0 0l20 20M120 0l-20 20M0 120l20-20M120 120l-20-20' stroke='%23b5852e' stroke-opacity='0.14'/%3E%3C/g%3E%3C/svg%3E");
-  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23752224' stroke-opacity='0.24' stroke-width='1.8'%3E%3Ccircle cx='180' cy='150' r='112' fill='%23752224' fill-opacity='0.05'/%3E%3Ccircle cx='180' cy='150' r='90' stroke='%23b5852e' stroke-opacity='0.36' stroke-dasharray='4 6'/%3E%3Ccircle cx='180' cy='150' r='62'/%3E%3Ccircle cx='180' cy='150' r='34' fill='%23b5852e' fill-opacity='0.14'/%3E%3Ccircle cx='180' cy='150' r='10' fill='%23752224' fill-opacity='0.26'/%3E%3Cpath d='M180 38v40M180 222v100M68 150h40M252 150h40M101 71l28 28M231 201l28 28M259 71l-28 28M129 201l-28 28'/%3E%3Cpath d='M140 52l14 34M220 52l-14 34M82 110l34 14M278 110l-34 14M82 190l34-14M278 190l-34-14' stroke='%23b5852e' stroke-opacity='0.34'/%3E%3C/g%3E%3C/svg%3E");
-  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='18' viewBox='0 0 56 18'%3E%3Cpath d='M0 16h56M0 4h56' stroke='%23752224' stroke-opacity='0.26' stroke-width='1'/%3E%3Cpath d='M14 4l14 6-14 6L0 10zM42 4l14 6-14 6-14-6z' fill='%23b5852e' fill-opacity='0.16' stroke='%23752224' stroke-opacity='0.36' stroke-width='1'/%3E%3Ccircle cx='14' cy='10' r='1.6' fill='%23752224' fill-opacity='0.44'/%3E%3Ccircle cx='42' cy='10' r='1.6' fill='%23752224' fill-opacity='0.44'/%3E%3C/svg%3E");
+  --sl-accent: #6b745d;
+  --sl-focus-ring: rgba(107, 116, 93, 0.16);
+  --sl-chip-bg: #efe8dd;
+  --sl-nav-bg: rgba(247, 241, 232, 0.9);
+  --sl-nav-ink: #2c2722;
+  --sl-input-bg: #fffcf7;
+  --sl-input-border: rgba(139, 126, 112, 0.22);
+  --sl-btn-bg: #2c2722;
+  --sl-bg-top: #faf6f0;
+  --sl-bg: #f5efe5;
+  --sl-bg-bottom: #f2ebe0;
+  --sl-hero-from: #faf6f0;
+  --sl-hero-via: #fdfaf5;
+  --sl-hero-to: #f2ebe0;
+  --sl-hero-glow: rgba(139, 126, 112, 0.08);
+  --sl-border: rgba(139, 126, 112, 0.18);
+  --sl-band: rgba(255, 252, 247, 0.72);
+  --sl-pattern-size: 96px 96px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%238c381a' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M48 0L96 48L48 96L0 48Z'/%3E%3Cpath d='M48 16L80 48L48 80L16 48Z' stroke='%23b57f2c' stroke-opacity='0.08'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3Ccircle cx='48' cy='24' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='48' cy='72' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='24' cy='48' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='72' cy='48' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%238b7e70' stroke-opacity='0.14' stroke-width='1.5'%3E%3Ccircle cx='180' cy='150' r='112' fill='%238b7e70' fill-opacity='0.03'/%3E%3Ccircle cx='180' cy='150' r='90' stroke='%236b745d' stroke-opacity='0.16' stroke-dasharray='4 6'/%3E%3Ccircle cx='180' cy='150' r='62'/%3E%3Ccircle cx='180' cy='150' r='34' fill='%236b745d' fill-opacity='0.05'/%3E%3Ccircle cx='180' cy='150' r='10' fill='%238b7e70' fill-opacity='0.14'/%3E%3Cpath d='M180 38v40M180 222v100M68 150h40M252 150h40M101 71l28 28M231 201l28 28M259 71l-28 28M129 201l-28 28'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='18' viewBox='0 0 56 18'%3E%3Cpath d='M0 16h56M0 4h56' stroke='%238b7e70' stroke-opacity='0.16' stroke-width='1'/%3E%3Cpath d='M14 4l14 6-14 6L0 10zM42 4l14 6-14 6-14-6z' fill='%236b745d' fill-opacity='0.06' stroke='%238b7e70' stroke-opacity='0.22' stroke-width='1'/%3E%3Ccircle cx='14' cy='10' r='1.4' fill='%236b745d' fill-opacity='0.28'/%3E%3Ccircle cx='42' cy='10' r='1.4' fill='%236b745d' fill-opacity='0.28'/%3E%3C/svg%3E");
 }
 
 /* --------------------------------------------------------------------------

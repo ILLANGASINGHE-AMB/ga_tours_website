@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Lock } from "lucide-react";
 import type { NavigationItem, ServiceContent, SiteSettings } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import styles from "./Footer.module.css";
@@ -262,7 +263,17 @@ export function Footer({
         {/* 04. Compact bottom utility bar */}
         <div className={styles.utilityBar}>
           <p className={styles.copyright}>
-            © {new Date().getFullYear()} {settings.companyName}. All rights reserved.
+            <span>
+              © {new Date().getFullYear()} {settings.companyName}. All rights reserved.
+            </span>
+            <Link
+              href="/admin"
+              aria-label="Admin Portal"
+              title="Admin"
+              className={styles.adminLink}
+            >
+              <Lock size={12} strokeWidth={2} aria-hidden="true" />
+            </Link>
           </p>
 
           <div className={styles.legal}>

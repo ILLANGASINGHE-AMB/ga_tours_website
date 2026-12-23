@@ -249,6 +249,26 @@
 
 .copyright {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adminLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+  color: #9b948c;
+  text-decoration: none;
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.adminLink:hover,
+.adminLink:focus-visible {
+  color: #34312d;
+  background-color: rgba(52, 49, 45, 0.06);
 }
 
 .legal {
