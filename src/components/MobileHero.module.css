@@ -1,3 +1,10 @@
+.root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #faf6f0;
+}
+
 .hero {
   position: relative;
   width: 100%;
@@ -46,13 +53,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 44%;
+  height: 36%;
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(
     180deg,
     rgba(16, 13, 12, 0) 0%,
-    rgba(16, 13, 12, 0.46) 52%,
+    rgba(16, 13, 12, 0.44) 52%,
     rgba(16, 13, 12, 0.72) 100%
   );
 }
@@ -83,16 +90,13 @@
   display: block;
 }
 
-/* Bottom stack over clean stone driveway */
+/* Bottom caption over clean stone driveway */
 .bottomStack {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 12px;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
   z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .caption {
@@ -152,61 +156,71 @@
   background: #ffffff;
 }
 
-/* Matches desktop frosted-glass stats bar inside the bottom edge */
-.statsBar {
+/* Clean warm-white 2x2 statistics block below the photo */
+.statsStrip {
+  width: 100%;
+  background: #faf6f0;
+  padding: 18px 20px 22px;
+}
+
+.statsGrid {
   position: static !important;
   left: auto !important;
   bottom: auto !important;
   transform: none !important;
   width: 100% !important;
   margin: 0 !important;
-  padding: 8px 10px !important;
-  border-radius: 18px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  animation: none !important;
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  row-gap: 6px !important;
-  column-gap: 4px !important;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0.12) 52%,
-    rgba(255, 255, 255, 0.22) 100%
-  ) !important;
-  border: 1px solid rgba(255, 255, 255, 0.52) !important;
-  backdrop-filter: blur(16px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22) !important;
-  animation: none !important;
+  row-gap: 0 !important;
+  column-gap: 0 !important;
 }
 
-.statsBar::before {
+.statsGrid::before {
   display: none !important;
 }
 
-.statsBar :global(.ga-stat-item) {
-  padding: 4px 6px !important;
+.statsGrid :global(.ga-stat-item) {
+  padding: 16px 12px !important;
 }
 
-.statsBar :global(.ga-stat-item)::before,
-.statsBar :global(.ga-stat-item)::after {
+.statsGrid :global(.ga-stat-item)::before,
+.statsGrid :global(.ga-stat-item)::after {
   display: none !important;
 }
 
-.statsBar :global(.ga-stat-value) {
-  font-size: clamp(16px, 4.4vw, 22px) !important;
+.statsGrid :global(.ga-stat-item:nth-child(odd)) {
+  border-right: 1px solid rgba(29, 26, 28, 0.1);
+}
+
+.statsGrid :global(.ga-stat-item:nth-child(-n + 2)) {
+  border-bottom: 1px solid rgba(29, 26, 28, 0.1);
+}
+
+.statsGrid :global(.ga-stat-value) {
+  font-size: clamp(26px, 7vw, 30px) !important;
   font-weight: 700 !important;
-  line-height: 1.1 !important;
-  color: #ffffff !important;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.025em !important;
+  color: #1d1a1c !important;
+  text-shadow: none !important;
 }
 
-.statsBar :global(.ga-stat-caption) {
-  margin-top: 1px !important;
-  font-size: clamp(10px, 2.7vw, 12px) !important;
+.statsGrid :global(.ga-stat-caption) {
+  margin-top: 5px !important;
+  font-size: clamp(12px, 3.4vw, 14px) !important;
   font-weight: 500 !important;
-  line-height: 1.2 !important;
-  color: rgba(255, 255, 255, 0.92) !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+  line-height: 1.3 !important;
+  color: #544a4e !important;
+  text-shadow: none !important;
 }
 
 @keyframes mobileTitleIn {

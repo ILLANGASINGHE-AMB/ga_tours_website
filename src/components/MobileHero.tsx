@@ -36,75 +36,82 @@ export function MobileHero({
   }
 
   return (
-    <section
-      className={styles.hero}
-      aria-label="GA Tours services and fleet"
+    <div
+      className={styles.root}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Full-bleed 3:4 portrait photos matching the uploaded mobile assets */}
-      {slides.map((slide, index) => {
-        const isActive = index === active;
-        return (
-          <img
-            key={slide.title}
-            src={slide.mobileImage}
-            alt={isActive ? slide.mobileTitle : ""}
-            aria-hidden={!isActive}
-            className={`${styles.photo} ${isActive ? styles.photoActive : ""}`}
-            fetchPriority={index === 0 ? "high" : "low"}
-            draggable={false}
-          />
-        );
-      })}
+      <section
+        className={styles.hero}
+        aria-label="GA Tours services and fleet"
+      >
+        {/* Full-bleed 3:4 portrait photos matching the uploaded mobile assets */}
+        {slides.map((slide, index) => {
+          const isActive = index === active;
+          return (
+            <img
+              key={slide.title}
+              src={slide.mobileImage}
+              alt={isActive ? slide.mobileTitle : ""}
+              aria-hidden={!isActive}
+              className={`${styles.photo} ${isActive ? styles.photoActive : ""}`}
+              fetchPriority={index === 0 ? "high" : "low"}
+              draggable={false}
+            />
+          );
+        })}
 
-      <div className={styles.topScrim} aria-hidden="true" />
-      <div className={styles.bottomScrim} aria-hidden="true" />
+        <div className={styles.topScrim} aria-hidden="true" />
+        <div className={styles.bottomScrim} aria-hidden="true" />
 
-      {/* Top-left display title over sky — mirrors desktop .ga-title */}
-      <div key={`title-${current.title}`} className={styles.titleWrap}>
-        <h1 className={styles.title} aria-label={current.title}>
-          {current.lines.map((line) => (
-            <span key={line} className={styles.titleLine}>
-              {line}
-            </span>
-          ))}
-        </h1>
-      </div>
-
-      {/* Bottom stack: subtitle + description + dots + frosted glass stats bar */}
-      <div className={styles.bottomStack}>
-        <div key={`copy-${current.title}`} className={styles.caption}>
-          <div className={styles.captionTop}>
-            <h2 className={styles.subtitle}>{current.subtitle}</h2>
-            {slides.length > 1 && (
-              <div
-                className={styles.dots}
-                role="tablist"
-                aria-label="Hero slides"
-              >
-                {slides.map((slide, index) => {
-                  const isActive = index === active;
-                  return (
-                    <button
-                      key={slide.title}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={`Show ${slide.mobileTitle}`}
-                      className={`${styles.dot} ${isActive ? styles.dotActive : ""}`}
-                      onClick={() => onSelect(index)}
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </div>
-          <p className={styles.description}>{current.description}</p>
+        {/* Top-left display title over sky — mirrors desktop .ga-title */}
+        <div key={`title-${current.title}`} className={styles.titleWrap}>
+          <h1 className={styles.title} aria-label={current.title}>
+            {current.lines.map((line) => (
+              <span key={line} className={styles.titleLine}>
+                {line}
+              </span>
+            ))}
+          </h1>
         </div>
 
-        <HeroStatsBar className={styles.statsBar} />
+        {/* Bottom caption & slide dots over stone driveway */}
+        <div className={styles.bottomStack}>
+          <div key={`copy-${current.title}`} className={styles.caption}>
+            <div className={styles.captionTop}>
+              <h2 className={styles.subtitle}>{current.subtitle}</h2>
+              {slides.length > 1 && (
+                <div
+                  className={styles.dots}
+                  role="tablist"
+                  aria-label="Hero slides"
+                >
+                  {slides.map((slide, index) => {
+                    const isActive = index === active;
+                    return (
+                      <button
+                        key={slide.title}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={`Show ${slide.mobileTitle}`}
+                        className={`${styles.dot} ${isActive ? styles.dotActive : ""}`}
+                        onClick={() => onSelect(index)}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <p className={styles.description}>{current.description}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Clean 2x2 statistics block directly beneath the photo */}
+      <div className={styles.statsStrip}>
+        <HeroStatsBar className={styles.statsGrid} />
       </div>
-    </section>
+    </div>
   );
 }
