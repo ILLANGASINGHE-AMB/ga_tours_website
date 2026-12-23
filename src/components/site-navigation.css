@@ -146,7 +146,7 @@
 .ga-nav-right { left: auto; right: 0; }
 
 @keyframes nav-drop { from { opacity: 0; transform: translateY(-8px); } }
-@media (max-width: 1080px) { .ga-nav-centre, .ga-nav-book { display: none; } }
+@media (max-width: 1120px) { .ga-nav-centre, .ga-nav-book { display: none; } }
 @media (max-width: 640px) {
   .ga-nav {
     top: 10px;

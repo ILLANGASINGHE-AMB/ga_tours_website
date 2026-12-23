@@ -4,10 +4,67 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { MapPin, ChevronRight, Heart, Minus, Plus, Compass } from "lucide-react";
 import { preload } from "react-dom";
 import type { NavigationItem } from "@/types/cms";
-import { destinations, destinationSlides as slides, heroImage } from "@/lib/destinations";
+import { destinations } from "@/lib/destinations";
 import { Header } from "./Header";
 import { HeroStatsBar } from "./HeroStatsBar";
 import "./cinematic.css";
+
+interface HeroSlide {
+  title: string;
+  lines: string[];
+  subtitle: string;
+  description: string;
+  image: string;
+  position: string;
+}
+
+const slides: HeroSlide[] = [
+  {
+    title: "OUR PREMIUM FLEET",
+    lines: ["OUR PREMIUM", "FLEET"],
+    subtitle: "Every Journey Covered",
+    description:
+      "Experience comfort, style, and reliability across Sri Lanka with our complete fleet at GA Tours.",
+    image: "/images/home-hero/full-fleet.webp",
+    position: "62%",
+  },
+  {
+    title: "DISCOVER SRI LANKA",
+    lines: ["DISCOVER", "SRI LANKA"],
+    subtitle: "Curated Island Tours",
+    description:
+      "Explore ancient landmarks, lush mountains, and unforgettable coastal destinations with GA Tours.",
+    image: "/images/home-hero/tourism.webp",
+    position: "60%",
+  },
+  {
+    title: "WEDDINGS & EVENTS",
+    lines: ["WEDDINGS", "& EVENTS"],
+    subtitle: "Arrive in Elegance",
+    description:
+      "Elevate your wedding or VIP occasion with our chauffeur-driven Mercedes-Benz and Land Cruiser Prado.",
+    image: "/images/home-hero/weddings-events.webp",
+    position: "60%",
+  },
+  {
+    title: "PREMIUM CAR RENTALS",
+    lines: ["PREMIUM", "CAR RENTALS"],
+    subtitle: "Flexible Rent a Car",
+    description:
+      "Enjoy smooth, fuel-efficient city rides and island getaways with flexible daily or weekly rentals.",
+    image: "/images/home-hero/rent-a-car.webp",
+    position: "60%",
+  },
+];
+
+function shuffleExcept(exclude: number, count: number): number[] {
+  const pool = Array.from({ length: count }, (_, i) => i).filter(i => i !== exclude);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool;
+}
 
 const keyOf = (date: Date) => [date.getFullYear(), date.getMonth()+1, date.getDate()].map(n => String(n).padStart(2,"0")).join("-");
 const dateOf = (key: string) => new Date(key + "T12:00:00");
@@ -31,7 +88,7 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
   footer: ReactNode;
   children: ReactNode;
 }) {
-  preload(heroImage(slides[0][3]), { as: "image", fetchPriority: "high" });
+  preload(slides[0].image, { as: "image", fetchPriority: "high" });
   preload("/images/ga-cloud-bank.webp", { as: "image" });
   const entries = destinations;
   const [active, setActive] = useState(0);
@@ -56,6 +113,7 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
   const layers = useRef<(HTMLDivElement | null)[]>([]);
   const photos = useRef<(HTMLImageElement | null)[]>([]);
   const current = useRef(0);
+  const queue = useRef<number[]>([]);
   const last = useRef(0);
   const wipe = useRef<{from:number; to:number; start:number; started:boolean; captionShown:boolean} | null>(null);
   const pending = useRef<number | null>(null);
@@ -70,10 +128,19 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
   function go(index: number) {
     if (wipe.current) { pending.current = index; return; }
     if (current.current === index) return;
+    queue.current = queue.current.filter(item => item !== index);
     wipe.current = { from:current.current, to:index, start:performance.now(), started:false, captionShown:false };
     current.current = index;
     setActive(index);
     setCaption(-1);
+  }
+
+  function pickNextRandom(): number {
+    if (queue.current.length === 0) {
+      queue.current = shuffleExcept(current.current, slides.length);
+    }
+    const next = queue.current.shift()!;
+    return next === current.current ? pickNextRandom() : next;
   }
 
   useEffect(() => {
@@ -152,7 +219,7 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
         const age = (now-last.current)/1000;
         const picture = photos.current[current.current];
         if (picture) picture.style.transform = `translate(${x*1.2}%,${y}%) scale(${1.04+.0035*Math.min(age,12)})`;
-        if (age >= 5.2) go((current.current+1)%slides.length);
+        if (age >= 5.2) go(pickNextRandom());
       }
       frame = requestAnimationFrame(animate);
     }
@@ -285,17 +352,17 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
     />
 
     <div inert={!!detail}>
-      <section className="ga-hero" ref={hero} aria-label="Sri Lankan destinations">
+      <section className="ga-hero" ref={hero} aria-label="GA Tours services and fleet">
         <div className="ga-cinema">
-          <div className="ga-slides">{slides.map(([title,,,slug,position],index) =>
-            <div key={title} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
-              <img className="ga-slide-ambient" src={heroImage(slug)} alt="" aria-hidden="true" />
-              <img className="ga-slide-photo" src={heroImage(slug)} alt="" style={{objectPosition:"center "+position}}
+          <div className="ga-slides">{slides.map((slide,index) =>
+            <div key={slide.title} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
+              <img className="ga-slide-ambient" src={slide.image} alt="" aria-hidden="true" />
+              <img className="ga-slide-photo" src={slide.image} alt="" style={{objectPosition:"center "+slide.position}}
                 ref={node => { photos.current[index] = node; }} fetchPriority={index === 0 ? "high" : "low"} />
               <div className="ga-tint" />
             </div>)}</div>
-          <div className="ga-hero-titles">{slides.map(([title],index) =>
-              <h1 key={title} className={"ga-title ga-title-"+index} aria-label={title} aria-hidden={titleIndex !== index}>{(index === 1 ? ["HILL COUNTRY","ESCAPES"] : index === 2 ? ["EXPLORE","THE COAST"] : [title]).map((line,lineIndex) =>
+          <div className="ga-hero-titles">{slides.map((slide,index) =>
+              <h1 key={slide.title} className={"ga-title ga-title-"+index} aria-label={slide.title} aria-hidden={titleIndex !== index}>{slide.lines.map((line,lineIndex) =>
                 <span className="ga-title-line" key={line}>{line.split(" ").map((word,wordIndex) =>
                   <span className="ga-word-mask" key={wordIndex}><span style={{"--word":wordIndex+2*lineIndex} as CSSProperties}>{word}</span></span>)}</span>)}</h1>)}
           </div>
@@ -309,13 +376,13 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
           </div>
           <div className="ga-hero-fade" />
         </div>
-        <div className="ga-rail-wrap"><div className="ga-rail" style={{"--above":2-active} as CSSProperties}>
+        <div className="ga-rail-wrap"><div className="ga-rail" style={{"--above":slides.length-1-active} as CSSProperties}>
           <span className={"ga-connector" + (caption >= 0 ? " is-shown" : "")} aria-hidden="true" />
-          {caption >= 0 && <div className="ga-caption" key={caption}><div><h2>{slides[caption][1]}</h2><p>{slides[caption][2]}</p></div></div>}
-          {[2,1,0].map((index,order) => <button type="button" key={index}
+          {caption >= 0 && <div className="ga-caption" key={caption}><div><h2>{slides[caption].subtitle}</h2><p>{slides[caption].description}</p></div></div>}
+          {[3,2,1,0].map((index,order) => <button type="button" key={index}
             className={"ga-thumb" + (active === index ? " is-active" : "")} style={{"--order":order} as CSSProperties}
-            aria-label={slides[index][1]} aria-pressed={active === index} onClick={() => go(index)}>
-            <img src={heroImage(slides[index][3])} alt="" />
+            aria-label={slides[index].subtitle} aria-pressed={active === index} onClick={() => go(index)}>
+            <img src={slides[index].image} alt="" />
           </button>)}
         </div></div>
 

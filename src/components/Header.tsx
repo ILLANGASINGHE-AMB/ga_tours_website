@@ -75,8 +75,6 @@ export function Header({ navItems, solid = true, onHome }: {
       </div>
       <nav className="ga-nav-centre" aria-label="Main navigation">
         <Link href="/" onClick={event => follow(event, onHome)}>Home</Link>
-        <Link href="/about" onClick={event => follow(event)}>About</Link>
-        <Link href="/destinations" onClick={event => follow(event)}>Destinations</Link>
         <div className="ga-nav-services">
           <button type="button" aria-expanded={menu === "services"} onClick={event => openMenu("services", event)}>
             Services <ChevronDown />
@@ -85,7 +83,10 @@ export function Header({ navItems, solid = true, onHome }: {
             {services.map(({ label, href }) => <Link key={href} href={href} onClick={event => follow(event)}>{label}</Link>)}
           </div>}
         </div>
+        <Link href="/our-fleet" onClick={event => follow(event)}>Our Fleet</Link>
+        <Link href="/destinations" onClick={event => follow(event)}>Destinations</Link>
         <Link href="/gallery" onClick={event => follow(event)}>Gallery</Link>
+        <Link href="/about" onClick={event => follow(event)}>About</Link>
         <Link href="/contact" onClick={event => follow(event)}>Contact</Link>
       </nav>
       <div className="ga-nav-end">
