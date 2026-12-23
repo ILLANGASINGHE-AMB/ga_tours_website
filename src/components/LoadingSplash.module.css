@@ -262,16 +262,18 @@
   color: rgba(255, 255, 255, 0.6);
 }
 
-/* ---------- Bottom CTA tagline with small logo ---------- */
+/* ---------- Bottom CTA tagline with transparent logo ---------- */
 .footer {
   position: absolute;
   bottom: clamp(28px, 5vh, 48px);
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 16px;
   width: min(460px, calc(100% - 40px));
   animation: fadeSlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
@@ -307,7 +309,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 9px 18px 9px 10px;
+  padding: 9px 20px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -318,17 +320,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9999px;
-  background: #ffffff;
-  padding: 4px 10px;
+  background: transparent;
+  padding: 0;
   flex-shrink: 0;
 }
 
 .logoImg {
-  height: 20px;
+  height: 28px;
   width: auto;
   object-fit: contain;
   display: block;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
 }
 
 .startText {
@@ -373,7 +375,7 @@
   }
 
   .logoImg {
-    height: 17px;
+    height: 22px;
   }
 
   .caption {
