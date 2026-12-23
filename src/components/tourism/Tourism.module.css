@@ -1077,16 +1077,19 @@
   .destinationsSection,
   .inquirySection,
   .faqSection {
-    padding: 40px 0;
+    padding: 36px 0;
   }
 
-  /* Horizontal swipeable service gallery with next-card peek */
+  /* Horizontal swipeable service gallery with 18px end padding & next-card peek */
   .servicesGrid {
+    margin-top: 18px;
     display: flex;
     flex-direction: row;
+    align-items: flex-start;
     gap: 14px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 18px;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     margin-inline: -18px;
@@ -1098,48 +1101,99 @@
   }
 
   .serviceItem {
-    flex: 0 0 82vw;
-    max-width: 310px;
+    flex: 0 0 84vw;
+    max-width: 340px;
+    height: auto;
+    min-height: 0;
+    align-self: flex-start;
     scroll-snap-align: start;
-    border-bottom: none;
+    background: #ffffff;
+    border: 1px solid rgba(30, 28, 26, 0.08);
+    border-radius: 18px;
+    overflow: hidden;
+    padding: 0 0 16px;
+  }
+
+  .servicePhotoWrap {
+    border-radius: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .serviceTitleRow {
+    margin-top: 14px;
+    padding-inline: 16px;
   }
 
   .serviceTitle {
-    font-size: 17px;
+    font-size: 17px !important;
   }
 
   .serviceDesc {
+    margin-top: 6px;
+    padding-inline: 16px;
     font-size: 14px;
+    line-height: 1.5;
   }
 
   .galleryControls {
     display: none;
   }
 
+  /* Destination gallery is full-width outside .container: keep 18px end padding, no negative margins */
   .galleryRail {
-    margin-inline: -18px;
-    padding: 4px 18px 14px;
+    margin-top: 18px;
+    margin-inline: 0;
+    padding: 4px 18px 12px;
+    scroll-padding-inline: 18px;
     gap: 14px;
+    align-items: flex-start;
     scroll-snap-type: x mandatory;
   }
 
   .destCard {
-    flex: 0 0 80vw;
-    max-width: 310px;
+    flex: 0 0 84vw;
+    max-width: 340px;
+    height: auto;
+    min-height: 0;
+    align-self: flex-start;
+    border-radius: 18px;
     scroll-snap-align: start;
   }
 
+  .destImageWrap {
+    aspect-ratio: 16 / 10;
+  }
+
+  .destBody {
+    flex: 0 0 auto;
+    padding: 16px;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .destName {
+    font-size: 18px !important;
+  }
+
+  .destDesc {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.48;
+  }
+
   .destAction {
-    min-height: 44px;
+    min-height: 40px;
   }
 
   .inquiryCard {
-    box-shadow: 0 6px 24px rgba(30, 28, 26, 0.05);
+    margin-top: 18px;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(30, 28, 26, 0.05);
   }
 
   .inquiryLeft,
   .inquiryRight {
-    padding: 20px 16px;
+    padding: 16px;
   }
 
   .inquiryPhotoWrap {

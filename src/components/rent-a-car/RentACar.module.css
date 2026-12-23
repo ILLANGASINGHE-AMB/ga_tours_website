@@ -1507,10 +1507,22 @@
   .calcSection,
   .reservationSection,
   .faqSection {
-    padding: 40px 0;
+    padding: 36px 0;
   }
 
-  .fleetGrid,
+  .fleetGrid {
+    margin-top: 18px;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .catalogueItem {
+    height: auto;
+    min-height: 0;
+    padding: 16px;
+    border-radius: 18px;
+  }
+
   .storyGrid,
   .calcSelectorRow,
   .calcDatesRow {
@@ -1537,14 +1549,16 @@
 
   .calcCard,
   .reservationCard {
-    box-shadow: 0 6px 24px rgba(30, 28, 26, 0.05);
+    margin-top: 18px;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(30, 28, 26, 0.05);
   }
 
   .calcLeft,
   .calcRight,
   .resLeft,
   .resRight {
-    padding: 20px 16px;
+    padding: 16px;
   }
 
   .calcPhotoWrap {
