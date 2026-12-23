@@ -21,7 +21,7 @@ export default function AboutUsPage() {
   return (
     <PublicShell>
       <section className="bg-forest py-16 text-white lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
             Our Story
           </p>

@@ -39,8 +39,8 @@ export default async function GalleryCollectionPage({ params }: PageProps) {
 
   return (
     <PublicShell>
-      <section className="bg-ink py-16 text-white animate-fade-up">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="bg-ink py-16 text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <Link
             href="/gallery"
             className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/75 transition hover:text-white"
@@ -76,7 +76,7 @@ export default async function GalleryCollectionPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 animate-fade-up">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <GalleryGrid items={photos} showFilters={false} />
       </section>
     </PublicShell>
