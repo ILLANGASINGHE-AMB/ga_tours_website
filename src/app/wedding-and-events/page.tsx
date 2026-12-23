@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { CheckCircle2, Sparkles } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { VehicleCard } from "@/components/VehicleCard";
@@ -21,7 +22,8 @@ export function generateMetadata(): Metadata {
 export default async function WeddingAndEventsPage() {
   const data = getPublicData();
   const { services } = await getSiteContent();
-  const service = services.find((s) => s.slug === "wedding-and-events")!;
+  const service = services.find((s) => s.slug === "wedding-and-events");
+  if (!service) notFound();
   const vehicles = data.vehicles.filter((v) => v.service === "wedding-and-events");
   const faqs = data.faqs.filter((f) => f.service === "wedding-and-events" || f.service === "general");
 

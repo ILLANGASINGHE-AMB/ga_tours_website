@@ -171,7 +171,7 @@ export const siteContentSchema = z.object({
   services: z
     .array(
       z.object({
-        slug: z.enum(["rent-a-car", "tourism", "wedding-and-events"]),
+        slug,
         title: t(80).min(1),
         shortTitle: t(40),
         badge: t(40),
@@ -186,8 +186,7 @@ export const siteContentSchema = z.object({
         href: z.string().startsWith("/").max(100),
       })
     )
-    .min(1)
-    .max(3)
+    .max(12)
     .refine((v) => new Set(v.map((x) => x.slug)).size === v.length, "Duplicate service."),
   destinations: z
     .array(
@@ -227,9 +226,9 @@ export const siteContentSchema = z.object({
           .max(30),
       })
     )
-    // The home carousel shows five collections at a time, so it needs at least five.
-    .min(5)
-    .max(8)
+    // Fewer than five collections show as a simple grid instead of the carousel.
+    .min(1)
+    .max(12)
     .refine((v) => new Set(v.map((x) => x.slug)).size === v.length, "Duplicate collection."),
   marquee: list(40, 20).min(3),
   why: z.object({

@@ -68,7 +68,7 @@ export interface HeroContent {
 }
 
 export interface ServiceContent {
-  slug: ServiceSlug;
+  slug: string;
   title: string;
   shortTitle: string;
   badge: string;

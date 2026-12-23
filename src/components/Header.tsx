@@ -6,7 +6,7 @@ import { ChevronDown, Menu, UserRound } from "lucide-react";
 import type { NavigationItem } from "@/types/cms";
 import "./site-navigation.css";
 
-const services = [
+const DEFAULT_SERVICES = [
   { label: "Rent a Car", href: "/rent-a-car" },
   { label: "Tourism", href: "/tourism" },
   { label: "Wedding & Events", href: "/wedding-and-events" },
@@ -23,8 +23,9 @@ function normalizeHref(href: string) {
 
 type MenuName = "services" | "navigation";
 
-export function Header({ navItems, solid = true, onHome }: {
+export function Header({ navItems, services = DEFAULT_SERVICES, solid = true, onHome }: {
   navItems: NavigationItem[];
+  services?: { label: string; href: string }[];
   solid?: boolean;
   onHome?: () => void;
 }) {

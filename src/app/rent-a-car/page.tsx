@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { VehicleCard } from "@/components/VehicleCard";
@@ -21,7 +22,8 @@ export function generateMetadata(): Metadata {
 export default async function RentACarPage() {
   const data = getPublicData();
   const { services } = await getSiteContent();
-  const service = services.find((s) => s.slug === "rent-a-car")!;
+  const service = services.find((s) => s.slug === "rent-a-car");
+  if (!service) notFound();
   const vehicles = data.vehicles.filter((v) => v.service === "rent-a-car");
   const faqs = data.faqs.filter((f) => f.service === "rent-a-car" || f.service === "general");
 
