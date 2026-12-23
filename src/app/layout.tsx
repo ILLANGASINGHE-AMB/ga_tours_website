@@ -2,6 +2,7 @@
 import "./globals.css";
 import { readDb } from "@/lib/store";
 import { LoadingSplash } from "@/components/LoadingSplash";
+import { ScrollRevealObserver } from "@/components/ScrollRevealObserver";
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = readDb();
@@ -37,6 +38,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="min-h-screen flex flex-col bg-surface font-sans text-ink antialiased">
         <LoadingSplash companyName={db.settings.companyName} tagline={db.settings.tagline} />
+        <ScrollRevealObserver />
         {children}
       </body>
     </html>
