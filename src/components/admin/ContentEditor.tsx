@@ -57,6 +57,7 @@ export function ContentEditor() {
   const [busy, setBusy] = useState(false);
   const [section, setSection] = useState<Section>("home");
   const [open, setOpen] = useState<string | null>(null);
+  const [newService, setNewService] = useState("");
 
   async function call(init?: RequestInit) {
     const res = await fetch("/api/admin/site-content", { ...init, headers: { "Content-Type": "application/json" } });
@@ -258,8 +259,43 @@ export function ContentEditor() {
 
       {section === "services" && (
         <div className="space-y-3">
+          <div className={cn(card, "flex gap-2 !p-3")}>
+            <input className={inputCls} placeholder="New service name" value={newService} onChange={(e) => setNewService(e.target.value)} />
+            <button
+              type="button"
+              disabled={form.services.length >= 12}
+              onClick={() => {
+                if (!newService.trim()) return notify("error", "Enter a service name first.");
+                const slug = uniqueSlug(newService, form.services.map((x) => x.slug));
+                update((d) => {
+                  d.services.push({
+                    slug, title: newService.trim(), shortTitle: newService.trim(), badge: "", summary: "", description: "",
+                    image: PLACEHOLDER, highlights: [], useCases: [], requirements: [], whatsappNumber: "", ctaLabel: "Enquire on WhatsApp",
+                    href: `/services/${slug}`,
+                  });
+                });
+                setNewService("");
+                setOpen(slug);
+                notify("info", "Service added. Add its photo and text, then save the draft.");
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-sm font-bold text-white disabled:opacity-40 lg:text-xs"
+            ><Plus className="h-3.5 w-3.5" /> Add</button>
+          </div>
           {form.services.map((sv, i) => (
-            <Collapse key={sv.slug} title={sv.title} subtitle={sv.badge} thumb={sv.image} open={open === sv.slug} onToggle={() => toggle(sv.slug)}>
+            <Collapse
+              key={sv.slug}
+              title={sv.title}
+              subtitle={sv.badge}
+              thumb={sv.image}
+              open={open === sv.slug}
+              onToggle={() => toggle(sv.slug)}
+              actions={
+                <div className="flex shrink-0 items-center">
+                  <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => update((d) => move(d.services, i, -1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowUp className="h-4 w-4" /></button>
+                  <button type="button" aria-label="Move down" disabled={i === form.services.length - 1} onClick={() => update((d) => move(d.services, i, 1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowDown className="h-4 w-4" /></button>
+                </div>
+              }
+            >
               <ImageField label="Photo" value={sv.image} onChange={(v) => update((d) => { d.services[i].image = v; })} />
               <TextField label="Title" value={sv.title} onChange={(v) => update((d) => { d.services[i].title = v; })} />
               <div className="grid gap-3 sm:grid-cols-2">
@@ -272,6 +308,12 @@ export function ContentEditor() {
               <LinesField label="Typical uses" value={sv.useCases} onChange={(v) => update((d) => { d.services[i].useCases = v; })} />
               <LinesField label="Requirements" value={sv.requirements ?? []} onChange={(v) => update((d) => { d.services[i].requirements = v; })} />
               <TextField label="Button label" value={sv.ctaLabel} onChange={(v) => update((d) => { d.services[i].ctaLabel = v; })} />
+              <p className="text-[11px] text-ink-muted">Page address: {sv.href}</p>
+              <button
+                type="button"
+                onClick={async () => { if (await confirmDelete({ title: `Delete "${sv.title}"?`, message: sv.href.startsWith("/services/") ? "Its page disappears from the site once you publish." : "Its page and menu link disappear once you publish." })) update((d) => { d.services.splice(i, 1); }); }}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600"
+              ><Trash2 className="h-3.5 w-3.5" /> Delete service</button>
             </Collapse>
           ))}
         </div>
@@ -438,12 +480,12 @@ function MomentsEditor({
 
   return (
     <div className="space-y-3">
-      <p className="rounded-xl bg-white p-3 text-[11px] text-ink-muted">The home page shows 5 collections at a time, so keep between 5 and 8.</p>
+      <p className="rounded-xl bg-white p-3 text-[11px] text-ink-muted">With 5 or more collections the home page shows the sliding carousel. With fewer it shows a simple grid.</p>
       <div className={cn(card, "flex gap-2 !p-3")}>
         <input className={inputCls} placeholder="New collection name" value={title} onChange={(e) => setTitle(e.target.value)} />
         <button
           type="button"
-          disabled={items.length >= 8}
+          disabled={items.length >= 12}
           onClick={() => {
             if (!title.trim()) return notify("error", "Enter a collection name first.");
             const slug = uniqueSlug(title, items.map((x) => x.slug));
@@ -521,10 +563,10 @@ function MomentsEditor({
 
           <button
             type="button"
-            disabled={items.length <= 5}
+            disabled={items.length <= 1}
             onClick={async () => { if (await confirmDelete({ title: `Delete "${c.title}"?`, message: "The collection disappears from the site once you publish." })) update((l) => { l.splice(i, 1); }); }}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 disabled:opacity-40"
-          ><Trash2 className="h-3.5 w-3.5" /> {items.length <= 5 ? "Keep at least 5 collections" : "Delete collection"}</button>
+          ><Trash2 className="h-3.5 w-3.5" /> {items.length <= 1 ? "Keep at least 1 collection" : "Delete collection"}</button>
         </Collapse>
       ))}
     </div>

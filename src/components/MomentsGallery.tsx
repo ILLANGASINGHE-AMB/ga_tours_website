@@ -26,7 +26,7 @@ type RectSnapshot = {
   slot: number;
 };
 
-export function MomentsGallery({
+function MomentsCarousel({
   collections: GALLERY_COLLECTIONS,
   heading,
   subheading,
@@ -322,6 +322,41 @@ export function MomentsGallery({
             <span className={styles.fullGalleryArrow} aria-hidden="true">
               ↗
             </span>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function MomentsGallery(props: {
+  collections: MomentCollection[];
+  heading: string;
+  subheading: string;
+}) {
+  if (props.collections.length >= 5) return <MomentsCarousel {...props} />;
+  // Fewer than five collections: the carousel needs five, so show a simple grid.
+  return (
+    <section className={styles.section} aria-labelledby="moments-gallery-title">
+      <div className={styles.inner}>
+        <header className={styles.header}>
+          <h2 id="moments-gallery-title" className={styles.heading}>{props.heading}</h2>
+          <p className={styles.subheading}>{props.subheading}</p>
+        </header>
+        <div className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-4 px-4 sm:grid-cols-3 lg:grid-cols-4">
+          {props.collections.map((c) => (
+            <Link key={c.slug} href={`/gallery/${c.slug}`} className="group block" aria-label={`Open ${c.title} gallery collection`}>
+              <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
+                <Image src={c.coverImage} alt={c.coverAlt} fill sizes="(max-width: 640px) 46vw, 24vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+              </div>
+              <span className="mt-2 block text-center text-sm font-semibold">{c.title} <span aria-hidden="true">↗</span></span>
+            </Link>
+          ))}
+        </div>
+        <div className={styles.footerLinkWrap}>
+          <Link href="/gallery" className={styles.fullGalleryLink}>
+            <span>View Full Gallery</span>
+            <span className={styles.fullGalleryArrow} aria-hidden="true">↗</span>
           </Link>
         </div>
       </div>

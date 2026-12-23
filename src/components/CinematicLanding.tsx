@@ -80,8 +80,9 @@ function Stepper({ label, value, min = 0, max = 20, change }: {
   </div>;
 }
 
-export function CinematicLanding({ siteLinks, destinations: destinationList, exploreHeading, viewAllLabel, afterHero, beforeDestinations, feedback, footer, children: siteContent }: {
+export function CinematicLanding({ siteLinks, services, destinations: destinationList, exploreHeading, viewAllLabel, afterHero, beforeDestinations, feedback, footer, children: siteContent }: {
   siteLinks: NavigationItem[];
+  services?: { label: string; href: string }[];
   destinations: DestinationEntry[];
   exploreHeading: string;
   viewAllLabel: string;
@@ -346,7 +347,7 @@ export function CinematicLanding({ siteLinks, destinations: destinationList, exp
     closeDetail();
   }}>
     <div className="ga-cursor" ref={cursor} aria-hidden="true" />
-    <Header navItems={siteLinks} solid={solid || !!detail}
+    <Header navItems={siteLinks} services={services} solid={solid || !!detail}
       onHome={() => {
         if (detail) closeDetail();
         else window.scrollTo({top:0,behavior:"smooth"});

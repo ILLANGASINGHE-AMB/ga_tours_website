@@ -37,6 +37,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const serviceEntries: MetadataRoute.Sitemap = getPublishedContent().services
+    .filter((s) => s.href.startsWith("/services/"))
+    .map((s) => ({ url: `${baseUrl}${s.href}`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 }));
+
   const vehicleEntries: MetadataRoute.Sitemap = db.vehicles
     .filter((v) => v.active && !v.archived)
     .map((v) => ({
@@ -46,5 +50,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     }));
 
-  return [...staticEntries, ...destinationEntries, ...vehicleEntries];
+  return [...staticEntries, ...serviceEntries, ...destinationEntries, ...vehicleEntries];
 }

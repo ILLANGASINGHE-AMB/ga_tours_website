@@ -44,8 +44,7 @@ export default async function HomePage() {
       case "about-preview":
         return <AboutGaTours key={id} content={content.home} />;
       case "gallery-preview":
-        // The carousel needs 5+ collections; skip it rather than crash if content is ever incomplete.
-        return content.moments.length < 5 ? null : <MomentsGallery key={id} collections={content.moments} heading={content.home.momentsHeading} subheading={content.home.momentsSubheading} />;
+        return content.moments.length < 1 ? null : <MomentsGallery key={id} collections={content.moments} heading={content.home.momentsHeading} subheading={content.home.momentsSubheading} />;
       case "contact":
         return <section key={id} className={section + " grid gap-12 lg:grid-cols-12"}>
           <div className="lg:col-span-5">
@@ -84,6 +83,7 @@ export default async function HomePage() {
 
   return <CinematicLanding
     siteLinks={navigation}
+    services={services.map((s) => ({ label: s.shortTitle || s.title, href: s.href }))}
     destinations={content.destinations}
     exploreHeading={content.home.exploreHeading}
     viewAllLabel={content.home.exploreViewAllLabel}
