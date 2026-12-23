@@ -19,7 +19,7 @@
 
 .leaving {
   opacity: 0;
-  transform: scale(0.84);
+  transform: scale(1.18);
   filter: blur(6px);
   pointer-events: none;
 }
