@@ -25,6 +25,15 @@
   object-position: 50% 42%;
   display: block;
   pointer-events: none;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.85s ease, transform 5.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.photoActive {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .topScrim {
@@ -69,9 +78,34 @@
   text-align: left;
 }
 
+.copyInner {
+  animation: mobileCopyIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mobileCopyIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.subtitle {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
 .title {
   margin: 0;
-  font-size: clamp(34px, 9vw, 38px);
+  font-size: clamp(32px, 8.6vw, 38px);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.025em;
@@ -89,8 +123,15 @@
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
 }
 
-.cta {
+.actions {
   margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -103,9 +144,34 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
+  white-space: nowrap;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.18s ease, background-color 0.2s ease;
+}
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.dotActive {
+  width: 22px;
+  background: #ffffff;
 }
 
 .cta:active {
@@ -181,7 +247,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .photo,
+  .copyInner,
+  .dot,
   .cta {
     transition: none;
+    animation: none;
   }
 }
