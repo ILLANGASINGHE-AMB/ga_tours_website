@@ -1,0 +1,988 @@
+/* Warm-white seamless canvas matching Rent a Car — extends behind floating header on Tourism only */
+.pageRoot {
+  position: relative;
+  margin-top: -90px;
+  background-color: #faf8f4;
+  color: #1e1c1a;
+  overflow-x: clip;
+}
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+/* ==========================================================================
+   01. PREMIUM TOURISM HERO SHOWROOM
+   ========================================================================== */
+.showroom {
+  position: relative;
+  min-height: min(100svh, 900px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(90px + clamp(16px, 2.8vh, 36px)) 0 clamp(26px, 4vh, 46px);
+  background: radial-gradient(
+    ellipse 80% 65% at 50% 48%,
+    #ffffff 0%,
+    #faf8f4 58%,
+    #f3efe8 100%
+  );
+  border-bottom: 1px solid rgba(30, 28, 26, 0.07);
+}
+
+.showroomInner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.brandEyebrow {
+  margin: 0;
+  font-family: "Public Sans", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #8a8175;
+  overflow: hidden;
+}
+
+.brandEyebrow span {
+  display: inline-block;
+  animation: maskRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stageWrap {
+  position: relative;
+  width: 100%;
+  max-width: 1080px;
+  min-height: clamp(250px, 41vh, 420px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(4px, 1vh, 10px);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.backdropTitleWrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: clamp(0px, 1.4vh, 12px);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.backdropTitle {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(72px, 16.5vw, 224px) !important;
+  line-height: 0.88 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: rgba(138, 129, 117, 0.16);
+  white-space: nowrap;
+  animation: maskRise 460ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+.vehicleStage {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 760px);
+  aspect-ratio: 1200 / 720;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(20px, 4.2vh, 48px);
+}
+
+.vehicleLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.vehicleImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 22px 28px rgba(30, 26, 22, 0.12));
+}
+
+.vehicleEntrance {
+  animation: heroVehicleIn 640ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.slideInFromRight {
+  animation: slideInRight 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slideInFromLeft {
+  animation: slideInLeft 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slideOutToLeft {
+  animation: slideOutLeft 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.slideOutToRight {
+  animation: slideOutRight 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.groundShadow {
+  position: absolute;
+  z-index: 1;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68%;
+  height: 28px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(28, 25, 22, 0.24) 0%,
+    rgba(28, 25, 22, 0.08) 46%,
+    rgba(28, 25, 22, 0) 75%
+  );
+  pointer-events: none;
+  animation: fadeIn 520ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
+.navArrow {
+  position: absolute;
+  z-index: 4;
+  top: 54%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 28, 26, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  color: #1e1c1a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fadeIn 420ms ease 600ms both;
+}
+
+.navArrow:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: rgba(30, 28, 26, 0.32);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.navArrow:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.navArrow:focus-visible {
+  outline: 2px solid #4b5642;
+  outline-offset: 3px;
+}
+
+.navPrev {
+  left: clamp(4px, 1.5vw, 18px);
+}
+
+.navNext {
+  right: clamp(4px, 1.5vw, 18px);
+}
+
+.showroomMeta {
+  margin-top: clamp(6px, 1.2vh, 14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: fadeSlideUp 460ms cubic-bezier(0.22, 1, 0.36, 1) 480ms both;
+}
+
+.vehicleSwitcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(30, 28, 26, 0.045);
+  border: 1px solid rgba(30, 28, 26, 0.08);
+}
+
+.switcherPill {
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b645c;
+  cursor: pointer;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.switcherPillActive {
+  background: #ffffff;
+  color: #1e1c1a;
+  box-shadow: 0 2px 10px rgba(30, 28, 26, 0.08);
+}
+
+.heroHeadline {
+  margin: 4px 0 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(24px, 2.8vw, 36px) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.015em !important;
+  text-transform: uppercase !important;
+  color: #1e1c1a;
+}
+
+.heroDesc {
+  margin: 0;
+  max-width: 560px;
+  font-size: clamp(14px, 1.2vw, 15.5px);
+  line-height: 1.55;
+  color: #5b554e;
+}
+
+.quickSpecs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #756e65;
+}
+
+.infoCrossfade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: crossfadeText 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.showroomActions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) 640ms both;
+}
+
+.primaryBtn {
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 999px;
+  border: none;
+  background: #23211e;
+  color: #faf8f4;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background-color 260ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background: #4b5642;
+  transform: translateY(-1px);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondaryBtn {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 28, 26, 0.18);
+  background: transparent;
+  color: #1e1c1a;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.secondaryBtn:hover {
+  background: rgba(30, 28, 26, 0.05);
+  border-color: rgba(30, 28, 26, 0.32);
+}
+
+.counterWrap {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #8a8175;
+}
+
+.counterActive {
+  color: #1e1c1a;
+}
+
+/* ==========================================================================
+   SHARED SECTION TYPOGRAPHY
+   ========================================================================== */
+.sectionEyebrow {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7c746a;
+}
+
+.sectionDisplay {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(30px, 4.2vw, 52px) !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: uppercase !important;
+  color: #1e1c1a;
+}
+
+.sectionLead {
+  margin: 12px 0 0;
+  max-width: 560px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #6b645c;
+}
+
+/* ==========================================================================
+   02. TOURISM SERVICES — YOUR JOURNEY, YOUR WAY
+   ========================================================================== */
+.servicesSection {
+  padding: clamp(60px, 7.5vw, 96px) 0;
+  background: #faf8f4;
+}
+
+.servicesGrid {
+  margin-top: clamp(32px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.8vw, 32px);
+}
+
+.serviceItem {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0 0 18px;
+  border-bottom: 1px solid rgba(30, 28, 26, 0.1);
+  cursor: pointer;
+  color: inherit;
+}
+
+.servicePhotoWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ede7dc;
+}
+
+.servicePhoto {
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.serviceItem:hover .servicePhoto {
+  transform: scale(1.05);
+}
+
+.serviceTitleRow {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.serviceTitle {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  color: #1e1c1a;
+}
+
+.serviceArrow {
+  color: #7c746a;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+}
+
+.serviceItem:hover .serviceArrow {
+  transform: translateX(4px);
+  color: #1e1c1a;
+}
+
+.serviceDesc {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6b645c;
+}
+
+/* ==========================================================================
+   03. EXPLORE SRI LANKA — HORIZONTAL DESTINATION GALLERY
+   ========================================================================== */
+.destinationsSection {
+  padding: clamp(60px, 7.5vw, 96px) 0;
+  background: #f5f1ea;
+  border-top: 1px solid rgba(30, 28, 26, 0.07);
+}
+
+.destinationsHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.galleryControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.galleryArrowBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 28, 26, 0.16);
+  background: #ffffff;
+  color: #1e1c1a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+.galleryArrowBtn:hover {
+  background: #23211e;
+  border-color: #23211e;
+  color: #faf8f4;
+}
+
+.galleryRail {
+  margin-top: clamp(28px, 3.6vw, 42px);
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: clamp(18px, 4vw, 40px);
+  padding: 4px clamp(18px, 4vw, 40px) 16px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.galleryRail::-webkit-scrollbar {
+  display: none;
+}
+
+.destCard {
+  flex: 0 0 clamp(270px, 28vw, 350px);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(30, 28, 26, 0.08);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.destCard:hover {
+  transform: translateY(-4px);
+}
+
+.destImageWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #e9e2d6;
+}
+
+.destImage {
+  object-fit: cover;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.destCard:hover .destImage {
+  transform: scale(1.06);
+}
+
+.destBody {
+  flex: 1 1 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.destName {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  color: #1e1c1a;
+}
+
+.destDesc {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #6b645c;
+}
+
+.destAction {
+  min-height: 44px;
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #4b5642;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: color 220ms ease;
+}
+
+.destAction:hover {
+  color: #1e1c1a;
+}
+
+/* ==========================================================================
+   04. PLAN YOUR PRIVATE JOURNEY — INQUIRY SECTION
+   ========================================================================== */
+.inquirySection {
+  padding: clamp(64px, 8vw, 104px) 0;
+  background: #faf8f4;
+  border-top: 1px solid rgba(30, 28, 26, 0.08);
+  scroll-margin-top: 96px;
+}
+
+.inquiryCard {
+  margin-top: clamp(30px, 4vw, 46px);
+  display: grid;
+  grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+  background: #ffffff;
+  border: 1px solid rgba(30, 28, 26, 0.1);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 56px rgba(30, 28, 26, 0.05);
+}
+
+.inquiryLeft {
+  padding: clamp(28px, 4vw, 44px);
+  background: radial-gradient(circle at 50% 44%, #ffffff 0%, #f4f0e8 100%);
+  border-right: 1px solid rgba(30, 28, 26, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.inquiryPhotoWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inquiryPhoto {
+  object-fit: contain;
+  filter: drop-shadow(0 18px 22px rgba(30, 26, 22, 0.12));
+  animation: crossfadeText 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quoteNotice {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #efeae0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #554f48;
+}
+
+.inquiryRight {
+  padding: clamp(28px, 4vw, 44px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vehicleSelectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vehicleOption {
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(30, 28, 26, 0.14);
+  background: #faf8f4;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+.vehicleOptionActive {
+  background: #f0ebe2;
+  border-color: #4b5642;
+  box-shadow: inset 0 0 0 1px rgba(75, 86, 66, 0.25);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.fullSpan {
+  grid-column: 1 / -1;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #776f66;
+}
+
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 28, 26, 0.16) !important;
+  background: #faf8f4 !important;
+  font-size: 14.5px;
+  color: #1e1c1a;
+  outline: none;
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+
+.input:focus {
+  background: #ffffff !important;
+  border-color: #4b5642 !important;
+  box-shadow: 0 0 0 3px rgba(75, 86, 66, 0.14) !important;
+}
+
+.textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+/* ==========================================================================
+   05. MINIMAL FAQ ACCORDION
+   ========================================================================== */
+.faqSection {
+  padding: clamp(60px, 7.5vw, 96px) 0;
+  background: #f5f1ea;
+  border-top: 1px solid rgba(30, 28, 26, 0.08);
+}
+
+.faqList {
+  margin-top: 32px;
+  border-top: 1px solid rgba(30, 28, 26, 0.12);
+}
+
+.faqItem {
+  border-bottom: 1px solid rgba(30, 28, 26, 0.12);
+}
+
+.faqTrigger {
+  width: 100%;
+  min-height: 60px;
+  padding: 18px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #1e1c1a;
+}
+
+.faqQuestion {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.faqChevron {
+  flex-shrink: 0;
+  color: #7c746a;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faqOpen .faqChevron {
+  transform: rotate(180deg);
+}
+
+.faqPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faqOpen .faqPanel {
+  grid-template-rows: 1fr;
+}
+
+.faqPanelInner {
+  overflow: hidden;
+}
+
+.faqAnswer {
+  margin: 0;
+  padding: 0 0 20px;
+  max-width: 720px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #5b554e;
+}
+
+/* ==========================================================================
+   KEYFRAMES
+   ========================================================================== */
+@keyframes maskRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroVehicleIn {
+  from {
+    opacity: 0;
+    transform: translate3d(48px, 0, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(26%, 0, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-26%, 0, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slideOutLeft {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-26%, 0, 0) scale(0.98);
+  }
+}
+
+@keyframes slideOutRight {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(26%, 0, 0) scale(0.98);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes crossfadeText {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .servicesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inquiryCard {
+    grid-template-columns: 1fr;
+  }
+
+  .inquiryLeft {
+    border-right: none;
+    border-bottom: 1px solid rgba(30, 28, 26, 0.08);
+  }
+}
+
+@media (max-width: 767px) {
+  .showroom {
+    min-height: 0;
+    padding: calc(90px + 12px) 0 32px;
+  }
+
+  .stageWrap {
+    min-height: 220px;
+  }
+
+  .backdropTitle {
+    font-size: clamp(58px, 21vw, 96px) !important;
+  }
+
+  .navArrow {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .servicesGrid,
+  .vehicleSelectGrid,
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .galleryControls {
+    display: none;
+  }
+
+  .destCard {
+    flex-basis: 82vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brandEyebrow span,
+  .backdropTitle,
+  .vehicleEntrance,
+  .slideInFromRight,
+  .slideInFromLeft,
+  .slideOutToLeft,
+  .slideOutToRight,
+  .groundShadow,
+  .navArrow,
+  .showroomMeta,
+  .showroomActions,
+  .infoCrossfade,
+  .inquiryPhoto {
+    animation: none !important;
+  }
+
+  .servicePhoto,
+  .destImage,
+  .destCard,
+  .faqPanel,
+  .faqChevron {
+    transition: none !important;
+  }
+}

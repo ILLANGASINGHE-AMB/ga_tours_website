@@ -1,0 +1,1430 @@
+/* Warm-white automotive showroom canvas — extends behind the floating header on Rent a Car only */
+.pageRoot {
+  position: relative;
+  margin-top: -90px;
+  background-color: #faf8f4;
+  color: #1e1c1a;
+  overflow-x: clip;
+}
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+/* ==========================================================================
+   01. INTERACTIVE HERO SHOWROOM
+   ========================================================================== */
+.showroom {
+  position: relative;
+  min-height: min(100svh, 900px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(90px + clamp(16px, 2.8vh, 36px)) 0 clamp(26px, 4vh, 46px);
+  background: radial-gradient(
+    ellipse 80% 65% at 50% 48%,
+    #ffffff 0%,
+    #faf8f4 58%,
+    #f3efe8 100%
+  );
+  border-bottom: 1px solid rgba(30, 28, 26, 0.07);
+}
+
+.showroomInner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.brandEyebrow {
+  margin: 0;
+  font-family: "Public Sans", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #8a8175;
+  overflow: hidden;
+}
+
+.brandEyebrow span {
+  display: inline-block;
+  animation: maskRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stageWrap {
+  position: relative;
+  width: 100%;
+  max-width: 1080px;
+  min-height: clamp(270px, 44vh, 440px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(4px, 1vh, 10px);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* Oversized stable automotive backdrop wordmark */
+.backdropTitleWrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: clamp(0px, 1.5vh, 14px);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.backdropTitle {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(68px, 15.5vw, 212px) !important;
+  line-height: 0.9 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: rgba(138, 129, 117, 0.16);
+  white-space: nowrap;
+  animation: maskRise 460ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+/* Vehicle image track */
+.vehicleStage {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 760px);
+  aspect-ratio: 1200 / 720;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(22px, 4.5vh, 52px);
+}
+
+.vehicleLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.vehicleImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 22px 28px rgba(30, 26, 22, 0.12));
+}
+
+.vehicleEntrance {
+  animation: heroVehicleIn 640ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.slideInFromRight {
+  animation: slideInRight 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slideInFromLeft {
+  animation: slideInLeft 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slideOutToLeft {
+  animation: slideOutLeft 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.slideOutToRight {
+  animation: slideOutRight 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.groundShadow {
+  position: absolute;
+  z-index: 1;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68%;
+  height: 28px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(28, 25, 22, 0.24) 0%,
+    rgba(28, 25, 22, 0.08) 46%,
+    rgba(28, 25, 22, 0) 75%
+  );
+  pointer-events: none;
+  animation: fadeIn 520ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
+/* Prev / Next arrows */
+.navArrow {
+  position: absolute;
+  z-index: 4;
+  top: 54%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 28, 26, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  color: #1e1c1a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fadeIn 420ms ease 680ms both;
+}
+
+.navArrow:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: rgba(30, 28, 26, 0.32);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.navArrow:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.navArrow:focus-visible {
+  outline: 2px solid #55614a;
+  outline-offset: 3px;
+}
+
+.navPrev {
+  left: clamp(4px, 1.5vw, 18px);
+}
+
+.navNext {
+  right: clamp(4px, 1.5vw, 18px);
+}
+
+/* Vehicle info & color selector */
+.showroomMeta {
+  margin-top: clamp(8px, 1.4vh, 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: fadeSlideUp 460ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both;
+}
+
+.colorSwitcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(30, 28, 26, 0.045);
+  border: 1px solid rgba(30, 28, 26, 0.08);
+}
+
+.colorPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b645c;
+  cursor: pointer;
+  transition:
+    background-color 260ms ease,
+    color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.colorPillActive {
+  background: #ffffff;
+  color: #1e1c1a;
+  box-shadow: 0 2px 10px rgba(30, 28, 26, 0.08);
+}
+
+.swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 28, 26, 0.25);
+  flex-shrink: 0;
+}
+
+.infoCrossfade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  animation: crossfadeText 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modelLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e1c1a;
+}
+
+.priceTag {
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #1e1c1a;
+}
+
+.priceUnit {
+  font-family: "Public Sans", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #776f66;
+}
+
+.metaDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(30, 28, 26, 0.25);
+}
+
+.availabilityChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4f5e48;
+}
+
+.availabilityDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #5c7552;
+}
+
+.quickSpecs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  font-size: 12.5px;
+  color: #756e65;
+}
+
+/* Primary controls */
+.showroomActions {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both;
+}
+
+.primaryBtn {
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 999px;
+  border: none;
+  background: #23211e;
+  color: #faf8f4;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background-color 260ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.primaryBtn:hover {
+  background: #4b5642;
+  transform: translateY(-1px);
+}
+
+.primaryBtn:focus-visible {
+  outline: 2px solid #4b5642;
+  outline-offset: 3px;
+}
+
+.secondaryBtn {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 28, 26, 0.18);
+  background: transparent;
+  color: #1e1c1a;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease;
+}
+
+.secondaryBtn:hover {
+  background: rgba(30, 28, 26, 0.05);
+  border-color: rgba(30, 28, 26, 0.32);
+}
+
+.counterWrap {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #8a8175;
+  animation: fadeIn 400ms ease 820ms both;
+}
+
+.counterActive {
+  color: #1e1c1a;
+}
+
+/* ==========================================================================
+   02. EXPANDABLE VEHICLE DETAILS PANEL
+   ========================================================================== */
+.detailsCollapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease;
+  background: #f5f1ea;
+  border-bottom: 1px solid transparent;
+}
+
+.detailsCollapseOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  border-bottom-color: rgba(30, 28, 26, 0.08);
+}
+
+.detailsInner {
+  overflow: hidden;
+}
+
+.detailsContent {
+  padding: clamp(28px, 4vw, 44px) 0;
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 52px);
+  align-items: start;
+}
+
+.specMatrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(30, 28, 26, 0.1);
+}
+
+.specCell dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #847c72;
+}
+
+.specCell dd {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #1e1c1a;
+}
+
+.conditionsBox {
+  padding-left: clamp(0px, 2vw, 24px);
+  border-left: 1px solid rgba(30, 28, 26, 0.1);
+}
+
+.conditionsList {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #554f48;
+}
+
+/* ==========================================================================
+   03. COMPANY & VEHICLE STATISTICS STRIP
+   ========================================================================== */
+.statsStrip {
+  background: #faf8f4;
+  border-bottom: 1px solid rgba(30, 28, 26, 0.08);
+  padding: clamp(34px, 5vw, 56px) 0;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.statItem {
+  padding-right: 16px;
+  border-right: 1px solid rgba(30, 28, 26, 0.09);
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--stagger, 0) * 75ms);
+}
+
+.statItem:last-child {
+  border-right: none;
+}
+
+.inView .statItem {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.statValue {
+  display: block;
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: clamp(28px, 3.2vw, 44px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #1e1c1a;
+}
+
+.statLabel {
+  display: block;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7c746a;
+}
+
+/* ==========================================================================
+   04. AVAILABLE FLEET — FIND YOUR PERFECT RIDE.
+   ========================================================================== */
+.fleetSection {
+  padding: clamp(56px, 7vw, 96px) 0;
+  background: #faf8f4;
+}
+
+.sectionEyebrow {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7c746a;
+}
+
+.sectionDisplay {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(32px, 4.4vw, 56px) !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: uppercase !important;
+  color: #1e1c1a;
+}
+
+.sectionLead {
+  margin: 12px 0 0;
+  max-width: 520px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #6b645c;
+}
+
+.fleetGrid {
+  margin-top: clamp(34px, 4.5vw, 54px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 52px);
+}
+
+.catalogueItem {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(30, 28, 26, 0.11);
+}
+
+.catalogueStage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 60%, #ffffff 0%, #f3efe8 100%);
+  overflow: hidden;
+}
+
+.catalogueImg {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 16px 20px rgba(30, 26, 22, 0.11));
+}
+
+.catalogueItem:hover .catalogueImg {
+  transform: translate3d(0, -6px, 0) scale(1.03);
+}
+
+.catalogueHead {
+  margin-top: 22px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.catalogueTitle {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-size: clamp(22px, 2vw, 28px) !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  color: #1e1c1a;
+}
+
+.catalogueRate {
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #1e1c1a;
+  white-space: nowrap;
+}
+
+.catalogueColor {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #6b645c;
+}
+
+.catalogueSpecs {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 13px;
+  color: #5b554e;
+}
+
+.catalogueActions {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reserveInlineBtn {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: none;
+  background: #23211e;
+  color: #faf8f4;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 300ms ease;
+}
+
+.reserveInlineBtn:hover {
+  background: #4b5642;
+}
+
+.reserveArrow {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.catalogueItem:hover .reserveArrow,
+.reserveInlineBtn:hover .reserveArrow {
+  transform: translateX(5px);
+}
+
+.detailsLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #554f48;
+  text-decoration: none;
+  transition: color 220ms ease;
+}
+
+.detailsLink:hover {
+  color: #1e1c1a;
+}
+
+/* ==========================================================================
+   05. WHY RENT WITH GA TOURS — WIDE EDITORIAL COMPOSITIONS
+   ========================================================================== */
+.storyBand {
+  padding: clamp(54px, 7vw, 88px) 0;
+  border-top: 1px solid rgba(30, 28, 26, 0.06);
+}
+
+.storyBandA {
+  background: #f5f1ea;
+}
+
+.storyBandB {
+  background: #faf8f4;
+}
+
+.storyBandC {
+  background: #f0ebe2;
+}
+
+.storyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+
+.storyReverse .storyMedia {
+  order: 2;
+}
+
+.storyMedia {
+  overflow: hidden;
+  border-radius: 24px;
+  opacity: 0;
+  transform: translate3d(-34px, 0, 0);
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.storyReverse .storyMedia {
+  transform: translate3d(34px, 0, 0);
+}
+
+.storyCopy {
+  opacity: 0;
+  transform: translate3d(34px, 0, 0);
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+}
+
+.storyReverse .storyCopy {
+  transform: translate3d(-34px, 0, 0);
+}
+
+.inView .storyMedia,
+.inView .storyCopy {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.storyImg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.storyHeading {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(26px, 3vw, 38px) !important;
+  line-height: 1.04 !important;
+  text-transform: uppercase !important;
+  color: #1e1c1a;
+}
+
+.storyText {
+  margin: 16px 0 0;
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: #5b554e;
+}
+
+.storyPoints {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2f2c29;
+}
+
+.storyPoints li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   06. INTERACTIVE RENTAL PRICE CALCULATOR
+   ========================================================================== */
+.calcSection {
+  padding: clamp(64px, 8vw, 104px) 0;
+  background: #faf8f4;
+  border-top: 1px solid rgba(30, 28, 26, 0.08);
+  scroll-margin-top: 96px;
+}
+
+.calcCard {
+  margin-top: clamp(30px, 4vw, 46px);
+  display: grid;
+  grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+  background: #ffffff;
+  border: 1px solid rgba(30, 28, 26, 0.1);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 56px rgba(30, 28, 26, 0.05);
+}
+
+.calcLeft {
+  padding: clamp(28px, 4vw, 46px);
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f4f0e8 100%);
+  border-right: 1px solid rgba(30, 28, 26, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.calcPhotoWrap {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calcPhoto {
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 22px rgba(30, 26, 22, 0.12));
+  animation: crossfadeText 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.calcRight {
+  padding: clamp(28px, 4vw, 46px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.calcSelectorRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.calcVehicleOption {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(30, 28, 26, 0.14);
+  background: #faf8f4;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+
+.calcVehicleOptionActive {
+  background: #f0ebe2;
+  border-color: #4b5642;
+  box-shadow: inset 0 0 0 1px rgba(75, 86, 66, 0.25);
+}
+
+.calcDatesRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #776f66;
+}
+
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 28, 26, 0.16) !important;
+  background: #faf8f4 !important;
+  font-size: 14.5px;
+  color: #1e1c1a;
+  outline: none;
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+
+.input:focus {
+  background: #ffffff !important;
+  border-color: #4b5642 !important;
+  box-shadow: 0 0 0 3px rgba(75, 86, 66, 0.14) !important;
+}
+
+.sliderHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.sliderDays {
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #1e1c1a;
+}
+
+.rangeSlider {
+  width: 100%;
+  height: 6px;
+  accent-color: #4b5642;
+  cursor: pointer;
+}
+
+.sliderTicks {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #8a8175;
+}
+
+.totalBox {
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: #f5f1ea;
+  border: 1px solid rgba(30, 28, 26, 0.08);
+}
+
+.totalTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.totalAmount {
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 800;
+  line-height: 1.05;
+  color: #1e1c1a;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalNote {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #6b645c;
+}
+
+/* ==========================================================================
+   07. GUIDED RESERVATION EXPERIENCE
+   ========================================================================== */
+.reservationSection {
+  padding: clamp(64px, 8vw, 104px) 0;
+  background: #f5f1ea;
+  border-top: 1px solid rgba(30, 28, 26, 0.08);
+  scroll-margin-top: 96px;
+}
+
+.reservationCard {
+  margin-top: clamp(28px, 3.8vw, 42px);
+  display: grid;
+  grid-template-columns: minmax(0, 58%) minmax(0, 42%);
+  background: #ffffff;
+  border: 1px solid rgba(30, 28, 26, 0.1);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 56px rgba(30, 28, 26, 0.05);
+}
+
+.resLeft {
+  padding: clamp(26px, 4vw, 44px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 480px;
+}
+
+.resRight {
+  padding: clamp(26px, 4vw, 40px);
+  background: #faf8f4;
+  border-left: 1px solid rgba(30, 28, 26, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.resProgress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.resTrack {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(30, 28, 26, 0.1);
+  overflow: hidden;
+}
+
+.resFill {
+  height: 100%;
+  border-radius: 999px;
+  background: #4b5642;
+  transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.resStepLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #776f66;
+  white-space: nowrap;
+}
+
+.resQuestion {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-size: clamp(22px, 2.3vw, 30px) !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+  text-transform: uppercase;
+  color: #1e1c1a;
+}
+
+.resStepAnim {
+  animation: fadeSlideUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chipRow {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choiceChip {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 28, 26, 0.16);
+  background: #faf8f4;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #2c2722;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.choiceChipActive {
+  background: #ece6db;
+  border-color: #4b5642;
+  color: #1e1c1a;
+}
+
+.resControls {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(30, 28, 26, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summaryList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(30, 28, 26, 0.07);
+}
+
+.summaryRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.summaryKey {
+  color: #7c746a;
+}
+
+.summaryVal {
+  font-weight: 600;
+  color: #1e1c1a;
+  text-align: right;
+}
+
+/* ==========================================================================
+   08. RENTAL REQUIREMENTS & FAQ (TEXT ACCORDION)
+   ========================================================================== */
+.faqSection {
+  padding: clamp(60px, 7.5vw, 96px) 0;
+  background: #faf8f4;
+  border-top: 1px solid rgba(30, 28, 26, 0.08);
+}
+
+.faqList {
+  margin-top: 32px;
+  border-top: 1px solid rgba(30, 28, 26, 0.12);
+}
+
+.faqItem {
+  border-bottom: 1px solid rgba(30, 28, 26, 0.12);
+}
+
+.faqTrigger {
+  width: 100%;
+  min-height: 60px;
+  padding: 18px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #1e1c1a;
+}
+
+.faqQuestion {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.faqChevron {
+  flex-shrink: 0;
+  color: #7c746a;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faqOpen .faqChevron {
+  transform: rotate(180deg);
+}
+
+.faqPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faqOpen .faqPanel {
+  grid-template-rows: 1fr;
+}
+
+.faqPanelInner {
+  overflow: hidden;
+}
+
+.faqAnswer {
+  margin: 0;
+  padding: 0 0 20px;
+  max-width: 720px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #5b554e;
+}
+
+/* ==========================================================================
+   KEYFRAMES
+   ========================================================================== */
+@keyframes maskRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroVehicleIn {
+  from {
+    opacity: 0;
+    transform: translate3d(52px, 0, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(26%, 0, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-26%, 0, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slideOutLeft {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-26%, 0, 0) scale(0.98);
+  }
+}
+
+@keyframes slideOutRight {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(26%, 0, 0) scale(0.98);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes crossfadeText {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .detailsGrid,
+  .calcCard,
+  .reservationCard {
+    grid-template-columns: 1fr;
+  }
+
+  .conditionsBox {
+    padding-left: 0;
+    padding-top: 20px;
+    border-left: none;
+    border-top: 1px solid rgba(30, 28, 26, 0.1);
+  }
+
+  .calcLeft {
+    border-right: none;
+    border-bottom: 1px solid rgba(30, 28, 26, 0.08);
+  }
+
+  .resRight {
+    border-left: none;
+    border-top: 1px solid rgba(30, 28, 26, 0.08);
+  }
+}
+
+@media (max-width: 767px) {
+  .showroom {
+    min-height: 0;
+    padding: calc(90px + 12px) 0 32px;
+  }
+
+  .stageWrap {
+    min-height: 220px;
+  }
+
+  .backdropTitle {
+    font-size: clamp(54px, 19vw, 88px) !important;
+  }
+
+  .navArrow {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.45);
+    border-color: rgba(30, 28, 26, 0.12);
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+
+  .statItem {
+    border-right: none;
+    padding-right: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(30, 28, 26, 0.08);
+  }
+
+  .fleetGrid,
+  .storyGrid,
+  .calcSelectorRow,
+  .calcDatesRow {
+    grid-template-columns: 1fr;
+  }
+
+  .storyReverse .storyMedia {
+    order: 0;
+  }
+
+  .specMatrix {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .resLeft {
+    min-height: 0;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .brandEyebrow span,
+  .backdropTitle,
+  .vehicleEntrance,
+  .slideInFromRight,
+  .slideInFromLeft,
+  .slideOutToLeft,
+  .slideOutToRight,
+  .groundShadow,
+  .navArrow,
+  .showroomMeta,
+  .showroomActions,
+  .counterWrap,
+  .infoCrossfade,
+  .calcPhoto,
+  .resStepAnim {
+    animation: none !important;
+  }
+
+  .statItem,
+  .storyMedia,
+  .storyCopy {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .catalogueImg,
+  .reserveArrow,
+  .detailsCollapse,
+  .faqPanel,
+  .faqChevron,
+  .resFill {
+    transition: none !important;
+  }
+}

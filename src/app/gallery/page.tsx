@@ -21,10 +21,7 @@ export default function GalleryPage() {
     <PublicShell theme="gallery">
       <section className="ga-sl-hero py-16 text-ink">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            Visual Showcase
-          </p>
-          <h1 className="mt-2 font-serif text-4xl font-normal sm:text-5xl text-ink">
+          <h1 className="font-serif text-4xl font-normal sm:text-5xl text-ink">
             Company Gallery
           </h1>
           <p className="mt-4 max-w-2xl text-base text-ink-muted">
