@@ -36,7 +36,7 @@ const SLIDES: readonly SplashSlide[] = [
 const DURATION_MS = 3600;
 const FADE_MS = 550;
 const SLIDE_INTERVAL_MS = DURATION_MS / SLIDES.length; // 900ms per photo
-const STORAGE_KEY = "ga_tours_home_splash_v3";
+const STORAGE_KEY = "ga_tours_home_splash_v4";
 
 export function LoadingSplash({
   companyName,
@@ -144,6 +144,12 @@ export function LoadingSplash({
             className={styles.wordmark}
             style={{ backgroundImage: `url("${current.src}")` }}
           >
+            SRI LANKA
+          </span>
+          <span className={styles.wordmarkGlass} aria-hidden="true">
+            SRI LANKA
+          </span>
+          <span className={styles.wordmarkSheen} aria-hidden="true">
             SRI LANKA
           </span>
         </h1>

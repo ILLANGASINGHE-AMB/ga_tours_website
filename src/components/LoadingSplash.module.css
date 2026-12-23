@@ -130,12 +130,15 @@
 }
 
 .wordmarkWrap {
+  position: relative;
+  display: inline-block;
   margin: 0;
   line-height: 0.94;
   animation: wordmarkIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .wordmark {
+  position: relative;
   display: inline-block;
   font-family: "Poppins", system-ui, -apple-system, sans-serif;
   font-size: clamp(50px, 14.5vw, 210px);
@@ -150,8 +153,77 @@
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.48));
-  transition: background-image 0.35s ease;
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.48))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.25));
+  transition: background-image 0.45s ease;
+}
+
+/* Liquid glass rim: ultra-fine luminous border + subtle frosted inner tint */
+.wordmarkGlass {
+  position: absolute;
+  inset: 0;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  font-size: clamp(50px, 14.5vw, 210px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 0.94;
+  color: transparent;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.08);
+  -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.58);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.06) 44%,
+    rgba(255, 255, 255, 0.02) 56%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.16));
+}
+
+/* Animated liquid specular sheen gliding across the letters */
+.wordmarkSheen {
+  position: absolute;
+  inset: 0;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  font-size: clamp(50px, 14.5vw, 210px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 0.94;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    transparent 34%,
+    rgba(255, 255, 255, 0.16) 44%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0.14) 56%,
+    transparent 66%,
+    transparent 100%
+  );
+  background-size: 260% 100%;
+  background-position: 160% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: liquidSheen 2.8s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+}
+
+@keyframes liquidSheen {
+  0% {
+    background-position: 160% 0;
+  }
+  100% {
+    background-position: -80% 0;
+  }
 }
 
 .caption {
