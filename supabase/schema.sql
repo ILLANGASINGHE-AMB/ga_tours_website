@@ -11,6 +11,10 @@ create table if not exists public.site_data (
 --    Only the website's server, using the secret service-role key, can read and write.
 alter table public.site_data enable row level security;
 
+-- 2b. Give the website's server key access to the table (needed when "Grant API access to new tables
+--     automatically" is switched off). The public keys (anon, authenticated) get nothing.
+grant select, insert, update, delete on public.site_data to service_role;
+
 -- 3. A public bucket for uploaded photos. Anyone can view a photo by its address;
 --    only the server can upload or delete.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
