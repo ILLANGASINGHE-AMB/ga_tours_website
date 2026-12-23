@@ -299,7 +299,7 @@ export function buildAvailableVehicleOptions(vehicles: Vehicle[]): InquiryOption
     options.push({
       value: "Van",
       label: "Van",
-      hint: "Toyota HiAce · 9–10 passengers",
+      hint: "Toyota HiAce / 9–10 passengers",
       illustration: "service",
     });
   }
@@ -691,7 +691,7 @@ export function buildStepRegistry(vehicles: Vehicle[]): Record<StepId, InquirySt
         if (!a.contactMethod) return undefined;
         const val =
           a.contactMethod === "Email" ? a.contactEmail?.trim() : a.contactPhone?.trim();
-        return val ? `${a.contactMethod} · ${val}` : a.contactMethod;
+        return val ? `${a.contactMethod} / ${val}` : a.contactMethod;
       },
     },
     "customer-notes": {

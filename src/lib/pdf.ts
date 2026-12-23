@@ -249,7 +249,7 @@ export async function generateBookingPdfBytes(
     thickness: 1,
     color: border,
   });
-  page.drawText(`${settings.companyName}  |  ${settings.phone}  |  ${settings.email}`, {
+  page.drawText(`${settings.companyName}  /  ${settings.phone}  /  ${settings.email}`, {
     x: 48,
     y: 50,
     size: 8.5,

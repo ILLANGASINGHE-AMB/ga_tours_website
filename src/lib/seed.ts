@@ -50,7 +50,7 @@ export function createSeedDatabase(): Database {
         "These terms outline the general conditions for booking requests submitted through the GA Tours website.\n\n1. Inquiry-Based Booking\nSubmitting a form creates a booking inquiry with a unique reference number. A booking is only confirmed once our team reviews availability, shares pricing or a quotation, and confirms with you directly.\n\n2. Rent a Car Eligibility\nHirers must provide a valid driving license (or recognized international permit for visitors) and NIC/passport verification prior to vehicle handover. Security deposit terms are communicated clearly before confirmation.\n\n3. Tourism & Event Hires\nWedding and event hire quotations are tailored to event duration, route, and special arrangements such as floral ribbon styling or multiple pickup stops.\n\n4. Cancellations & Rescheduling\nPlease notify us as early as possible via WhatsApp or telephone to modify dates or cancel a confirmed booking.\n\n5. Vehicle Care\nCustomers are expected to operate rental vehicles safely, observe local traffic laws, and return vehicles in clean, undamaged condition.",
     },
     hero: {
-      eyebrow: "Sri Lanka · Rental, Tourism & Events",
+      eyebrow: "Sri Lanka / Rental, Tourism & Events",
       headline: "Your Journey, Our Priority.",
       subheadline:
         "Well-maintained vehicles for self-drive rentals, private islandwide tours, and unforgettable weddings and special events—ready to book directly on mobile.",
@@ -230,7 +230,7 @@ export function createSeedDatabase(): Database {
         shortName: "Wagon R 01",
         service: "rent-a-car",
         categoryLabel: "Compact Hatchback",
-        tagline: "Pearl White · Economical city & daily self-drive companion.",
+        tagline: "Pearl White / Economical city & daily self-drive companion.",
         description:
           "Our Pearl White Suzuki Wagon R 01 offers excellent fuel efficiency, easy urban parking, and a surprisingly spacious cabin with cold air conditioning. Ideal for daily errands, business trips, and flexible multi-day rentals.",
         startingPrice: "LKR 7,500",
@@ -266,7 +266,7 @@ export function createSeedDatabase(): Database {
         shortName: "Wagon R 02",
         service: "rent-a-car",
         categoryLabel: "Compact Hatchback",
-        tagline: "Silver Metallic · Clean, reliable rental for effortless mobility.",
+        tagline: "Silver Metallic / Clean, reliable rental for effortless mobility.",
         description:
           "Our Silver Metallic Suzuki Wagon R 02 delivers the same economical comfort and agile handling as Wagon R 01—ready for short city bookings, weekend coastal escapes, or extended monthly rentals.",
         startingPrice: "LKR 7,500",

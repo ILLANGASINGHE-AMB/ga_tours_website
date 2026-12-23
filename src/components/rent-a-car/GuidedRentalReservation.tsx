@@ -122,7 +122,7 @@ function UploadField({
               {file.name}
             </p>
             <p className="mt-0.5 text-[11px] text-neutral-500">
-              {formatFileSize(file.size)} · Private verification upload
+              {formatFileSize(file.size)} / Private verification upload
             </p>
           </div>
         </div>
@@ -589,14 +589,14 @@ export function GuidedRentalReservation({
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <UploadField
                     label="NIC / Passport Front"
-                    hint="JPG, PNG or PDF · max 5 MB"
+                    hint="JPG, PNG or PDF / max 5 MB"
                     file={nicFront}
                     onSelect={setNicFront}
                     onRemove={() => setNicFront(null)}
                   />
                   <UploadField
                     label="NIC / Driving License Back"
-                    hint="JPG, PNG or PDF · max 5 MB"
+                    hint="JPG, PNG or PDF / max 5 MB"
                     file={nicBack}
                     onSelect={setNicBack}
                     onRemove={() => setNicBack(null)}
@@ -722,7 +722,7 @@ export function GuidedRentalReservation({
                 v.id === selectedVehicle?.id ? styles.choiceChipActive : ""
               }`}
             >
-              {v.shortName} · {v.specs.color}
+              {v.shortName} / {v.specs.color}
             </button>
           ))}
         </div>

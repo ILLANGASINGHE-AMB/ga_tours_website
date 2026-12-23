@@ -98,7 +98,7 @@ export function VehicleDetailView({
             <p className="mt-2 text-base font-medium text-forest">
               {vehicle.startingPrice || "Custom Quote"}{" "}
               {vehicle.priceUnit && (
-                <span className="text-xs font-normal text-ink-muted">· {vehicle.priceUnit}</span>
+                <span className="text-xs font-normal text-ink-muted">/ {vehicle.priceUnit}</span>
               )}
             </p>
             <p className="mt-4 text-sm leading-relaxed text-ink-muted">

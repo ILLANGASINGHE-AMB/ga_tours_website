@@ -505,11 +505,11 @@ export function TourismExperience({
               <p className={styles.heroDesc}>{heroCopy.description}</p>
               <div className={styles.quickSpecs}>
                 <span>{activeVehicle.specs.capacity}</span>
-                <span>·</span>
+                <span aria-hidden="true">/</span>
                 <span>{activeVehicle.specs.transmission}</span>
-                <span>·</span>
+                <span aria-hidden="true">/</span>
                 <span>{activeVehicle.specs.fuelType}</span>
-                <span>·</span>
+                <span aria-hidden="true">/</span>
                 <span>{activeVehicle.specs.driverOption}</span>
               </div>
             </div>
@@ -728,8 +728,8 @@ export function TourismExperience({
                     {selectedInquiryVehicle.name}
                   </h3>
                   <p className="mt-1 text-sm text-neutral-600">
-                    {selectedInquiryVehicle.specs.capacity} ·{" "}
-                    {selectedInquiryVehicle.specs.transmission} ·{" "}
+                    {selectedInquiryVehicle.specs.capacity} /{" "}
+                    {selectedInquiryVehicle.specs.transmission} /{" "}
                     {selectedInquiryVehicle.specs.fuelType}
                   </p>
                 </div>
@@ -776,7 +776,7 @@ export function TourismExperience({
                             {v.name}
                           </strong>
                           <span className="block text-[11px] text-neutral-500">
-                            {v.specs.capacity} · {v.specs.driverOption}
+                            {v.specs.capacity} / {v.specs.driverOption}
                           </span>
                         </button>
                       );

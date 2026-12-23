@@ -365,7 +365,7 @@ export function AdminClient() {
                 />
               </div>
               <p className="text-[10px] uppercase tracking-wider text-white/55">
-                CMS Admin · {adminName}
+                CMS Admin / {adminName}
               </p>
             </div>
           </div>
@@ -482,7 +482,7 @@ export function AdminClient() {
                     >
                       <div>
                         <p className="text-sm font-bold text-ink">
-                          {b.customerName} <span className="text-xs font-normal text-ink-muted">· {b.reference}</span>
+                          {b.customerName} <span className="text-xs font-normal text-ink-muted">/ {b.reference}</span>
                         </p>
                         <p className="text-xs text-ink-muted">{b.vehicleName} ({formatServiceName(b.service)})</p>
                       </div>
@@ -502,11 +502,11 @@ export function AdminClient() {
                   {data.activityLogs.slice(0, 10).map((log) => (
                     <div key={log.id} className="border-b border-border-soft pb-3 last:border-0">
                       <p className="text-xs font-bold text-ink">
-                        {log.action} <span className="font-normal text-ink-muted">· {log.entity}</span>
+                        {log.action} <span className="font-normal text-ink-muted">/ {log.entity}</span>
                       </p>
                       <p className="mt-0.5 text-xs text-ink-muted">{log.detail}</p>
                       <p className="mt-1 text-[10px] text-ink-muted/70">
-                        {log.actor} · {formatDateTime(log.createdAt)}
+                        {log.actor} / {formatDateTime(log.createdAt)}
                       </p>
                     </div>
                   ))}
@@ -740,7 +740,7 @@ export function AdminClient() {
                       {selectedBooking.internalNotes.map((n) => (
                         <div key={n.id} className="rounded-xl bg-surface p-3 text-xs">
                           <p className="text-ink">{n.content}</p>
-                          <p className="mt-1 text-[10px] text-ink-muted">{n.author} · {formatDateTime(n.createdAt)}</p>
+                          <p className="mt-1 text-[10px] text-ink-muted">{n.author} / {formatDateTime(n.createdAt)}</p>
                         </div>
                       ))}
                     </div>
@@ -1152,11 +1152,11 @@ export function AdminClient() {
                 <div key={t.id} className="rounded-2xl border border-border-soft bg-white p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="font-bold text-ink">{t.customerName} <span className="font-normal text-xs text-ink-muted">· {t.location}</span></p>
-                      <p className="text-xs text-ink-muted">{formatServiceName(t.service)} · {t.rating} Stars</p>
+                      <p className="font-bold text-ink">{t.customerName} <span className="font-normal text-xs text-ink-muted">/ {t.location}</span></p>
+                      <p className="text-xs text-ink-muted">{formatServiceName(t.service)} / {t.rating} Stars</p>
                     </div>
                     <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", t.status === "Approved" ? "bg-emerald-50 text-emerald-700" : t.status === "Pending" ? "bg-amber-50 text-amber-800" : "bg-red-50 text-red-700")}>
-                      {t.status} {t.published ? "· Published" : "· Hidden"}
+                      {t.status} {t.published ? "/ Published" : "/ Hidden"}
                     </span>
                   </div>
                   <p className="mt-3 text-sm text-ink-muted">“{t.message}”</p>
@@ -1350,7 +1350,7 @@ export function AdminClient() {
                   <div key={msg.id} className="rounded-2xl border border-border-soft bg-white p-5">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="font-bold text-ink">{msg.name} · <span className="text-xs font-normal text-ink-muted">{msg.phone}</span></p>
+                        <p className="font-bold text-ink">{msg.name} / <span className="text-xs font-normal text-ink-muted">{msg.phone}</span></p>
                         <p className="text-xs font-semibold text-accent-dark">{msg.subject}</p>
                       </div>
                       <button

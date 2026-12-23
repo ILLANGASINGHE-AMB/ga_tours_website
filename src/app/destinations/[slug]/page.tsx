@@ -100,7 +100,7 @@ export default async function DestinationDetailPage({
                   Nearby Attractions
                 </h3>
                 <p className="mt-1.5 text-sm font-medium text-ink">
-                  {entry.nearby.join(" · ")}
+                  {entry.nearby.join(" / ")}
                 </p>
               </div>
             </div>

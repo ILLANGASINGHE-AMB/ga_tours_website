@@ -396,7 +396,7 @@ export function CinematicLanding({ siteLinks, afterHero, beforeDestinations, fee
           <div className="ga-detail-columns">
             <div>
               <div className={"ga-main-photo" + (flying ? " is-flying" : "")} ref={mainPhoto}>
-                <img src={activePhoto.src} className={activePhoto.crop} alt={detail.name + " Â· " + activePhoto.label} />{heart(detail.id)}
+                <img src={activePhoto.src} className={activePhoto.crop} alt={detail.name + " / " + activePhoto.label} />{heart(detail.id)}
               </div>
               <div className="ga-gallery ga-reveal">{gallery.map(({src,label,crop},index) =>
                 <button type="button" key={label} aria-label={"Show " + label.toLowerCase()} aria-pressed={photoIndex === index} onClick={() => setPhotoIndex(index)}><img src={src} className={crop} alt="" /></button>)}</div>
@@ -416,7 +416,7 @@ export function CinematicLanding({ siteLinks, afterHero, beforeDestinations, fee
                 <button type="button" className={"ga-request" + (prepared ? " is-prepared" : "")} onClick={() => setPrepared(true)}>{prepared ? "Request Prepared âœ“" : "Request Trip"}</button>
               </div>
               <div className="ga-reviews ga-reveal">
-                <div><strong>Nearby Attractions</strong><p>{detail.nearby.join(" Â· ")}</p></div>
+                <div><strong>Nearby Attractions</strong><p>{detail.nearby.join(" / ")}</p></div>
               </div>
               <div className="ga-specs ga-reveal"><h2>Travel Highlights</h2>
                 <div className="ga-spec-grid">{detail.highlights.map(highlight =>

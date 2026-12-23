@@ -324,7 +324,7 @@ export function RentACarExperience({
         id: "req-documents",
         question: "Required documents",
         answer:
-          service.requirements?.join(" · ") ||
+          service.requirements?.join(" / ") ||
           "Valid driving license, National Identity Card (NIC) or Passport (front and back copies), and residential address.",
       },
       {
@@ -459,12 +459,12 @@ export function RentACarExperience({
 
             <div key={activeVehicle.id} className={styles.infoCrossfade}>
               <span className={styles.modelLabel}>{activeVehicle.name}</span>
-              <span className={styles.metaDot} aria-hidden="true" />
+              <span aria-hidden="true">/</span>
               <span className={styles.priceTag}>
                 {activeVehicle.startingPrice}{" "}
                 <span className={styles.priceUnit}>/ day</span>
               </span>
-              <span className={styles.metaDot} aria-hidden="true" />
+              <span aria-hidden="true">/</span>
               <span className={styles.availabilityChip}>
                 <span className={styles.availabilityDot} aria-hidden="true" />
                 {activeVehicle.availabilityNote}
@@ -473,11 +473,11 @@ export function RentACarExperience({
 
             <div className={styles.quickSpecs}>
               <span>{activeVehicle.specs.capacity}</span>
-              <span>·</span>
+              <span aria-hidden="true">/</span>
               <span>{activeVehicle.specs.transmission}</span>
-              <span>·</span>
+              <span aria-hidden="true">/</span>
               <span>{activeVehicle.specs.fuelType}</span>
-              <span>·</span>
+              <span aria-hidden="true">/</span>
               <span>{activeVehicle.specs.ac}</span>
             </div>
           </div>
@@ -669,17 +669,17 @@ export function RentACarExperience({
                     aria-hidden="true"
                   />
                   <span>{vehicle.specs.color}</span>
-                  <span>·</span>
+                  <span aria-hidden="true">/</span>
                   <span>{vehicle.specs.year}</span>
                 </div>
 
                 <div className={styles.catalogueSpecs}>
                   <span>{vehicle.specs.capacity}</span>
-                  <span>·</span>
+                  <span aria-hidden="true">/</span>
                   <span>{vehicle.specs.transmission}</span>
-                  <span>·</span>
+                  <span aria-hidden="true">/</span>
                   <span>{vehicle.specs.fuelType}</span>
-                  <span>·</span>
+                  <span aria-hidden="true">/</span>
                   <span>{vehicle.specs.ac}</span>
                 </div>
 
@@ -855,7 +855,7 @@ export function RentACarExperience({
                   {calcVehicle?.name}
                 </h3>
                 <p className="mt-1 text-sm text-neutral-600">
-                  {calcVehicle?.specs.color} · {calcVehicle?.specs.transmission} ·{" "}
+                  {calcVehicle?.specs.color} / {calcVehicle?.specs.transmission} /{" "}
                   {calcVehicle?.specs.fuelType}
                 </p>
               </div>
