@@ -158,39 +158,7 @@ export function AdminClient() {
     return true;
   }
 
-  if (loading) {
-    return (
-      <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-ink px-6" role="status" aria-live="polite">
-        <style>{`
-          @keyframes gaAdminRing{to{transform:rotate(360deg)}}
-          @keyframes gaAdminBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-          @keyframes gaAdminIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-          @keyframes gaAdminGlow{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.6;transform:scale(1.08)}}
-          @media (prefers-reduced-motion: reduce){.ga-admin-load *{animation:none!important}}
-        `}</style>
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/30 blur-3xl"
-          style={{ animation: "gaAdminGlow 3.2s ease-in-out infinite" }}
-        />
-        <div className="ga-admin-load relative flex flex-col items-center text-center" style={{ animation: "gaAdminIn .6s ease-out both" }}>
-          <div className="relative flex h-28 w-28 items-center justify-center">
-            <span
-              className="absolute inset-0 rounded-full border-2 border-white/10 border-t-accent"
-              style={{ animation: "gaAdminRing 1.1s linear infinite" }}
-            />
-            <span className="absolute inset-3 rounded-full bg-white/95 shadow-lg" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/ga-tours-logo.png" alt="GA Tours" className="relative h-14 w-14 object-contain" />
-          </div>
-          <h1 className="mt-6 text-lg font-semibold tracking-wide text-white">GA Tours Admin</h1>
-          <p className="mt-1 text-xs uppercase tracking-[0.25em] text-white/60">Preparing your dashboard</p>
-          <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full w-2/5 rounded-full bg-accent" style={{ animation: "gaAdminBar 1.4s ease-in-out infinite" }} />
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return null;
 
   if (!authed || !data) {
     return (
