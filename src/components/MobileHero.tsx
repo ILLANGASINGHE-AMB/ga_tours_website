@@ -38,32 +38,32 @@ export function MobileHero({
   }
 
   return (
-    <div className={styles.root}>
-      {/* 1. Synced mobile slideshow hero */}
+    <div
+      className={styles.root}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* 1. Full-width 16:9 photo stage — matches source ratio so zero cars are cropped */}
       <section
         className={styles.hero}
         aria-label="GA Tours services and fleet"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
       >
-        {slides.map((slide, index) => {
-          const isActive = index === active;
-          return (
-            <img
-              key={slide.title}
-              src={slide.image}
-              alt={isActive ? slide.mobileTitle : ""}
-              aria-hidden={!isActive}
-              className={`${styles.photo} ${isActive ? styles.photoActive : ""}`}
-              style={{ objectPosition: `50% ${slide.position}` }}
-              fetchPriority={index === 0 ? "high" : "low"}
-              draggable={false}
-            />
-          );
-        })}
-
-        <div className={styles.topScrim} aria-hidden="true" />
-        <div className={styles.bottomScrim} aria-hidden="true" />
+        <div className={styles.mediaFrame}>
+          {slides.map((slide, index) => {
+            const isActive = index === active;
+            return (
+              <img
+                key={slide.title}
+                src={slide.image}
+                alt={isActive ? slide.mobileTitle : ""}
+                aria-hidden={!isActive}
+                className={`${styles.photo} ${isActive ? styles.photoActive : ""}`}
+                fetchPriority={index === 0 ? "high" : "low"}
+                draggable={false}
+              />
+            );
+          })}
+        </div>
 
         <div className={styles.copy}>
           <div key={current.title} className={styles.copyInner}>
