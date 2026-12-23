@@ -169,7 +169,7 @@ export function Footer({
                 ↗
               </span>
             </Link>
-            <a href={`tel:${settings.phone}`} className={styles.ctaPhone}>
+            <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className={styles.ctaPhone}>
               {settings.phone}
             </a>
           </div>
@@ -208,7 +208,7 @@ export function Footer({
               <h3 className={styles.colHeading}>Contact</h3>
               <ul className={styles.list}>
                 <li>
-                  <a href={`tel:${settings.phone}`} className={styles.navLink}>
+                  <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className={styles.navLink}>
                     {settings.phone}
                   </a>
                 </li>

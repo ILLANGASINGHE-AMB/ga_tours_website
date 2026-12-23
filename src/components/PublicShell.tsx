@@ -39,6 +39,9 @@ export function PublicShell({
       <FloatingWhatsApp
         phone={data.settings.whatsappDefault}
         companyName={data.settings.companyName}
+        callPhone={data.settings.phone}
+        email={data.settings.email}
+        facebookUrl={data.settings.facebookUrl}
       />
     </div>
   );

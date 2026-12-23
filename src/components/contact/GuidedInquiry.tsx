@@ -41,7 +41,7 @@ function isEmailValid(email: string): boolean {
 
 export function GuidedInquiry({
   vehicles,
-  whatsappNumber = "94770000000",
+  whatsappNumber = "+393934991100",
 }: {
   vehicles: Vehicle[];
   whatsappNumber?: string;

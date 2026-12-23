@@ -61,7 +61,13 @@ export default async function HomePage() {
     ) : null}
     footer={<>
       <Footer settings={settings} navItems={navigation} services={services} />
-      <FloatingWhatsApp phone={settings.whatsappDefault} companyName={settings.companyName} />
+      <FloatingWhatsApp
+        phone={settings.whatsappDefault}
+        companyName={settings.companyName}
+        callPhone={settings.phone}
+        email={settings.email}
+        facebookUrl={settings.facebookUrl}
+      />
     </>}
   >
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
