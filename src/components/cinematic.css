@@ -235,7 +235,7 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
   position: absolute;
   z-index: 12;
   left: 50%;
-  bottom: calc(20vh + 2px);
+  bottom: clamp(28px, 5.5vh, 52px);
   transform: translateX(-50%);
   width: min(900px, 100% - 40px);
   min-height: 90px;
@@ -434,6 +434,9 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
 .ga-detail-copy .ga-reveal:nth-child(5) { animation-delay: .53s; }
 @keyframes ga-detail-rise { from { opacity: 0; transform: translateY(26px); } }
 
+@media (max-width:1220px) {
+  .ga-stats-bar { bottom: 84px; }
+}
 @media (max-width:1000px) {
   .ga-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .ga-card { --stagger: var(--small-i); }
