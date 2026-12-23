@@ -520,10 +520,10 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
     backface-visibility: hidden;
     pointer-events: none;
   }
-  /* Show the ENTIRE destination photograph clearly with zero cropping */
+  /* Show the ENTIRE destination photograph clearly with zero cropping, leaving room for the title above */
   .ga-slide-photo {
     position: absolute;
-    top: calc(74px + 12vh);
+    top: max(172px, 23svh);
     bottom: auto;
     left: 0;
     right: 0;
@@ -549,13 +549,13 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
     display: none;
   }
   .ga-title {
-    top: calc(78px + 3.2vh);
+    top: 84px;
     left: 20px;
     right: 20px;
     max-width: calc(100% - 40px);
-    font-size: clamp(32px, 9.6vw, 56px);
+    font-size: clamp(28px, 8vw, 46px);
     white-space: normal;
-    line-height: .95;
+    line-height: .98;
   }
   .ga-word-mask > span {
     white-space: nowrap;
@@ -566,13 +566,13 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
   .ga-word-mask + .ga-word-mask {
     margin-left: .12em;
   }
-  /* Center all 4 service thumbnails horizontally with generous spacing above the compact stats card */
+  /* Center all 4 service thumbnails horizontally with clean spacing above the stats card */
   .ga-rail {
-    --large: 64px;
-    --small: 42px;
+    --large: 60px;
+    --small: 40px;
     --gap: 12px;
     top: auto;
-    bottom: clamp(190px, 26vh, 224px);
+    bottom: 172px;
     left: 50%;
     width: auto;
     max-width: calc(100% - 32px);
@@ -595,11 +595,11 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
     right: auto;
     left: 50%;
     top: auto;
-    bottom: calc(100% + 14px);
+    bottom: calc(100% + 12px);
     transform: translateX(-50%);
     width: min(340px, 90vw);
     max-width: 90vw;
-    padding: 12px 16px;
+    padding: 9px 14px;
     border-radius: 16px;
     gap: 0;
   }
@@ -622,13 +622,13 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78), 0 1px 4px rgba(0, 0, 0, 0.6);
   }
   .ga-stats-bar {
-    bottom: clamp(68px, 9.5vh, 88px);
-    width: calc(100% - 48px);
+    bottom: 72px;
+    width: calc(100% - 40px);
     min-height: auto;
-    padding: 10px 6px;
-    border-radius: 16px;
+    padding: 8px 6px;
+    border-radius: 18px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 6px;
+    row-gap: 4px;
   }
   .ga-stat-item {
     padding: 3px 6px;
