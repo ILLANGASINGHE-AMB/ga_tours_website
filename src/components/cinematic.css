@@ -557,17 +557,17 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
   .ga-caption h2 {
     font-size: clamp(20px, 5.2vw, 26px);
     line-height: 1.1;
-    color: #241c1b;
+    color: #ffffff;
     font-weight: 500;
-    text-shadow: 0 1px 12px rgba(255,255,255,0.75);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72), 0 1px 4px rgba(0, 0, 0, 0.55);
   }
   .ga-caption p {
     margin-top: 4px;
     max-width: 300px;
     font-size: 12px;
     line-height: 1.38;
-    color: rgba(36,28,27,0.85);
-    text-shadow: 0 1px 10px rgba(255,255,255,0.7);
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78), 0 1px 4px rgba(0, 0, 0, 0.6);
   }
   .ga-stats-bar {
     bottom: clamp(68px, 9.5vh, 88px);
