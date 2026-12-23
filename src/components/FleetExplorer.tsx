@@ -1,84 +1,396 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ServiceSlug, Vehicle } from "@/types/cms";
-import { VehicleCard } from "@/components/VehicleCard";
-import { cn } from "@/lib/utils";
+import styles from "./FleetExplorer.module.css";
 
-const FILTERS: { label: string; value: "all" | ServiceSlug }[] = [
+type FleetFilter = "all" | ServiceSlug;
+
+const FILTERS: readonly { label: string; value: FleetFilter }[] = [
   { label: "All Vehicles", value: "all" },
   { label: "Rent a Car", value: "rent-a-car" },
   { label: "Tourism", value: "tourism" },
-  { label: "Wedding & Events", value: "wedding-and-events" },
+  { label: "Weddings & Events", value: "wedding-and-events" },
 ];
 
+const CUTOUT_BY_SLUG: Record<string, string> = {
+  "suzuki-wagon-r-01": "/images/vehicles/suzuki-wagon-r-01.png",
+  "suzuki-wagon-r-02": "/images/vehicles/suzuki-wagon-r-02.png",
+  "toyota-hiace": "/images/vehicles/toyota-hiace.png",
+  "toyota-aqua": "/images/vehicles/toyota-aqua.png",
+  "mercedes-benz-sedan": "/images/vehicles/mercedes-benz-sedan.png",
+  "toyota-prado": "/images/vehicles/toyota-prado.png",
+};
+
+const DISPLAY_META_BY_SLUG: Record<
+  string,
+  { manufacturer: string; backdropWord: string }
+> = {
+  "suzuki-wagon-r-01": { manufacturer: "SUZUKI", backdropWord: "WAGON R" },
+  "suzuki-wagon-r-02": { manufacturer: "SUZUKI", backdropWord: "WAGON R" },
+  "toyota-hiace": { manufacturer: "TOYOTA", backdropWord: "HIACE" },
+  "toyota-aqua": { manufacturer: "TOYOTA", backdropWord: "AQUA" },
+  "mercedes-benz-sedan": {
+    manufacturer: "MERCEDES-BENZ",
+    backdropWord: "MERCEDES",
+  },
+  "toyota-prado": { manufacturer: "TOYOTA", backdropWord: "PRADO" },
+};
+
+function getVehicleDisplayMeta(vehicle: Vehicle) {
+  const preset = DISPLAY_META_BY_SLUG[vehicle.slug];
+  if (preset) return preset;
+  const firstWord = vehicle.name.split(" ")[0]?.toUpperCase() || "GA TOURS";
+  return {
+    manufacturer: firstWord,
+    backdropWord: (vehicle.shortName || vehicle.name).toUpperCase(),
+  };
+}
+
+function getVehicleAction(vehicle: Vehicle): { label: string; href: string } {
+  const encodedId = encodeURIComponent(vehicle.id);
+  switch (vehicle.service) {
+    case "rent-a-car":
+      return {
+        label: "Reserve Vehicle",
+        href: `/rent-a-car?vehicle=${encodedId}#estimate-transport`,
+      };
+    case "tourism":
+      return {
+        label: "Plan Your Journey",
+        href: `/tourism?vehicle=${encodedId}#plan-journey`,
+      };
+    case "wedding-and-events":
+      return {
+        label: "Request a Quote",
+        href: `/wedding-and-events?vehicle=${encodedId}#plan-special-day`,
+      };
+  }
+}
+
 export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
-  const [filter, setFilter] = useState<"all" | ServiceSlug>("all");
-  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<FleetFilter>("all");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [phase, setPhase] = useState<"idle" | "exiting" | "entering">("idle");
+  const [slideDir, setSlideDir] = useState<"next" | "prev">("next");
+  const [hasSwitched, setHasSwitched] = useState(false);
+
+  const touchStartX = useRef<number | null>(null);
+  const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const enterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isTransitioning = phase !== "idle";
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return vehicles.filter((v) => {
-      if (filter !== "all" && v.service !== filter) return false;
-      if (!q) return true;
-      return (
-        v.name.toLowerCase().includes(q) ||
-        v.categoryLabel.toLowerCase().includes(q) ||
-        v.tagline.toLowerCase().includes(q) ||
-        v.specs.fuelType.toLowerCase().includes(q) ||
-        v.specs.transmission.toLowerCase().includes(q)
-      );
+    if (filter === "all") return vehicles;
+    return vehicles.filter((v) => v.service === filter);
+  }, [vehicles, filter]);
+
+  // Preload transparent cutout images to avoid blinking during carousel switches.
+  useEffect(() => {
+    vehicles.forEach((v) => {
+      const src = CUTOUT_BY_SLUG[v.slug] || v.image;
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = src;
     });
-  }, [vehicles, filter, query]);
+  }, [vehicles]);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimer.current) clearTimeout(exitTimer.current);
+      if (enterTimer.current) clearTimeout(enterTimer.current);
+    };
+  }, []);
+
+  const safeIndex =
+    filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : 0;
+  const activeVehicle = filtered[safeIndex];
+
+  function clearTimers() {
+    if (exitTimer.current) {
+      clearTimeout(exitTimer.current);
+      exitTimer.current = null;
+    }
+    if (enterTimer.current) {
+      clearTimeout(enterTimer.current);
+      enterTimer.current = null;
+    }
+  }
+
+  function handleSelectFilter(nextFilter: FleetFilter) {
+    if (nextFilter === filter) return;
+    clearTimers();
+    setPhase("idle");
+    setHasSwitched(false);
+    setActiveIndex(0);
+    setFilter(nextFilter);
+  }
+
+  function switchVehicle(nextIndex: number, dir: "next" | "prev") {
+    if (filtered.length < 2 || nextIndex === safeIndex || isTransitioning) {
+      return;
+    }
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    setHasSwitched(true);
+    setSlideDir(dir);
+
+    if (prefersReduced) {
+      setActiveIndex(nextIndex);
+      return;
+    }
+
+    setPhase("exiting");
+    exitTimer.current = setTimeout(() => {
+      setActiveIndex(nextIndex);
+      setPhase("entering");
+      enterTimer.current = setTimeout(() => {
+        setPhase("idle");
+      }, 320);
+    }, 260);
+  }
+
+  function handlePrev() {
+    if (filtered.length < 2) return;
+    const prevIdx = (safeIndex - 1 + filtered.length) % filtered.length;
+    switchVehicle(prevIdx, "prev");
+  }
+
+  function handleNext() {
+    if (filtered.length < 2) return;
+    const nextIdx = (safeIndex + 1) % filtered.length;
+    switchVehicle(nextIdx, "next");
+  }
+
+  if (!activeVehicle) {
+    return (
+      <div className={styles.pageRoot}>
+        <section className={styles.showroom}>
+          <div className={`${styles.container} ${styles.emptyState}`}>
+            <p className={styles.emptyTitle}>No vehicles available in this category</p>
+            <button
+              type="button"
+              onClick={() => handleSelectFilter("all")}
+              className={styles.secondaryBtn}
+            >
+              View All Vehicles
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  const displayMeta = getVehicleDisplayMeta(activeVehicle);
+  const activeCutout = CUTOUT_BY_SLUG[activeVehicle.slug] || activeVehicle.image;
+  const action = getVehicleAction(activeVehicle);
+  const detailHref = `/${activeVehicle.service}/${activeVehicle.slug}`;
+  const priceText = activeVehicle.startingPrice
+    ? activeVehicle.priceUnit
+      ? `${activeVehicle.startingPrice} / ${activeVehicle.priceUnit}`
+      : activeVehicle.startingPrice
+    : "Custom Quotation";
 
   return (
-    <div>
-      <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {FILTERS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              onClick={() => setFilter(item.value)}
-              className={cn(
-                "rounded-full px-4 py-2 text-xs font-semibold transition",
-                filter === item.value
-                  ? "bg-ink text-white shadow-sm"
-                  : "border border-border-soft bg-white text-ink-muted hover:border-ink hover:text-ink"
-              )}
+    <div className={styles.pageRoot}>
+      <section className={styles.showroom} aria-label="GA Tours full vehicle fleet">
+        <div className={`${styles.container} ${styles.showroomInner}`}>
+          {/* Minimal category navigation */}
+          <div className={styles.topBar}>
+            <nav
+              className={styles.filterNav}
+              role="tablist"
+              aria-label="Filter fleet by service category"
             >
-              {item.label}
-            </button>
-          ))}
-        </div>
+              {FILTERS.map((item, idx) => {
+                const isSelected = filter === item.value;
+                return (
+                  <span key={item.value} className={styles.filterGroup}>
+                    {idx > 0 && (
+                      <span className={styles.filterSlash} aria-hidden="true">
+                        /
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => handleSelectFilter(item.value)}
+                      className={`${styles.filterBtn} ${
+                        isSelected ? styles.filterBtnActive : ""
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  </span>
+                );
+              })}
+            </nav>
 
-        <div className="relative w-full md:w-72">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search vehicle, hybrid, SUV..."
-            className="w-full rounded-full border border-border-soft bg-white py-2.5 pl-10 pr-4 text-sm text-ink outline-none transition focus:border-forest"
-          />
-        </div>
-      </div>
+            <div className={styles.counterWrap} aria-live="polite">
+              <span className={styles.counterActive}>
+                {String(safeIndex + 1).padStart(2, "0")}
+              </span>
+              <span aria-hidden="true">/</span>
+              <span>{String(filtered.length).padStart(2, "0")}</span>
+            </div>
+          </div>
 
-      {filtered.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border-soft bg-white py-16 text-center">
-          <p className="font-serif text-xl text-ink">No matching vehicles found</p>
-          <p className="mt-2 text-sm text-ink-muted">
-            Try clearing your search or selecting another service category.
+          {/* Manufacturer name */}
+          <p key={displayMeta.manufacturer} className={styles.brandEyebrow}>
+            <span>{displayMeta.manufacturer}</span>
           </p>
+
+          {/* Interactive single-vehicle carousel stage */}
+          <div
+            className={styles.stageWrap}
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null) return;
+              const dx = e.changedTouches[0].clientX - touchStartX.current;
+              touchStartX.current = null;
+              if (dx > 45) handlePrev();
+              else if (dx < -45) handleNext();
+            }}
+          >
+            <div className={styles.backdropTitleWrap} aria-hidden="true">
+              <h1
+                key={displayMeta.backdropWord}
+                className={styles.backdropTitle}
+              >
+                {displayMeta.backdropWord}
+              </h1>
+            </div>
+
+            {filtered.length > 1 && (
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={isTransitioning}
+                aria-label="Previous vehicle"
+                className={`${styles.navArrow} ${styles.navPrev}`}
+              >
+                <ChevronLeft size={22} />
+              </button>
+            )}
+
+            <div className={styles.vehicleStage}>
+              <div className={styles.groundShadow} aria-hidden="true" />
+              <div
+                key={`${activeVehicle.id}-${phase}`}
+                className={`${styles.vehicleLayer} ${
+                  !hasSwitched
+                    ? styles.vehicleEntrance
+                    : phase === "exiting"
+                      ? slideDir === "next"
+                        ? styles.slideOutToLeft
+                        : styles.slideOutToRight
+                      : phase === "entering"
+                        ? slideDir === "next"
+                          ? styles.slideInFromRight
+                          : styles.slideInFromLeft
+                        : ""
+                }`}
+              >
+                <img
+                  src={activeCutout}
+                  alt={activeVehicle.name}
+                  className={styles.vehicleImg}
+                  draggable={false}
+                />
+              </div>
+            </div>
+
+            {filtered.length > 1 && (
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={isTransitioning}
+                aria-label="Next vehicle"
+                className={`${styles.navArrow} ${styles.navNext}`}
+              >
+                <ChevronRight size={22} />
+              </button>
+            )}
+          </div>
+
+          {/* Synchronized vehicle details */}
+          <div className={styles.showroomMeta}>
+            <div key={activeVehicle.id} className={styles.infoCrossfade}>
+              <h2 className={styles.vehicleName}>{activeVehicle.name}</h2>
+              <p className={styles.vehicleDesc}>{activeVehicle.tagline}</p>
+
+              <div className={styles.quickSpecs}>
+                <span>{activeVehicle.specs.capacity}</span>
+                <span aria-hidden="true">/</span>
+                <span>{activeVehicle.specs.transmission}</span>
+                <span aria-hidden="true">/</span>
+                <span>{activeVehicle.specs.fuelType}</span>
+              </div>
+
+              <p className={styles.priceLine}>{priceText}</p>
+            </div>
+          </div>
+
+          {/* Vehicle-specific primary action + detail route */}
+          <div className={styles.showroomActions}>
+            <Link href={action.href} className={styles.primaryBtn}>
+              <span>{action.label}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href={detailHref} className={styles.secondaryBtn}>
+              Vehicle Details
+            </Link>
+          </div>
         </div>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((vehicle) => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} />
-          ))}
+
+        {/* Compact horizontal thumbnail selector */}
+        <div className={styles.thumbSection}>
+          <div
+            className={styles.thumbRail}
+            role="tablist"
+            aria-label="Select vehicle from fleet"
+          >
+            {filtered.map((vehicle, idx) => {
+              const isSelected = idx === safeIndex;
+              const thumbSrc = CUTOUT_BY_SLUG[vehicle.slug] || vehicle.image;
+              return (
+                <button
+                  key={vehicle.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  disabled={isTransitioning}
+                  onClick={() =>
+                    switchVehicle(idx, idx > safeIndex ? "next" : "prev")
+                  }
+                  className={`${styles.thumbItem} ${
+                    isSelected ? styles.thumbItemActive : ""
+                  }`}
+                >
+                  <span className={styles.thumbImgWrap}>
+                    <img
+                      src={thumbSrc}
+                      alt=""
+                      className={styles.thumbImg}
+                      loading="lazy"
+                      draggable={false}
+                    />
+                  </span>
+                  <span className={styles.thumbLabel}>{vehicle.shortName}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
+      </section>
     </div>
   );
 }
