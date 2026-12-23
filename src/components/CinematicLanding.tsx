@@ -89,7 +89,6 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
   children: ReactNode;
 }) {
   preload(slides[0].image, { as: "image", fetchPriority: "high" });
-  preload("/images/ga-cloud-bank.webp", { as: "image" });
   const entries = destinations;
   const [active, setActive] = useState(0);
   const [titleIndex, setTitleIndex] = useState(0);
@@ -367,13 +366,6 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
                   <span className="ga-word-mask" key={wordIndex}><span style={{"--word":wordIndex+2*lineIndex} as CSSProperties}>{word}</span></span>)}</span>)}</h1>)}
           </div>
           <div className="ga-mist" ref={mist} aria-hidden="true" />
-          <div className="ga-clouds" aria-hidden="true">
-            <div className="ga-cloud-top"><div className="ga-cloud-texture" /></div>
-            <div className="ga-cloud-bank">
-              <div className="ga-cloud-back"><div className="ga-cloud-texture" /></div>
-              <div className="ga-cloud-front"><div className="ga-cloud-texture" /></div>
-            </div>
-          </div>
           <div className="ga-hero-fade" />
         </div>
         <div className="ga-rail-wrap"><div className="ga-rail" style={{"--above":slides.length-1-active} as CSSProperties}>
