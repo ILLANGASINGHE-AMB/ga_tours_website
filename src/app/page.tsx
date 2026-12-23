@@ -32,17 +32,13 @@ export default function HomePage() {
     openingHours: settings.businessHours,
   };
 
+  const showWhyChooseUs = homepageSections.some(item => item.id === "why-choose-us" && item.visible);
+
   function renderSection(id: string) {
     switch (id) {
       case "services":
-        return null;
       case "why-choose-us":
-        return (
-          <div key={id}>
-            <ServiceMarquee />
-            <WhyGaToursScroll />
-          </div>
-        );
+        return null;
       case "about-preview":
         return <AboutGaTours key={id} />;
       case "gallery-preview":
@@ -75,6 +71,12 @@ export default function HomePage() {
   return <CinematicLanding
     siteLinks={navigation}
     afterHero={<FreightScroll />}
+    beforeDestinations={showWhyChooseUs ? (
+      <>
+        <ServiceMarquee />
+        <WhyGaToursScroll />
+      </>
+    ) : null}
     footer={<>
       <Footer settings={settings} navItems={navigation} services={services} />
       <FloatingWhatsApp phone={settings.whatsappDefault} companyName={settings.companyName} />

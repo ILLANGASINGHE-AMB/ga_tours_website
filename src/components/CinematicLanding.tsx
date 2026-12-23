@@ -81,9 +81,10 @@ function Stepper({ label, value, min = 0, max = 20, change }: {
   </div>;
 }
 
-export function CinematicLanding({ siteLinks, afterHero, feedback, footer, children: siteContent }: {
+export function CinematicLanding({ siteLinks, afterHero, beforeDestinations, feedback, footer, children: siteContent }: {
   siteLinks: NavigationItem[];
   afterHero: ReactNode;
+  beforeDestinations?: ReactNode;
   feedback?: ReactNode;
   footer: ReactNode;
   children: ReactNode;
@@ -432,6 +433,7 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
   <div className="isolate" inert={!!detail}>
     <main>
       {afterHero}
+      {beforeDestinations}
       <div className="ga-cinematic ga-destinations-wrap">
         <section className="ga-fleet" ref={destinationGrid} id="destinations">
           <div className="ga-section-heading"><h2>Explore Sri Lanka</h2><button type="button" className="ga-outline" onClick={() => showDestinations(null)}>View All</button></div>

@@ -29,9 +29,17 @@ export function Header({ navItems, solid = true, onHome }: {
   onHome?: () => void;
 }) {
   const [menu, setMenu] = useState<MenuName | null>(null);
+  const [scrolled, setScrolled] = useState(false);
   const header = useRef<HTMLElement>(null);
   const menuTrigger = useRef<HTMLButtonElement | null>(null);
   const links = navItems.filter(item => item.location === "header" && item.visible);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
@@ -56,7 +64,7 @@ export function Header({ navItems, solid = true, onHome }: {
   }
 
   return (
-    <header className={"ga-nav" + (solid ? " is-solid" : "")} ref={header} onKeyDown={event => {
+    <header className={"ga-nav" + (solid ? " is-solid" : "") + (scrolled ? " is-scrolled" : "")} ref={header} onKeyDown={event => {
       if (event.key !== "Escape" || !menu) return;
       event.stopPropagation();
       setMenu(null);
