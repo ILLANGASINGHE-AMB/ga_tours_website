@@ -125,19 +125,17 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Clean scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Hide right-side scrollbar while preserving smooth scrolling */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-::-webkit-scrollbar-track {
-  background: #f2f0ec;
-}
-::-webkit-scrollbar-thumb {
-  background: #c8c3b8;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #a8a295;
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
