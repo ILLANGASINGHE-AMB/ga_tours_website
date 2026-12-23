@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPublishedContent } from "@/lib/content";
+import { destinations } from "@/lib/destinations";
 import { readDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
 
   const seenUrls = new Set(staticEntries.map((entry) => entry.url));
-  for (const path of ["/destinations"]) {
+  for (const path of ["/destinations", "/book"]) {
     const url = `${baseUrl}${path}`;
     if (!seenUrls.has(url)) {
       staticEntries.push({
@@ -30,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  const destinationEntries: MetadataRoute.Sitemap = getPublishedContent().destinations.map((d) => ({
+  const destinationEntries: MetadataRoute.Sitemap = destinations.map((d) => ({
     url: `${baseUrl}/destinations/${d.slug}`,
     lastModified: new Date(),
     changeFrequency: "monthly",

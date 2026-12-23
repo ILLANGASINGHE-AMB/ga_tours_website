@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MapPin, ChevronRight, Heart, Minus, Plus, Compass } from "lucide-react";
 import { preload } from "react-dom";
-import type { DestinationEntry, NavigationItem } from "@/types/cms";
+import type { NavigationItem } from "@/types/cms";
+import { destinations } from "@/lib/destinations";
 import { Header } from "./Header";
 import { HeroStatsBar } from "./HeroStatsBar";
 import "./cinematic.css";
@@ -80,11 +81,8 @@ function Stepper({ label, value, min = 0, max = 20, change }: {
   </div>;
 }
 
-export function CinematicLanding({ siteLinks, destinations: destinationList, exploreHeading, viewAllLabel, afterHero, beforeDestinations, feedback, footer, children: siteContent }: {
+export function CinematicLanding({ siteLinks, afterHero, beforeDestinations, feedback, footer, children: siteContent }: {
   siteLinks: NavigationItem[];
-  destinations: DestinationEntry[];
-  exploreHeading: string;
-  viewAllLabel: string;
   afterHero: ReactNode;
   beforeDestinations?: ReactNode;
   feedback?: ReactNode;
@@ -92,7 +90,7 @@ export function CinematicLanding({ siteLinks, destinations: destinationList, exp
   children: ReactNode;
 }) {
   preload(slides[0].image, { as: "image", fetchPriority: "high" });
-  const entries = destinationList.map((d, id) => ({ ...d, id }));
+  const entries = destinations;
   const [active, setActive] = useState(0);
   const [titleIndex, setTitleIndex] = useState(0);
   const [caption, setCaption] = useState(0);
@@ -438,7 +436,7 @@ export function CinematicLanding({ siteLinks, destinations: destinationList, exp
       {beforeDestinations}
       <div className="ga-cinematic ga-destinations-wrap">
         <section className="ga-fleet" ref={destinationGrid} id="destinations">
-          <div className="ga-section-heading"><h2>{exploreHeading}</h2><button type="button" className="ga-outline" onClick={() => showDestinations(null)}>{viewAllLabel}</button></div>
+          <div className="ga-section-heading"><h2>Explore Sri Lanka</h2><button type="button" className="ga-outline" onClick={() => showDestinations(null)}>View All</button></div>
           <div className="ga-grid">{entries.filter(entry => filter === null || entry.id === filter).map((entry,index) => card(entry,index))}</div>
         </section>
       </div>

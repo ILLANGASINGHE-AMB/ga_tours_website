@@ -1,11 +1,48 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { WhyContent } from "@/types/cms";
 import styles from "./WhyGaToursScroll.module.css";
 
-export function WhyGaToursScroll({ content }: { content: WhyContent }) {
-  const FEATURES = content.items.map((item, i) => ({ ...item, number: String(i + 1).padStart(2, "0") }));
+interface WhyFeature {
+  number: string;
+  title: string;
+  description: string;
+}
+
+const FEATURES: readonly WhyFeature[] = [
+  {
+    number: "01",
+    title: "Exceptional Fleet",
+    description: "Clean, comfortable and carefully maintained vehicles.",
+  },
+  {
+    number: "02",
+    title: "Reliable & Punctual",
+    description: "Professional service that respects your time.",
+  },
+  {
+    number: "03",
+    title: "Flexible Arrangements",
+    description: "Travel arrangements designed around your plans.",
+  },
+  {
+    number: "04",
+    title: "Transparent Pricing",
+    description: "Clear quotations before your journey begins.",
+  },
+  {
+    number: "05",
+    title: "Premium Comfort",
+    description: "Enjoy every moment of your journey.",
+  },
+  {
+    number: "06",
+    title: "Privacy & Security",
+    description: "Responsible handling of your personal information.",
+  },
+];
+
+export function WhyGaToursScroll() {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -45,8 +82,8 @@ export function WhyGaToursScroll({ content }: { content: WhyContent }) {
       <div className={styles.stage}>
         <div className={styles.inner}>
           <h2 id="why-ga-tours-heading" className={styles.headline}>
-            <span className={styles.why}>{content.headingAccent}</span>{" "}
-            <span className={styles.brand}>{content.heading}</span>
+            <span className={styles.why}>WHY</span>{" "}
+            <span className={styles.brand}>GA TOURS?</span>
           </h2>
 
           <div className={styles.grid}>

@@ -11,9 +11,10 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import type { MomentCollection } from "@/types/cms";
+import { GALLERY_COLLECTIONS } from "@/lib/galleryCollections";
 import styles from "./MomentsGallery.module.css";
 
+const TOTAL = GALLERY_COLLECTIONS.length;
 const SLOTS = [-2, -1, 0, 1, 2] as const;
 const ANIM_DURATION = 650;
 const ANIM_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -26,16 +27,7 @@ type RectSnapshot = {
   slot: number;
 };
 
-export function MomentsGallery({
-  collections: GALLERY_COLLECTIONS,
-  heading,
-  subheading,
-}: {
-  collections: MomentCollection[];
-  heading: string;
-  subheading: string;
-}) {
-  const TOTAL = GALLERY_COLLECTIONS.length;
+export function MomentsGallery() {
   // Default center index 2 (Weddings) with 2 collections symmetrically on each side
   const [activeIndex, setActiveIndex] = useState(2);
 
@@ -214,10 +206,10 @@ export function MomentsGallery({
       <div className={styles.inner}>
         <header className={styles.header}>
           <h2 id="moments-gallery-title" className={styles.heading}>
-            {heading}
+            Moments in motion.
           </h2>
           <p className={styles.subheading}>
-            {subheading}
+            Explore our journeys, vehicles and celebrations.
           </p>
         </header>
 

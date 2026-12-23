@@ -1,5 +1,13 @@
 export type ServiceSlug = "rent-a-car" | "tourism" | "wedding-and-events";
 
+export type BookingStatus =
+  | "New"
+  | "Contacted"
+  | "Quotation Sent"
+  | "Confirmed"
+  | "Completed"
+  | "Cancelled";
+
 export type GalleryCategory =
   | "Vehicles"
   | "Tourism"
@@ -171,6 +179,70 @@ export interface SiteSettings {
   termsAndConditions: string;
 }
 
+export interface BookingDocument {
+  id: string;
+  label: "NIC Front" | "NIC Back" | "Passport / Other";
+  originalName: string;
+  storedName: string;
+  mimeType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+}
+
+export interface BookingNote {
+  id: string;
+  author: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface Booking {
+  id: string;
+  reference: string;
+  service: ServiceSlug;
+  vehicleId?: string;
+  vehicleName: string;
+  status: BookingStatus;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  customerAddress?: string;
+  nicOrPassport?: string;
+  // Rent a car fields
+  pickupDate?: string;
+  pickupTime?: string;
+  returnDate?: string;
+  returnTime?: string;
+  pickupLocation?: string;
+  returnLocation?: string;
+  // Tourism fields
+  passengerCount?: string;
+  destination?: string;
+  tripType?: string;
+  // Wedding & Events fields
+  eventType?: string;
+  eventLocation?: string;
+  duration?: string;
+  // Common
+  notes?: string;
+  documentConsent?: boolean;
+  documents: BookingDocument[];
+  internalNotes: BookingNote[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  status: "Unread" | "Read" | "Replied";
+  createdAt: string;
+}
+
 export interface ActivityLog {
   id: string;
   actor: string;
@@ -201,165 +273,7 @@ export interface Database {
   testimonials: Testimonial[];
   gallery: GalleryItem[];
   seo: SeoEntry[];
+  bookings: Booking[];
+  contactMessages: ContactMessage[];
   activityLogs: ActivityLog[];
-  siteConfig: SiteConfigState;
-  siteContent: SiteContentState;
-}
-
-/* ---------- Site appearance config (draft / publish) ---------- */
-
-export interface ThemeColors {
-  ink: string;
-  inkMuted: string;
-  surface: string;
-  surfaceCard: string;
-  surfaceAlt: string;
-  borderSoft: string;
-  accent: string;
-  accentDark: string;
-  accentSoft: string;
-  forest: string;
-  forestLight: string;
-  whatsapp: string;
-}
-
-export interface SplashSlide {
-  src: string;
-  name: string;
-  region: string;
-}
-
-export interface SplashConfig {
-  enabled: boolean;
-  durationMs: number;
-  eyebrow: string;
-  wordmark: string;
-  footerPrefix: string;
-  logo: string;
-  slides: SplashSlide[];
-}
-
-export interface BrandingConfig {
-  logo: string;
-  favicon: string;
-}
-
-export interface SiteConfig {
-  theme: ThemeColors;
-  splash: SplashConfig;
-  branding: BrandingConfig;
-}
-
-export interface SiteConfigState {
-  published: SiteConfig;
-  draft: SiteConfig | null;
-  previous: SiteConfig | null;
-  publishedAt: string;
-}
-
-/* ---------- Editable page content (draft / publish) ---------- */
-
-export interface DestinationEntry {
-  slug: string;
-  name: string;
-  area: string;
-  description: string;
-  highlights: string[];
-  nearby: string[];
-  image: string;
-}
-
-export interface MomentPhoto {
-  id: string;
-  title: string;
-  caption: string;
-  image: string;
-  alt: string;
-  category: GalleryCategory;
-}
-
-export interface MomentCollection {
-  slug: string;
-  title: string;
-  subtitle: string;
-  coverImage: string;
-  coverAlt: string;
-  categories: GalleryCategory[];
-  curatedPhotos: MomentPhoto[];
-}
-
-export interface HomeContent {
-  exploreHeading: string;
-  exploreViewAllLabel: string;
-  momentsHeading: string;
-  momentsSubheading: string;
-  aboutEyebrow: string;
-  aboutLine1: string;
-  aboutLine2: string;
-  aboutStatement: string;
-  aboutSupporting: string;
-  aboutLinkLabel: string;
-  aboutImage: string;
-  aboutImageAlt: string;
-}
-
-export interface AboutPageContent {
-  eyebrow: string;
-  headline: string;
-  story: string;
-  stats: { label: string; value: string }[];
-  coverageTitle: string;
-  ctaLabel: string;
-  photoBack: string;
-  photoBackAlt: string;
-  photoFront: string;
-  photoFrontAlt: string;
-}
-
-export interface SiteContent {
-  home: HomeContent;
-  services: ServiceContent[];
-  destinations: DestinationEntry[];
-  moments: MomentCollection[];
-  aboutPage: AboutPageContent;
-  freight: FreightContent;
-  marquee: string[];
-  why: WhyContent;
-}
-
-export interface SiteContentState {
-  published: SiteContent;
-  draft: SiteContent | null;
-  previous: SiteContent | null;
-  publishedAt: string;
-}
-
-export interface FreightFeature {
-  titleLines: string[];
-  descLines: string[];
-}
-
-export interface FreightServiceRow {
-  title: string;
-  subtitle: string;
-  description: string;
-  cta: string;
-  href: string;
-}
-
-/** All the text in the scroll-story section on the home page (the train video itself is fixed). */
-export interface FreightContent {
-  eyebrow: string;
-  headlineLines: string[];
-  features: FreightFeature[];
-  servicesHeading: string;
-  servicesHeadingDim: string;
-  servicesParagraph: string;
-  serviceRows: FreightServiceRow[];
-}
-
-export interface WhyContent {
-  headingAccent: string;
-  heading: string;
-  items: { title: string; description: string }[];
 }

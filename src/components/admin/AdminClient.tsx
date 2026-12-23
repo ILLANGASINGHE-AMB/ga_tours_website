@@ -1,38 +1,47 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
+  CalendarCheck,
   Car,
   FileEdit,
   Image as ImageIcon,
   MessageSquareHeart,
   Settings,
-  Palette,
-  LayoutTemplate,
+  Inbox,
   LogOut,
   ExternalLink,
+  Search,
+  Download,
+  MessageCircle,
   ArrowUp,
   ArrowDown,
+  Eye,
+  EyeOff,
+  CheckCircle2,
   Trash2,
   Plus,
+  Archive,
   ShieldCheck,
-  Menu,
+  Star,
+  FileText,
   X,
 } from "lucide-react";
-import { useAdminUi } from "@/components/admin/AdminUi";
-import { FleetEditor } from "@/components/admin/FleetEditor";
-import { ContentEditor } from "@/components/admin/ContentEditor";
-import { AppearanceEditor } from "@/components/admin/AppearanceEditor";
 import type {
+  Booking,
+  BookingStatus,
   Database,
   GalleryCategory,
   GalleryItem,
+  ServiceSlug,
   Vehicle,
 } from "@/types/cms";
 import {
+  buildWhatsAppUrl,
   cn,
+  formatDateShort,
   formatDateTime,
   formatServiceName,
   generateId,
@@ -41,13 +50,31 @@ import {
 type AdminData = Omit<Database, "users">;
 type Tab =
   | "dashboard"
+  | "bookings"
   | "fleet"
   | "cms"
-  | "appearance"
-  | "content"
   | "gallery"
   | "feedback"
-  | "seo";
+  | "seo"
+  | "messages";
+
+const BOOKING_STATUSES: BookingStatus[] = [
+  "New",
+  "Contacted",
+  "Quotation Sent",
+  "Confirmed",
+  "Completed",
+  "Cancelled",
+];
+
+const STATUS_BADGE: Record<BookingStatus, string> = {
+  New: "bg-blue-50 text-blue-700 border-blue-200",
+  Contacted: "bg-amber-50 text-amber-800 border-amber-200",
+  "Quotation Sent": "bg-purple-50 text-purple-700 border-purple-200",
+  Confirmed: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  Completed: "bg-slate-100 text-slate-700 border-slate-200",
+  Cancelled: "bg-red-50 text-red-700 border-red-200",
+};
 
 export function AdminClient() {
   const [loading, setLoading] = useState(true);
@@ -55,9 +82,7 @@ export function AdminClient() {
   const [adminName, setAdminName] = useState("");
   const [data, setData] = useState<AdminData | null>(null);
   const [tab, setTab] = useState<Tab>("dashboard");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [barHidden, setBarHidden] = useState(false);
-  const { notify, confirmDelete } = useAdminUi();
+  const [toast, setToast] = useState<string | null>(null);
 
   // Login state
   const [email, setEmail] = useState("admin@gatours.lk");
@@ -65,12 +90,23 @@ export function AdminClient() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginBusy, setLoginBusy] = useState(false);
 
+  // Bookings filter state
+  const [bookingSearch, setBookingSearch] = useState("");
+  const [bookingStatusFilter, setBookingStatusFilter] = useState<"All" | BookingStatus>("All");
+  const [bookingServiceFilter, setBookingServiceFilter] = useState<"All" | ServiceSlug>("All");
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
+
   // Gallery new item
   const [newGalTitle, setNewGalTitle] = useState("");
   const [newGalCaption, setNewGalCaption] = useState("");
   const [newGalCat, setNewGalCat] = useState<GalleryCategory>("Vehicles");
   const [newGalImage, setNewGalImage] = useState("/images/toyota-hiace.jpg");
-  const [showAddGal, setShowAddGal] = useState(false);
+
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3200);
+  }
 
   async function loadAdmin() {
     setLoading(true);
@@ -95,19 +131,6 @@ export function AdminClient() {
 
   useEffect(() => {
     loadAdmin();
-  }, []);
-
-  // Phones: slide the top bar away while scrolling down (the page header then moves to the top edge)
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y < 60 || y < last - 6) setBarHidden(false);
-      else if (y > last + 6) setBarHidden(true);
-      last = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   async function handleLogin(e: React.FormEvent) {
@@ -148,46 +171,38 @@ export function AdminClient() {
       body: JSON.stringify({ section, value, summary }),
     });
     if (!res.ok) {
-      const err = (await res.json().catch(() => null)) as { error?: string } | null;
-      notify("error", err?.error || "Failed to save changes.");
-      return false;
+      showToast("Failed to save changes.");
+      return;
     }
     const json = (await res.json()) as { data: AdminData };
     setData(json.data);
-    notify("success", summary || "Changes saved.");
-    return true;
+    if (selectedBooking && section === "bookings") {
+      const updated = json.data.bookings.find((b) => b.id === selectedBooking.id);
+      if (updated) setSelectedBooking(updated);
+    }
+    showToast(summary || "Changes saved and published live.");
   }
+
+  const filteredBookings = useMemo(() => {
+    if (!data) return [];
+    const q = bookingSearch.trim().toLowerCase();
+    return data.bookings.filter((b) => {
+      if (bookingStatusFilter !== "All" && b.status !== bookingStatusFilter) return false;
+      if (bookingServiceFilter !== "All" && b.service !== bookingServiceFilter) return false;
+      if (!q) return true;
+      return (
+        b.reference.toLowerCase().includes(q) ||
+        b.customerName.toLowerCase().includes(q) ||
+        b.customerPhone.toLowerCase().includes(q) ||
+        b.vehicleName.toLowerCase().includes(q)
+      );
+    });
+  }, [data, bookingSearch, bookingStatusFilter, bookingServiceFilter]);
 
   if (loading) {
     return (
-      <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-ink px-6" role="status" aria-live="polite">
-        <style>{`
-          @keyframes gaAdminRing{to{transform:rotate(360deg)}}
-          @keyframes gaAdminBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-          @keyframes gaAdminIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-          @keyframes gaAdminGlow{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.6;transform:scale(1.08)}}
-          @media (prefers-reduced-motion: reduce){.ga-admin-load *{animation:none!important}}
-        `}</style>
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/30 blur-3xl"
-          style={{ animation: "gaAdminGlow 3.2s ease-in-out infinite" }}
-        />
-        <div className="ga-admin-load relative flex flex-col items-center text-center" style={{ animation: "gaAdminIn .6s ease-out both" }}>
-          <div className="relative flex h-28 w-28 items-center justify-center">
-            <span
-              className="absolute inset-0 rounded-full border-2 border-white/10 border-t-accent"
-              style={{ animation: "gaAdminRing 1.1s linear infinite" }}
-            />
-            <span className="absolute inset-3 rounded-full bg-white/95 shadow-lg" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/ga-tours-logo.png" alt="GA Tours" className="relative h-14 w-14 object-contain" />
-          </div>
-          <h1 className="mt-6 text-lg font-semibold tracking-wide text-white">GA Tours Admin</h1>
-          <p className="mt-1 text-xs uppercase tracking-[0.25em] text-white/60">Preparing your dashboard</p>
-          <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full w-2/5 rounded-full bg-accent" style={{ animation: "gaAdminBar 1.4s ease-in-out infinite" }} />
-          </div>
-        </div>
+      <div className="min-h-screen flex items-center justify-center bg-surface">
+        <p className="text-sm font-medium text-ink-muted">Loading Admin CMS...</p>
       </div>
     );
   }
@@ -274,10 +289,14 @@ export function AdminClient() {
 
   const navItems: { id: Tab; label: string; icon: typeof LayoutDashboard; count?: number }[] = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    {
+      id: "bookings",
+      label: "Bookings",
+      icon: CalendarCheck,
+      count: data.bookings.filter((b) => b.status === "New").length || undefined,
+    },
     { id: "fleet", label: "Fleet", icon: Car },
     { id: "cms", label: "Homepage & CMS", icon: FileEdit },
-    { id: "appearance", label: "Appearance", icon: Palette },
-    { id: "content", label: "Pages & Sections", icon: LayoutTemplate },
     { id: "gallery", label: "Gallery", icon: ImageIcon },
     {
       id: "feedback",
@@ -286,14 +305,24 @@ export function AdminClient() {
       count: data.testimonials.filter((t) => t.status === "Pending").length || undefined,
     },
     { id: "seo", label: "SEO & Settings", icon: Settings },
+    {
+      id: "messages",
+      label: "Messages",
+      icon: Inbox,
+      count: data.contactMessages.filter((m) => m.status === "Unread").length || undefined,
+    },
   ];
 
   // Dashboard Metrics computed dynamically from DB
   const stats = [
+    { label: "Total Inquiries", value: data.bookings.length },
+    { label: "New", value: data.bookings.filter((b) => b.status === "New").length },
+    { label: "Contacted", value: data.bookings.filter((b) => b.status === "Contacted").length },
+    { label: "Quotations Sent", value: data.bookings.filter((b) => b.status === "Quotation Sent").length },
+    { label: "Confirmed", value: data.bookings.filter((b) => b.status === "Confirmed").length },
+    { label: "Completed", value: data.bookings.filter((b) => b.status === "Completed").length },
     { label: "Active Vehicles", value: data.vehicles.filter((v) => v.active && !v.archived).length },
     { label: "Published Reviews", value: data.testimonials.filter((t) => t.published && t.status === "Approved").length },
-    { label: "Pending Reviews", value: data.testimonials.filter((t) => t.status === "Pending").length },
-    { label: "Visible Gallery Photos", value: data.gallery.filter((g) => g.visible).length },
   ];
 
   const moveHomepageSection = (idx: number, dir: -1 | 1) => {
@@ -322,80 +351,40 @@ export function AdminClient() {
   };
 
   return (
-    <div className="admin-root min-h-screen bg-surface flex flex-col lg:flex-row" style={{ "--bar": barHidden && !menuOpen ? "0px" : "2.75rem" } as React.CSSProperties}>
-      {/* Sidebar (desktop) / one slim top bar with menu (mobile) */}
-      <aside className={cn("sticky top-0 z-50 flex w-full shrink-0 flex-col bg-ink text-white transition-transform duration-200 lg:h-screen lg:w-64 lg:translate-y-0 lg:self-start lg:overflow-y-auto", barHidden && !menuOpen && "-translate-y-full")}>
-        <div className="flex h-11 items-center justify-between gap-2 border-b border-white/10 pl-4 pr-2 lg:h-auto lg:px-5 lg:py-4">
-          {/* desktop: logo block */}
-          <div className="hidden lg:flex lg:flex-col lg:items-start lg:gap-1.5">
-            <div className="inline-block rounded-xl bg-white px-2.5 py-1.5">
-              <img src="/images/ga-tours-logo.png" alt="GA Tours logo" className="h-8 w-auto object-contain" />
+    <div className="min-h-screen bg-surface flex flex-col lg:flex-row">
+      {/* Sidebar */}
+      <aside className="w-full lg:w-64 bg-ink text-white shrink-0 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+            <div className="flex flex-col gap-1.5">
+              <div className="inline-block rounded-xl bg-white px-2.5 py-1.5">
+                <img
+                  src="/images/ga-tours-logo.png"
+                  alt="GA Tours logo"
+                  className="h-8 w-auto object-contain"
+                />
+              </div>
+              <p className="text-[10px] uppercase tracking-wider text-white/55">
+                CMS Admin · {adminName}
+              </p>
             </div>
-            <p className="text-[10px] uppercase leading-tight tracking-wider text-white/60">CMS Admin · {adminName}</p>
           </div>
-          {/* mobile: small logo + label */}
-          <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="inline-block rounded-md bg-white px-1.5 py-0.5">
-              <img src="/images/ga-tours-logo.png" alt="GA Tours logo" className="h-6 w-auto object-contain" />
-            </div>
-            <p className="text-[10px] uppercase tracking-wider text-white/60">CMS Admin</p>
-          </div>
-          <div className="flex shrink-0 items-center lg:hidden">
-            <button
-              type="button"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((o) => !o)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20"
-            >
-              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
 
-        {menuOpen && (
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setMenuOpen(false)}
-            className="fixed inset-0 top-11 z-40 bg-black/50 lg:hidden"
-          />
-        )}
-
-        <div
-          className={cn(
-            "z-50 flex-col justify-between bg-ink",
-            menuOpen
-              ? "absolute inset-x-0 top-11 flex max-h-[calc(100dvh-2.75rem)] overflow-y-auto border-t border-white/10 shadow-2xl"
-              : "hidden",
-            "lg:static lg:flex lg:max-h-none lg:flex-1 lg:overflow-visible lg:border-0 lg:shadow-none"
-          )}
-        >
-          <div className="flex items-center gap-3 px-4 pt-4 lg:hidden">
-            <div className="inline-block rounded-lg bg-white px-2 py-1">
-              <img src="/images/ga-tours-logo.png" alt="GA Tours logo" className="h-6 w-auto object-contain" />
-            </div>
-            <p className="text-[10px] uppercase tracking-wider text-white/60">CMS Admin</p>
-          </div>
-          <nav className="flex flex-col gap-1 p-3">
+          <nav className="flex gap-1 overflow-x-auto p-3 lg:flex-col">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => {
-                  setTab(item.id);
-                  setMenuOpen(false);
-                  window.scrollTo({ top: 0 });
-                }}
+                onClick={() => setTab(item.id)}
                 className={cn(
-                  "flex items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-sm font-semibold transition lg:py-2.5 lg:text-xs",
+                  "flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition whitespace-nowrap",
                   tab === item.id
                     ? "bg-accent text-ink"
-                    : "text-white/80 hover:bg-white/10 hover:text-white"
+                    : "text-white/75 hover:bg-white/10 hover:text-white"
                 )}
               >
-                <span className="flex items-center gap-3 lg:gap-2.5">
-                  <item.icon className="h-5 w-5 lg:h-4 lg:w-4" />
+                <span className="flex items-center gap-2.5">
+                  <item.icon className="h-4 w-4" />
                   {item.label}
                 </span>
                 {item.count ? (
@@ -406,50 +395,53 @@ export function AdminClient() {
               </button>
             ))}
           </nav>
+        </div>
 
-          <div className="flex flex-col gap-2 border-t border-white/10 p-4">
-            <p className="px-1 text-[11px] text-white/50 lg:hidden">Signed in as {adminName}</p>
-            <Link
-              href="/"
-              target="_blank"
-              className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3.5 py-3 text-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white lg:py-2.5 lg:text-xs"
-            >
-              <ExternalLink className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
-              View Public Site
-            </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex items-center justify-center gap-2 rounded-xl px-3.5 py-3 text-sm font-semibold text-red-300 hover:bg-white/5 lg:py-2.5 lg:text-xs"
-            >
-              <LogOut className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
-              Sign Out
-            </button>
-          </div>
+        <div className="hidden lg:flex flex-col gap-2 p-4 border-t border-white/10">
+          <Link
+            href="/"
+            target="_blank"
+            className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3.5 py-2.5 text-xs font-semibold text-white/80 hover:bg-white/10 hover:text-white"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            View Public Site
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-red-300 hover:bg-white/5"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign Out
+          </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="min-w-0 flex-1 p-5 sm:p-8">
-        {tab === "appearance" && <AppearanceEditor />}
-        {tab === "content" && <ContentEditor />}
+      <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
+        {toast && (
+          <div className="fixed right-5 top-5 z-50 flex items-center gap-2 rounded-full bg-forest px-5 py-3 text-xs font-semibold text-white shadow-xl">
+            <CheckCircle2 className="h-4 w-4 text-accent" />
+            {toast}
+          </div>
+        )}
 
         {/* DASHBOARD */}
         {tab === "dashboard" && (
           <div className="space-y-8">
-            <div className="flex items-center justify-between gap-3 lg:flex-wrap lg:gap-4 sticky top-[var(--bar,2.75rem)] z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface/95 px-4 py-2 backdrop-blur transition-[top] duration-200 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pb-3 sm:pt-5 lg:top-0 lg:pb-4 lg:pt-8">
-              <div className="min-w-0">
-                <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="font-serif text-3xl font-semibold text-ink">
                   Dashboard Overview
                 </h1>
-                <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">
+                <p className="mt-1 text-sm text-ink-muted">
                   Real-time metrics calculated from stored records.
                 </p>
               </div>
               <Link
                 href="/"
                 target="_blank"
-                className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-white px-4 py-2 text-xs font-semibold text-ink hover:border-ink max-lg:hidden"
+                className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-white px-4 py-2 text-xs font-semibold text-ink hover:border-ink"
               >
                 Open Website
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -472,7 +464,36 @@ export function AdminClient() {
               ))}
             </div>
 
-            <div className="grid gap-6">
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="rounded-2xl border border-border-soft bg-white p-6">
+                <h2 className="font-serif text-xl font-semibold text-ink mb-4">
+                  Recent Inquiries
+                </h2>
+                <div className="space-y-3">
+                  {data.bookings.slice(0, 5).map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedBooking(b);
+                        setTab("bookings");
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl border border-border-soft bg-surface p-3.5 text-left transition hover:border-forest"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-ink">
+                          {b.customerName} <span className="text-xs font-normal text-ink-muted">· {b.reference}</span>
+                        </p>
+                        <p className="text-xs text-ink-muted">{b.vehicleName} ({formatServiceName(b.service)})</p>
+                      </div>
+                      <span className={cn("rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", STATUS_BADGE[b.status])}>
+                        {b.status}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="rounded-2xl border border-border-soft bg-white p-6">
                 <h2 className="font-serif text-xl font-semibold text-ink mb-4">
                   Recent Activity Log
@@ -495,23 +516,382 @@ export function AdminClient() {
           </div>
         )}
 
+        {/* BOOKINGS */}
+        {tab === "bookings" && (
+          <div className="space-y-6">
+            <div>
+              <h1 className="font-serif text-3xl font-semibold text-ink">
+                Booking Management
+              </h1>
+              <p className="mt-1 text-sm text-ink-muted">
+                Review inquiries, download summary PDFs, access private documents, and update booking statuses.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <div className="relative flex-1 min-w-[220px]">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                <input
+                  type="text"
+                  value={bookingSearch}
+                  onChange={(e) => setBookingSearch(e.target.value)}
+                  placeholder="Search reference, customer name, phone..."
+                  className="w-full rounded-full border border-border-soft bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-forest"
+                />
+              </div>
+              <select
+                value={bookingServiceFilter}
+                onChange={(e) => setBookingServiceFilter(e.target.value as "All" | ServiceSlug)}
+                className="rounded-full border border-border-soft bg-white px-4 py-2 text-xs font-semibold outline-none"
+              >
+                <option value="All">All Services</option>
+                <option value="rent-a-car">Rent a Car</option>
+                <option value="tourism">Tourism</option>
+                <option value="wedding-and-events">Wedding & Events</option>
+              </select>
+              <select
+                value={bookingStatusFilter}
+                onChange={(e) => setBookingStatusFilter(e.target.value as "All" | BookingStatus)}
+                className="rounded-full border border-border-soft bg-white px-4 py-2 text-xs font-semibold outline-none"
+              >
+                <option value="All">All Statuses</option>
+                {BOOKING_STATUSES.map((st) => (
+                  <option key={st} value={st}>{st}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-border-soft bg-white shadow-sm">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border-soft bg-surface text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                  <tr>
+                    <th className="px-4 py-3.5">Ref</th>
+                    <th className="px-4 py-3.5">Customer</th>
+                    <th className="px-4 py-3.5">Service / Vehicle</th>
+                    <th className="px-4 py-3.5">Date</th>
+                    <th className="px-4 py-3.5">Docs</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-4 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-soft">
+                  {filteredBookings.map((b) => (
+                    <tr key={b.id} className="hover:bg-surface/60">
+                      <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink">{b.reference}</td>
+                      <td className="px-4 py-3.5">
+                        <p className="font-semibold text-ink">{b.customerName}</p>
+                        <p className="text-xs text-ink-muted">{b.customerPhone}</p>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <p className="font-medium text-ink">{b.vehicleName}</p>
+                        <p className="text-xs text-ink-muted">{formatServiceName(b.service)}</p>
+                      </td>
+                      <td className="px-4 py-3.5 text-xs text-ink-muted">
+                        {b.pickupDate || formatDateShort(b.createdAt)}
+                      </td>
+                      <td className="px-4 py-3.5 text-xs">
+                        {b.documents.length > 0 ? (
+                          <span className="rounded-full bg-forest/10 px-2.5 py-0.5 font-semibold text-forest">
+                            {b.documents.length} file(s)
+                          </span>
+                        ) : (
+                          <span className="text-ink-muted">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <select
+                          value={b.status}
+                          onChange={(e) => {
+                            const status = e.target.value as BookingStatus;
+                            const updated = data.bookings.map((item) =>
+                              item.id === b.id ? { ...item, status, updatedAt: new Date().toISOString() } : item
+                            );
+                            saveSection("bookings", updated, `Updated ${b.reference} status to ${status}.`);
+                          }}
+                          className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold outline-none", STATUS_BADGE[b.status])}
+                        >
+                          {BOOKING_STATUSES.map((st) => (
+                            <option key={st} value={st}>{st}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedBooking(b)}
+                          className="mr-2 rounded-full border border-border-soft px-3 py-1 text-xs font-semibold text-ink hover:border-ink"
+                        >
+                          View
+                        </button>
+                        <a
+                          href={`/api/bookings/${b.id}/pdf`}
+                          className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white hover:bg-forest"
+                        >
+                          <Download className="h-3 w-3" />
+                          PDF
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Booking Detail Drawer / Modal */}
+            {selectedBooking && (
+              <div className="fixed inset-0 z-50 flex items-center justify-end bg-ink/50 backdrop-blur-xs">
+                <div className="h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-2xl">
+                  <div className="flex items-start justify-between border-b border-border-soft pb-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-accent-dark">
+                        {formatServiceName(selectedBooking.service)}
+                      </p>
+                      <h2 className="font-serif text-2xl font-semibold text-ink">
+                        {selectedBooking.reference}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBooking(null)}
+                      className="rounded-full p-2 hover:bg-surface-alt"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  <dl className="mt-5 grid grid-cols-2 gap-3 text-xs">
+                    <div><dt className="text-ink-muted">Customer</dt><dd className="font-semibold text-ink">{selectedBooking.customerName}</dd></div>
+                    <div><dt className="text-ink-muted">Phone</dt><dd className="font-semibold text-ink">{selectedBooking.customerPhone}</dd></div>
+                    <div><dt className="text-ink-muted">Email</dt><dd className="font-semibold text-ink">{selectedBooking.customerEmail || "—"}</dd></div>
+                    <div><dt className="text-ink-muted">Vehicle</dt><dd className="font-semibold text-ink">{selectedBooking.vehicleName}</dd></div>
+                    {selectedBooking.pickupDate && <div><dt className="text-ink-muted">Pickup / Event Date</dt><dd className="font-semibold text-ink">{selectedBooking.pickupDate} {selectedBooking.pickupTime || ""}</dd></div>}
+                    {selectedBooking.returnDate && <div><dt className="text-ink-muted">Return Date</dt><dd className="font-semibold text-ink">{selectedBooking.returnDate} {selectedBooking.returnTime || ""}</dd></div>}
+                    {selectedBooking.pickupLocation && <div><dt className="text-ink-muted">Pickup Location</dt><dd className="font-semibold text-ink">{selectedBooking.pickupLocation}</dd></div>}
+                    {selectedBooking.destination && <div><dt className="text-ink-muted">Destination</dt><dd className="font-semibold text-ink">{selectedBooking.destination}</dd></div>}
+                    {selectedBooking.eventLocation && <div><dt className="text-ink-muted">Event Venue</dt><dd className="font-semibold text-ink">{selectedBooking.eventLocation}</dd></div>}
+                    {selectedBooking.duration && <div><dt className="text-ink-muted">Duration</dt><dd className="font-semibold text-ink">{selectedBooking.duration}</dd></div>}
+                  </dl>
+
+                  {selectedBooking.notes && (
+                    <div className="mt-4 rounded-xl bg-surface p-3.5 text-xs text-ink">
+                      <p className="font-bold text-ink-muted uppercase mb-1">Customer Notes</p>
+                      {selectedBooking.notes}
+                    </div>
+                  )}
+
+                  {/* Private Identity Documents */}
+                  <div className="mt-5 rounded-xl border border-forest/20 bg-forest/5 p-4">
+                    <p className="text-xs font-bold text-forest flex items-center gap-1.5">
+                      <ShieldCheck className="h-4 w-4" />
+                      Private Uploaded Documents ({selectedBooking.documents.length})
+                    </p>
+                    {selectedBooking.documents.length === 0 ? (
+                      <p className="mt-1.5 text-xs text-ink-muted">No documents attached with this inquiry.</p>
+                    ) : (
+                      <div className="mt-3 space-y-2">
+                        {selectedBooking.documents.map((doc) => (
+                          <a
+                            key={doc.id}
+                            href={`/api/documents/${doc.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs font-medium text-ink border border-border-soft hover:border-forest"
+                          >
+                            <span className="flex items-center gap-2 truncate">
+                              <FileText className="h-4 w-4 text-forest shrink-0" />
+                              {doc.label}: {doc.originalName}
+                            </span>
+                            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Quick Actions */}
+                  <div className="mt-5 flex flex-wrap gap-2.5">
+                    <a
+                      href={buildWhatsAppUrl(
+                        selectedBooking.customerPhone,
+                        `Hello ${selectedBooking.customerName}, regarding your GA Tours booking inquiry ${selectedBooking.reference} for ${selectedBooking.vehicleName}:`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-4 py-2 text-xs font-semibold text-white"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      WhatsApp Customer
+                    </a>
+                    <a
+                      href={`/api/bookings/${selectedBooking.id}/pdf`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-ink px-4 py-2 text-xs font-semibold text-ink"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download PDF
+                    </a>
+                  </div>
+
+                  {/* Internal Notes */}
+                  <div className="mt-6 border-t border-border-soft pt-5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-3">
+                      Internal Staff Notes
+                    </h3>
+                    <div className="space-y-2 mb-3">
+                      {selectedBooking.internalNotes.map((n) => (
+                        <div key={n.id} className="rounded-xl bg-surface p-3 text-xs">
+                          <p className="text-ink">{n.content}</p>
+                          <p className="mt-1 text-[10px] text-ink-muted">{n.author} · {formatDateTime(n.createdAt)}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={noteDraft}
+                        onChange={(e) => setNoteDraft(e.target.value)}
+                        placeholder="Add follow-up note..."
+                        className="flex-1 rounded-xl border border-border-soft bg-surface px-3 py-2 text-xs outline-none focus:border-forest"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!noteDraft.trim()) return;
+                          const updated = data.bookings.map((item) =>
+                            item.id === selectedBooking.id
+                              ? {
+                                  ...item,
+                                  internalNotes: [
+                                    ...item.internalNotes,
+                                    {
+                                      id: generateId("note"),
+                                      author: adminName || "Admin",
+                                      content: noteDraft.trim(),
+                                      createdAt: new Date().toISOString(),
+                                    },
+                                  ],
+                                }
+                              : item
+                          );
+                          setNoteDraft("");
+                          saveSection("bookings", updated, `Added internal note to ${selectedBooking.reference}.`);
+                        }}
+                        className="rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-forest"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* FLEET */}
         {tab === "fleet" && (
-          <FleetEditor
-            vehicles={data.vehicles}
-            onChange={(vehicles) => setData({ ...data, vehicles })}
-            onSave={(vehicles) => saveSection("vehicles", vehicles, "Fleet saved and live.")}
-          />
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="font-serif text-3xl font-semibold text-ink">
+                  Vehicle Fleet Management
+                </h1>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Edit descriptions, pricing, featured homepage placement, active status, or archive vehicles.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => saveSection("vehicles", data.vehicles, "Saved vehicle fleet updates.")}
+                className="rounded-full bg-forest px-5 py-2.5 text-xs font-semibold text-white hover:bg-forest-light"
+              >
+                Save All Fleet Edits
+              </button>
+            </div>
+
+            <div className="grid gap-5 lg:grid-cols-2">
+              {data.vehicles.map((v) => (
+                <div
+                  key={v.id}
+                  className={cn(
+                    "rounded-2xl border bg-white p-5 shadow-sm",
+                    v.archived ? "border-amber-200 opacity-75" : "border-border-soft"
+                  )}
+                >
+                  <div className="flex gap-4">
+                    <img src={v.image} alt={v.name} className="h-24 w-32 rounded-xl object-cover shrink-0" />
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <input
+                        type="text"
+                        value={v.name}
+                        onChange={(e) => updateVehicleField(v.id, "name", e.target.value)}
+                        className="w-full rounded-lg border border-border-soft px-3 py-1.5 text-sm font-bold text-ink"
+                      />
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={v.startingPrice || ""}
+                          placeholder="Price / Quote"
+                          onChange={(e) => updateVehicleField(v.id, "startingPrice", e.target.value)}
+                          className="w-1/2 rounded-lg border border-border-soft px-2.5 py-1 text-xs"
+                        />
+                        <span className="inline-flex items-center rounded-lg bg-surface-alt px-2.5 py-1 text-[11px] font-semibold text-ink-muted">
+                          {formatServiceName(v.service)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={v.tagline}
+                    onChange={(e) => updateVehicleField(v.id, "tagline", e.target.value)}
+                    className="mt-3 w-full rounded-lg border border-border-soft px-3 py-2 text-xs text-ink-muted"
+                  />
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleVehicleFlag(v.id, "featured")}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold border",
+                        v.featured ? "bg-accent-soft border-accent text-accent-dark" : "bg-white border-border-soft text-ink-muted"
+                      )}
+                    >
+                      <Star className="h-3 w-3" />
+                      {v.featured ? "Featured" : "Not Featured"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleVehicleFlag(v.id, "active")}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold border",
+                        v.active ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-surface border-border-soft text-ink-muted"
+                      )}
+                    >
+                      {v.active ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                      {v.active ? "Active" : "Hidden"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleVehicleFlag(v.id, "archived")}
+                      className="inline-flex items-center gap-1 rounded-full border border-border-soft bg-white px-3 py-1 text-[11px] font-semibold text-ink-muted hover:text-ink"
+                    >
+                      <Archive className="h-3 w-3" />
+                      {v.archived ? "Restore" : "Archive"}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
 
         {/* HOMEPAGE & CMS */}
         {tab === "cms" && (
           <div className="space-y-8">
-            <div className="sticky top-[var(--bar,2.75rem)] z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface/95 px-4 py-2 backdrop-blur transition-[top] duration-200 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pb-3 sm:pt-5 lg:top-0 lg:pb-4 lg:pt-8">
-              <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">
+            <div>
+              <h1 className="font-serif text-3xl font-semibold text-ink">
                 Homepage & Website CMS
               </h1>
-              <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">
+              <p className="mt-1 text-sm text-ink-muted">
                 Update hero copy, reorder or hide homepage sections, and edit About / Policy content without touching code.
               </p>
             </div>
@@ -648,95 +1028,80 @@ export function AdminClient() {
         {/* GALLERY */}
         {tab === "gallery" && (
           <div className="space-y-6">
-            {/* Title + add form stay pinned together (desktop); on phones they scroll normally to save space */}
-            <div className="max-lg:contents lg:sticky lg:top-0 lg:z-30 lg:-mx-8 lg:-mt-8 lg:border-b lg:border-border-soft lg:bg-surface lg:px-8 lg:pb-4 lg:pt-8 lg:space-y-3">
-              <div className="min-w-0 max-lg:sticky max-lg:top-[var(--bar,2.75rem)] max-lg:z-30 max-lg:-mx-5 max-lg:-mt-5 max-lg:border-b max-lg:border-border-soft max-lg:bg-surface/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur max-lg:transition-[top] max-lg:duration-200 sm:max-lg:-mx-8 sm:max-lg:px-8">
-                <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">Gallery Management</h1>
-                <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">Add, feature, hide, or remove approved fleet, tour, and wedding photos.</p>
-              </div>
-
-            <div className="rounded-2xl border border-border-soft bg-white">
-              <button
-                type="button"
-                onClick={() => setShowAddGal((o) => !o)}
-                aria-expanded={showAddGal}
-                className="flex w-full items-center justify-between px-4 py-3 text-left lg:hidden"
-              >
-                <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  <Plus className="h-4 w-4" /> Add new photo
-                </span>
-                <ArrowDown className={cn("h-4 w-4 text-ink-muted transition", showAddGal && "rotate-180")} />
-              </button>
-              <div className={cn("p-4 pt-2 lg:block lg:p-5", showAddGal ? "block" : "hidden")}>
-                <h2 className="mb-3 hidden text-xs font-bold uppercase tracking-wider text-ink-muted lg:block">Add Gallery Item</h2>
-                <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
-                  <input
-                    type="text"
-                    value={newGalTitle}
-                    onChange={(e) => setNewGalTitle(e.target.value)}
-                    placeholder="Title"
-                    className="col-span-2 rounded-xl border border-border-soft bg-surface px-3 py-2.5 text-base lg:col-span-1 lg:py-2 lg:text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={newGalCaption}
-                    onChange={(e) => setNewGalCaption(e.target.value)}
-                    placeholder="Caption"
-                    className="col-span-2 rounded-xl border border-border-soft bg-surface px-3 py-2.5 text-base lg:col-span-1 lg:py-2 lg:text-xs"
-                  />
-                  <select
-                    value={newGalCat}
-                    onChange={(e) => setNewGalCat(e.target.value as GalleryCategory)}
-                    className="rounded-xl border border-border-soft bg-surface px-3 py-2.5 text-base lg:py-2 lg:text-xs"
-                  >
-                    <option>Vehicles</option>
-                    <option>Tourism</option>
-                    <option>Weddings</option>
-                    <option>Events</option>
-                    <option>Company</option>
-                  </select>
-                  <select
-                    value={newGalImage}
-                    onChange={(e) => setNewGalImage(e.target.value)}
-                    aria-label="Image"
-                    className="rounded-xl border border-border-soft bg-surface px-3 py-2.5 text-base lg:order-last lg:col-span-2 lg:py-2 lg:text-xs"
-                  >
-                    <option value="/images/toyota-hiace.jpg">Toyota HiAce</option>
-                    <option value="/images/toyota-aqua.jpg">Toyota Aqua</option>
-                    <option value="/images/suzuki-wagon-r-01.jpg">Wagon R 01</option>
-                    <option value="/images/suzuki-wagon-r-02.jpg">Wagon R 02</option>
-                    <option value="/images/mercedes-benz-sedan.jpg">Mercedes-Benz Sedan</option>
-                    <option value="/images/toyota-prado.jpg">Toyota Prado</option>
-                    <option value="/images/tourism-highlands.jpg">Sri Lanka Highlands</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!newGalTitle.trim()) return;
-                      const item: GalleryItem = {
-                        id: generateId("gal"),
-                        title: newGalTitle.trim(),
-                        caption: newGalCaption.trim() || "Approved GA Tours photo",
-                        category: newGalCat,
-                        image: newGalImage,
-                        alt: newGalTitle.trim(),
-                        featured: true,
-                        visible: true,
-                        order: data.gallery.length + 1,
-                      };
-                      setNewGalTitle("");
-                      setNewGalCaption("");
-                      setShowAddGal(false);
-                      saveSection("gallery", [item, ...data.gallery], "Added new gallery photo.");
-                    }}
-                    className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest lg:col-span-1 lg:py-2 lg:text-xs"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add Photo
-                  </button>
-                </div>
-              </div>
+            <div>
+              <h1 className="font-serif text-3xl font-semibold text-ink">Gallery Management</h1>
+              <p className="mt-1 text-sm text-ink-muted">Add, feature, hide, or remove approved fleet, tour, and wedding photos.</p>
             </div>
+
+            <div className="rounded-2xl border border-border-soft bg-white p-5">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-3">Add Gallery Item</h2>
+              <div className="grid gap-3 sm:grid-cols-4">
+                <input
+                  type="text"
+                  value={newGalTitle}
+                  onChange={(e) => setNewGalTitle(e.target.value)}
+                  placeholder="Title"
+                  className="rounded-xl border border-border-soft bg-surface px-3 py-2 text-xs"
+                />
+                <input
+                  type="text"
+                  value={newGalCaption}
+                  onChange={(e) => setNewGalCaption(e.target.value)}
+                  placeholder="Caption"
+                  className="rounded-xl border border-border-soft bg-surface px-3 py-2 text-xs"
+                />
+                <select
+                  value={newGalCat}
+                  onChange={(e) => setNewGalCat(e.target.value as GalleryCategory)}
+                  className="rounded-xl border border-border-soft bg-surface px-3 py-2 text-xs"
+                >
+                  <option>Vehicles</option>
+                  <option>Tourism</option>
+                  <option>Weddings</option>
+                  <option>Events</option>
+                  <option>Company</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!newGalTitle.trim()) return;
+                    const item: GalleryItem = {
+                      id: generateId("gal"),
+                      title: newGalTitle.trim(),
+                      caption: newGalCaption.trim() || "Approved GA Tours photo",
+                      category: newGalCat,
+                      image: newGalImage,
+                      alt: newGalTitle.trim(),
+                      featured: true,
+                      visible: true,
+                      order: data.gallery.length + 1,
+                    };
+                    setNewGalTitle("");
+                    setNewGalCaption("");
+                    saveSection("gallery", [item, ...data.gallery], "Added new gallery photo.");
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-forest"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Photo
+                </button>
+              </div>
+              <div className="mt-2">
+                <label className="text-[11px] text-ink-muted mr-2">Image path:</label>
+                <select
+                  value={newGalImage}
+                  onChange={(e) => setNewGalImage(e.target.value)}
+                  className="rounded-lg border border-border-soft bg-surface px-2.5 py-1 text-xs"
+                >
+                  <option value="/images/toyota-hiace.jpg">Toyota HiAce</option>
+                  <option value="/images/toyota-aqua.jpg">Toyota Aqua</option>
+                  <option value="/images/suzuki-wagon-r-01.jpg">Wagon R 01</option>
+                  <option value="/images/suzuki-wagon-r-02.jpg">Wagon R 02</option>
+                  <option value="/images/mercedes-benz-sedan.jpg">Mercedes-Benz Sedan</option>
+                  <option value="/images/toyota-prado.jpg">Toyota Prado</option>
+                  <option value="/images/tourism-highlands.jpg">Sri Lanka Highlands</option>
+                </select>
+              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -759,11 +1124,9 @@ export function AdminClient() {
                       </button>
                       <button
                         type="button"
-                        aria-label="Delete photo"
-                        onClick={async () => {
-                          if (!(await confirmDelete({ title: "Delete this photo?", message: `"${item.title}" will be removed from the gallery.` }))) return;
+                        onClick={() => {
                           const updated = data.gallery.filter((g) => g.id !== item.id);
-                          saveSection("gallery", updated, "Photo deleted from gallery.");
+                          saveSection("gallery", updated, "Removed gallery photo.");
                         }}
                         className="rounded-full p-1.5 text-red-600 hover:bg-red-50"
                       >
@@ -780,9 +1143,9 @@ export function AdminClient() {
         {/* FEEDBACK */}
         {tab === "feedback" && (
           <div className="space-y-6">
-            <div className="sticky top-[var(--bar,2.75rem)] z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface/95 px-4 py-2 backdrop-blur transition-[top] duration-200 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pb-3 sm:pt-5 lg:top-0 lg:pb-4 lg:pt-8">
-              <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">Feedback Moderation</h1>
-              <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">Approve, reject, or publish customer reviews before they appear publicly.</p>
+            <div>
+              <h1 className="font-serif text-3xl font-semibold text-ink">Feedback Moderation</h1>
+              <p className="mt-1 text-sm text-ink-muted">Approve, reject, or publish customer reviews before they appear publicly.</p>
             </div>
             <div className="space-y-4">
               {data.testimonials.map((t) => (
@@ -832,17 +1195,17 @@ export function AdminClient() {
         {/* SEO & SETTINGS */}
         {tab === "seo" && (
           <div className="space-y-8">
-            <div className="flex items-center justify-between gap-3 lg:flex-wrap lg:gap-4 sticky top-[var(--bar,2.75rem)] z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface/95 px-4 py-2 backdrop-blur transition-[top] duration-200 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pb-3 sm:pt-5 lg:top-0 lg:pb-4 lg:pt-8">
-              <div className="min-w-0">
-                <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">SEO & General Settings</h1>
-                <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">Configure contact details, WhatsApp numbers, and per-page SEO metadata.</p>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="font-serif text-3xl font-semibold text-ink">SEO & General Settings</h1>
+                <p className="mt-1 text-sm text-ink-muted">Configure contact details, WhatsApp numbers, and per-page SEO metadata.</p>
               </div>
               <button
                 type="button"
                 onClick={() => {
                   saveSection("settings", data.settings, "Updated site settings.");
                 }}
-                className="shrink-0 rounded-full bg-forest px-3.5 py-1.5 text-xs font-semibold text-white lg:px-5 lg:py-2.5"
+                className="rounded-full bg-forest px-5 py-2.5 text-xs font-semibold text-white"
               >
                 Save Settings
               </button>
@@ -967,6 +1330,48 @@ export function AdminClient() {
                 ))}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* MESSAGES */}
+        {tab === "messages" && (
+          <div className="space-y-6">
+            <div>
+              <h1 className="font-serif text-3xl font-semibold text-ink">Contact Messages</h1>
+              <p className="mt-1 text-sm text-ink-muted">Messages submitted through the public Contact Us form.</p>
+            </div>
+            {data.contactMessages.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border-soft bg-white p-12 text-center text-sm text-ink-muted">
+                No contact messages yet.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {data.contactMessages.map((msg) => (
+                  <div key={msg.id} className="rounded-2xl border border-border-soft bg-white p-5">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="font-bold text-ink">{msg.name} · <span className="text-xs font-normal text-ink-muted">{msg.phone}</span></p>
+                        <p className="text-xs font-semibold text-accent-dark">{msg.subject}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = data.contactMessages.map((m) =>
+                            m.id === msg.id ? { ...m, status: "Replied" as const } : m
+                          );
+                          saveSection("contactMessages", updated, `Marked message from ${msg.name} as Replied.`);
+                        }}
+                        className="rounded-full border border-border-soft px-3 py-1 text-xs font-semibold"
+                      >
+                        {msg.status}
+                      </button>
+                    </div>
+                    <p className="mt-3 text-sm text-ink-muted">{msg.message}</p>
+                    <p className="mt-2 text-[10px] text-ink-muted">{formatDateTime(msg.createdAt)}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </main>

@@ -98,11 +98,12 @@ export function Header({ navItems, solid = true, onHome }: {
         <Link href="/contact" onClick={event => follow(event)}>Contact</Link>
       </nav>
       <div className="ga-nav-end">
-        <Link href="/contact" className="ga-nav-book" onClick={event => follow(event)}>Inquire Now</Link>
+        <Link href="/book" className="ga-nav-book" onClick={event => follow(event)}>Book a Journey</Link>
         <button type="button" className="ga-profile" aria-label="Navigation menu" aria-expanded={menu === "navigation"}
           onClick={event => openMenu("navigation", event)}><Menu /><span><UserRound /></span></button>
         {menu === "navigation" && <div className="ga-nav-menu ga-nav-right">
           <Link href="/destinations" onClick={event => follow(event)}>Destinations</Link>
+          <Link href="/book" onClick={event => follow(event)}>Book a Journey</Link>
           {links.map(item => {
             const href = normalizeHref(item.href);
             return <Link key={item.id} href={href}

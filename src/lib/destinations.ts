@@ -55,8 +55,9 @@ const catalog = [
   },
 ];
 
-export const DEFAULT_DESTINATIONS = catalog.map((entry) => ({
+export const destinations = catalog.map((entry, id) => ({
   ...entry,
+  id,
   image: "/images/destinations/destinations/" + entry.slug + ".webp",
 }));
 

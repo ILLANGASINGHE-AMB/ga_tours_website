@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { getPublicData } from "@/lib/store";
-import { getSiteContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -16,19 +15,15 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default async function AboutPage() {
+export default function AboutPage() {
   const { settings } = getPublicData();
-  const { aboutPage: about } = await getSiteContent();
 
   return (
     <PublicShell theme="about">
       <section className="ga-sl-hero py-16 text-ink lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            {about.eyebrow}
-          </p>
-          <h1 className="mt-3 max-w-3xl font-serif text-4xl font-normal leading-tight sm:text-5xl text-ink">
-            {about.headline}
+          <h1 className="max-w-3xl font-serif text-4xl font-normal leading-tight sm:text-5xl text-ink">
+            {settings.aboutHeadline}
           </h1>
         </div>
       </section>
@@ -36,7 +31,7 @@ export default async function AboutPage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-5 text-base leading-relaxed text-ink-muted">
-            {about.story.split("\n\n").map((para, i) => (
+            {settings.aboutStory.split("\n\n").map((para, i) => (
               <p key={i}>{para}</p>
             ))}
 
@@ -45,7 +40,7 @@ export default async function AboutPage() {
                 <MapPin className="mt-0.5 h-5 w-5 text-forest shrink-0" />
                 <div>
                   <h2 className="font-serif text-xl font-semibold text-ink">
-                    {about.coverageTitle}
+                    Service Coverage
                   </h2>
                   <p className="mt-1 text-sm text-ink-muted">{settings.serviceArea}</p>
                 </div>
@@ -57,7 +52,7 @@ export default async function AboutPage() {
                 href="/our-fleet"
                 className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-forest"
               >
-                {about.ctaLabel}
+                Explore Our Fleet
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -66,18 +61,18 @@ export default async function AboutPage() {
           <div className="lg:col-span-5 space-y-6">
             <div className="ga-photo-stack">
               <img
-                src={about.photoBack}
-                alt={about.photoBackAlt}
+                src="/images/hero-sri-lanka.jpg"
+                alt="GA Tours white vehicle fleet"
                 className="ga-stack-back"
               />
               <img
-                src={about.photoFront}
-                alt={about.photoFrontAlt}
+                src="/images/tourism-highlands.jpg"
+                alt="Scenic Sri Lanka tourism landscape"
                 className="ga-stack-front"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              {about.stats.map((st) => (
+              {settings.aboutStats.map((st) => (
                 <div
                   key={st.label}
                   className="rounded-2xl border border-border-soft bg-white p-5 text-center"

@@ -1,6 +1,6 @@
-html:has(.ga-cinematic) { background: var(--color-accent-soft); }
+html:has(.ga-cinematic) { background: #f7d9c6; }
 .ga-cinematic {
-  --peach: var(--color-accent-soft);
+  --peach: #f7d9c6;
   --ink: #1d1a1c;
   --muted: #5c5156;
   --light-muted: #8a7f83;
@@ -11,12 +11,12 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
   width: 100%;
   min-height: 100vh;
   overflow-x: clip;
-  background: linear-gradient(var(--color-accent-soft) 115vh, var(--color-surface-alt) 175vh, var(--color-surface) 100%);
+  background: linear-gradient(#f7d9c6 115vh, #fbe7da 175vh, #fdf0e7 100%);
   color: var(--ink);
   font-family: "Urbanist", Arial, sans-serif;
 }
 .ga-cinematic :is(h1,h2,p) { margin: 0; font-family: inherit; }
-.ga-cinematic :is(button,a):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+.ga-cinematic :is(button,a):focus-visible { outline: 2px solid #9d5533; outline-offset: 4px; }
 .ga-cinematic button { cursor: pointer; }
 .ga-cinematic button:disabled { cursor: default; }
 .ga-cinematic svg { flex: none; stroke-width: 1.65; }
@@ -105,7 +105,7 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
   }
 }
 
-.ga-hero-fade { position: absolute; z-index: 8; inset: auto 0 0; height: 22%; background: linear-gradient(transparent,rgba(247,217,198,.28) 52%,rgba(247,217,198,.82) 86%,var(--color-accent-soft)); }
+.ga-hero-fade { position: absolute; z-index: 8; inset: auto 0 0; height: 22%; background: linear-gradient(transparent,rgba(247,217,198,.28) 52%,rgba(247,217,198,.82) 86%,#f7d9c6); }
 .ga-rail {
   --large: clamp(82px, 9.6vw, 152px); --small: clamp(40px, 4.4vw, 72px); --gap: max(8px, .72vw);
   --centre: calc(var(--large) / 2 + var(--above) * (var(--small) + var(--gap)));
@@ -192,7 +192,7 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
 }
 .ga-dropdown-portal button { cursor: pointer; }
 .ga-dropdown-portal button:disabled { cursor: default; }
-.ga-dropdown-portal button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.ga-dropdown-portal button:focus-visible { outline: 2px solid #9d5533; outline-offset: 2px; }
 .ga-dropdown-portal svg { flex: none; stroke-width: 1.65; }
 
 .ga-sheet-backdrop {
@@ -250,7 +250,7 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
   font-size: 15px;
   transition: background .18s ease;
 }
-.ga-service-pop button:hover,.ga-service-pop button[aria-pressed=true] { background: var(--color-surface-alt); }
+.ga-service-pop button:hover,.ga-service-pop button[aria-pressed=true] { background: #fbe7da; }
 
 .ga-stats-bar {
   position: absolute;
@@ -367,7 +367,7 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
 .ga-send:hover { transform: scale(1.1) rotate(-8deg); }
 .ga-calendar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .ga-calendar-head button { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
-.ga-calendar-head button:hover:not(:disabled) { background: var(--color-surface-alt); }
+.ga-calendar-head button:hover:not(:disabled) { background: #fbe7da; }
 .ga-calendar-head button:disabled,.ga-days button:disabled,.ga-stepper button:disabled { opacity: .3; }
 .ga-calendar-head svg { width: 17px; }
 .ga-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); text-align: center; font-size: 14px; gap: 2px; }
@@ -375,20 +375,20 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
 .ga-days > span { color: var(--muted); }
 .ga-days button { border-radius: 7px; }
 .ga-days button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #9d7365; }
-.ga-days button.is-between { background: var(--color-surface-alt); border-radius: 0; }
+.ga-days button.is-between { background: #fbe7da; border-radius: 0; }
 .ga-days button.is-selected { background: #1d1a1c; color: white; }
 .ga-passengers > div,.ga-booking-passengers { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ga-passengers > div + div { margin-top: 12px; }
 .ga-passengers small,.ga-trip-dates small,.ga-spec-grid small { display: block; color: var(--muted); }
 .ga-stepper { display: flex; align-items: center; gap: 8px; }
 .ga-stepper button { width: 31px; height: 31px; border-radius: 50%; border: 1px solid #c2b4b7; display: grid; place-items: center; }
-.ga-stepper button:hover:not(:disabled) { background: var(--color-surface-alt); }
+.ga-stepper button:hover:not(:disabled) { background: #fbe7da; }
 .ga-stepper svg { width: 14px; height: 14px; }
 .ga-stepper output { min-width: 20px; text-align: center; }
 
 .ga-destinations-wrap {
   min-height: auto;
-  background: linear-gradient(#e2dedd, var(--color-accent-soft) 120px, var(--color-surface) calc(100% - 72px), #faf9f7);
+  background: linear-gradient(#e2dedd, #f7d9c6 120px, #fdf0e7 calc(100% - 72px), #faf9f7);
 }
 .ga-fleet { position: relative; z-index: 10; padding: clamp(44px,6vw,86px) var(--gutter) clamp(60px,8vw,120px); scroll-margin-top: 74px; }
 .ga-section-heading {
@@ -427,7 +427,7 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
 .ga-location svg { width: 12px; height: 12px; }
 .ga-stars { color: #f7c325; letter-spacing: 1.1px; }
 
-.ga-detail { position: fixed; z-index: 40; inset: 0; padding-top: 74px; overflow: auto; overscroll-behavior: contain; background: linear-gradient(var(--color-accent-soft) 290px,white 290px); animation: ga-fade .55s both; }
+.ga-detail { position: fixed; z-index: 40; inset: 0; padding-top: 74px; overflow: auto; overscroll-behavior: contain; background: linear-gradient(#f7d9c6 290px,white 290px); animation: ga-fade .55s both; }
 .ga-detail.is-closing { animation: ga-detail-out .55s both; }
 @keyframes ga-detail-out { to { opacity: 0; } }
 .ga-detail-inner { padding: 24px var(--gutter) 80px; }
@@ -543,7 +543,7 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
   }
   .ga-hero-fade {
     height: 20%;
-    background: linear-gradient(transparent, rgba(247,217,198,.25) 50%, rgba(247,217,198,.82) 85%, var(--color-accent-soft));
+    background: linear-gradient(transparent, rgba(247,217,198,.25) 50%, rgba(247,217,198,.82) 85%, #f7d9c6);
   }
   .ga-connector {
     display: none;
@@ -656,6 +656,284 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
   .ga-gallery { gap: 10px; }
   .ga-spec-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+/* ==========================================================================
+   MOBILE-ONLY REDESIGN (<= 767px) — Desktop & tablet (>= 768px) untouched
+   ========================================================================== */
+@media (max-width: 767px) {
+  .ga-cinematic {
+    --gutter: 18px;
+  }
+
+  /* 1. Hero container & vertical spacing */
+  .ga-hero {
+    height: 100svh;
+    min-height: 670px;
+    max-height: 860px;
+    overflow: clip;
+  }
+
+  .ga-slides,
+  .ga-hero-titles {
+    transform: none !important;
+  }
+
+  /* 2. Refined ambient background blur (rich, smooth, zero harsh seams) */
+  .ga-slide-ambient {
+    display: block;
+    position: absolute;
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    filter: blur(26px) brightness(0.58) saturate(1.12);
+    transform: scale(1.08) translateZ(0);
+    backface-visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* 3. Balanced hero image focal positioning */
+  .ga-slide-photo {
+    position: absolute;
+    top: clamp(148px, 21svh, 184px);
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: 100%;
+    height: clamp(210px, 33svh, 295px);
+    max-width: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center center !important;
+    transform: none !important;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 10%,
+      #000 86%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 10%,
+      #000 86%,
+      transparent 100%
+    );
+  }
+
+  /* 4. Multi-stop readability scrim + lighter mobile cloud layer */
+  .ga-tint {
+    background: linear-gradient(
+      180deg,
+      rgba(18, 14, 13, 0.72) 0%,
+      rgba(18, 14, 13, 0.34) 24%,
+      rgba(18, 14, 13, 0.08) 44%,
+      rgba(18, 14, 13, 0.46) 68%,
+      rgba(18, 14, 13, 0.72) 100%
+    );
+  }
+
+  .ga-clouds {
+    opacity: 0.14;
+  }
+
+  .ga-cloud-front,
+  .ga-cloud-back {
+    animation: none;
+    will-change: auto;
+  }
+
+  .ga-hero-fade {
+    height: 16%;
+    background: linear-gradient(
+      transparent 0%,
+      rgba(247, 217, 198, 0.22) 55%,
+      #f7d9c6 100%
+    );
+  }
+
+  /* 5. Crisp mobile headline & caption readability with zero overlap */
+  .ga-title {
+    top: calc(max(10px, env(safe-area-inset-top)) + 68px);
+    left: 20px;
+    right: 20px;
+    max-width: calc(100% - 40px);
+    font-size: clamp(30px, 8.6vw, 44px);
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+    white-space: normal;
+    text-align: left;
+    filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.42));
+  }
+
+  .ga-title-0 .ga-word-mask > span {
+    animation-duration: 0.72s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ga-caption {
+    top: auto;
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 148px);
+    left: 20px;
+    right: 20px;
+    max-width: calc(100% - 40px);
+    text-align: center;
+    padding: 0 4px;
+    filter: none;
+    animation: ga-caption-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ga-caption h2 {
+    font-size: clamp(19px, 5.2vw, 25px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+  }
+
+  .ga-caption p {
+    margin: 7px auto 0;
+    max-width: 330px;
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  }
+
+  /* 6. High-contrast frosted 2x2 mobile statistics card */
+  .ga-stats-bar {
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: calc(100% - 32px);
+    padding: 12px 10px;
+    border-radius: 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 10px;
+    column-gap: 4px;
+    background: rgba(255, 252, 248, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow:
+      0 14px 36px rgba(20, 16, 18, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    animation: ga-search-in 0.65s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ga-stat-item {
+    padding: 4px 8px;
+    transition:
+      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stat-i, 0) * 60ms),
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stat-i, 0) * 60ms);
+  }
+
+  .ga-stat-item + .ga-stat-item::before {
+    height: 24px;
+    background: rgba(29, 26, 28, 0.12);
+  }
+
+  .ga-stat-item:nth-child(odd)::before {
+    display: none;
+  }
+
+  .ga-stat-item:nth-child(n + 3)::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 14px;
+    right: 14px;
+    height: 1px;
+    background: rgba(29, 26, 28, 0.1);
+  }
+
+  .ga-stat-value {
+    font-size: clamp(18px, 5vw, 23px);
+    line-height: 1.1;
+    color: #1d1a1c;
+    text-shadow: none;
+  }
+
+  .ga-stat-caption {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.28;
+    color: rgba(29, 26, 28, 0.72);
+    text-shadow: none;
+  }
+
+  /* 7. Mobile section spacing, touch targets & tactile feedback */
+  .ga-fleet {
+    padding: 40px 18px 56px;
+  }
+
+  .ga-section-heading {
+    margin-bottom: 16px;
+  }
+
+  .ga-grid {
+    gap: 12px;
+  }
+
+  .ga-card {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ga-card:hover {
+    translate: none;
+  }
+
+  .ga-card:active {
+    transform: scale(0.98);
+  }
+
+  .ga-outline {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 18px;
+    font-size: 13.5px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ga-heart {
+    width: 38px;
+    height: 38px;
+    top: 8px;
+    right: 8px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ga-heart:active {
+    transform: scale(0.92);
+  }
+
+  .ga-detail-inner {
+    padding: 18px 18px 64px;
+  }
+
+  .ga-request {
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+
+  .ga-stepper button {
+    width: 40px;
+    height: 40px;
+    touch-action: manipulation;
+  }
+
+  .ga-service-pop button {
+    min-height: 44px;
+    padding: 11px 14px;
+    touch-action: manipulation;
+  }
+}
+
 @media (prefers-reduced-motion:reduce) {
   .ga-cloud-front,.ga-cloud-back { animation: none; will-change: auto; }
   .ga-cloud-back { transform: scaleX(-1); }

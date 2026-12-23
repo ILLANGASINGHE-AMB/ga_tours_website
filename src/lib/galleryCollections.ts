@@ -246,11 +246,8 @@ export const GALLERY_COLLECTIONS: readonly GalleryCollection[] = [
   },
 ];
 
-export function getGalleryCollection(
-  slug: string,
-  collections: readonly GalleryCollection[] = GALLERY_COLLECTIONS,
-): GalleryCollection | undefined {
-  return collections.find((collection) => collection.slug === slug);
+export function getGalleryCollection(slug: string): GalleryCollection | undefined {
+  return GALLERY_COLLECTIONS.find((collection) => collection.slug === slug);
 }
 
 export function getCollectionPhotos(

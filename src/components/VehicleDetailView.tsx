@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Users, Settings2, Fuel, Briefcase, Snowflake, UserCheck, Calendar, Palette } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
-import { InquiryCta } from "@/components/InquiryCta";
+import { BookingWizard } from "@/components/BookingWizard";
 import { getPublicData } from "@/lib/store";
 import { formatServiceName } from "@/lib/utils";
 import type { ServiceSlug } from "@/types/cms";
@@ -135,12 +135,12 @@ export function VehicleDetailView({
             </div>
 
             <a
-              href="#inquire"
+              href="#booking-form"
               className="mt-6 block w-full rounded-full bg-ink py-3.5 text-center text-sm font-semibold text-white transition hover:bg-forest"
             >
               {service === "wedding-and-events"
                 ? "Request Quotation for This Vehicle"
-                : "Inquire About This Vehicle"}
+                : "Book This Vehicle Now"}
             </a>
           </div>
         </div>
@@ -148,7 +148,12 @@ export function VehicleDetailView({
 
       <section className="bg-surface-alt py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <InquiryCta whatsapp={waNumber} subject={vehicle.name} />
+          <BookingWizard
+            service={vehicle.service}
+            vehicles={data.vehicles}
+            defaultVehicleId={vehicle.id}
+            whatsappFallback={waNumber}
+          />
         </div>
       </section>
     </PublicShell>

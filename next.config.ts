@@ -1,12 +1,6 @@
 ﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Lets a second dev/build run (e.g. automated checks) use its own build folder so it never
-  // overwrites the .next folder your running dev server depends on.
-  distDir: process.env.NEXT_DIST_DIR || ".next",
-  async redirects() {
-    return [{ source: "/book", destination: "/contact", permanent: true }];
-  },
   async headers() {
     return [{
       source: "/images/ga-cloud-bank.webp",
@@ -15,19 +9,6 @@ const nextConfig: NextConfig = {
   },
   images: {
     unoptimized: true,
-  },
-  // Admin saves write data/db.json and uploads/*. Don't let the dev server treat those as source
-  // changes (it would rebuild and refresh the page after every save).
-  webpack(config) {
-    const extra = ["**/data/**", "**/uploads/**", "**/node_modules/**", "**/.next/**"];
-    const current = config.watchOptions?.ignored;
-    config.watchOptions = {
-      ...config.watchOptions,
-      ignored: [...(Array.isArray(current) ? current : current ? [current] : []), ...extra].filter(
-        (x: unknown) => typeof x === "string" && x.length > 0
-      ),
-    };
-    return config;
   },
   experimental: {
     serverActions: {

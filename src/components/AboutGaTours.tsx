@@ -3,10 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { HomeContent } from "@/types/cms";
 import styles from "./AboutGaTours.module.css";
 
-export function AboutGaTours({ content }: { content: HomeContent }) {
+export function AboutGaTours() {
   const sectionRef = useRef<HTMLElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
@@ -87,8 +86,8 @@ export function AboutGaTours({ content }: { content: HomeContent }) {
       <div className={styles.photoMask} aria-hidden="true">
         <div ref={mediaRef} className={styles.photoParallax}>
           <Image
-            src={content.aboutImage}
-            alt={content.aboutImageAlt}
+            src="/images/tourism-highlands.jpg"
+            alt="Lush emerald tea plantations stretching across the misty Sri Lankan highlands"
             fill
             sizes="100vw"
             quality={90}
@@ -101,22 +100,25 @@ export function AboutGaTours({ content }: { content: HomeContent }) {
 
       <div className={styles.content}>
         <header className={styles.topLeft}>
-          <p className={styles.eyebrow}>{content.aboutEyebrow}</p>
+          <p className={styles.eyebrow}>About GA Tours</p>
           <h2 id="about-ga-tours-heading" className={styles.headline}>
             <span className={styles.lineMask}>
-              <span className={styles.lineOne}>{content.aboutLine1}</span>
+              <span className={styles.lineOne}>We know</span>
             </span>
             <span className={styles.lineMask}>
-              <span className={styles.lineTwo}>{content.aboutLine2}</span>
+              <span className={styles.lineTwo}>the way.</span>
             </span>
           </h2>
         </header>
 
         <div className={styles.bottomRight}>
-          <p className={styles.statement}>{content.aboutStatement}</p>
-          <p className={styles.supporting}>{content.aboutSupporting}</p>
+          <p className={styles.statement}>More than getting you there.</p>
+          <p className={styles.supporting}>
+            From discovering Sri Lanka to everyday travel and life&apos;s special occasions, we
+            make every journey feel personal.
+          </p>
           <Link href="/about" className={styles.storyLink}>
-            <span>{content.aboutLinkLabel}</span>
+            <span>Our Story</span>
             <span className={styles.linkLine} aria-hidden="true" />
             <span className={styles.linkArrow} aria-hidden="true">
               ↗
