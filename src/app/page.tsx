@@ -47,7 +47,8 @@ export default async function HomePage() {
   }
 
   return <CinematicLanding
-    siteLinks={navigation}
+    nav={content.nav}
+    heroData={content.hero}
     services={services.map((s) => ({ label: s.shortTitle || s.title, href: s.href }))}
     destinations={content.destinations}
     exploreHeading={content.home.exploreHeading}

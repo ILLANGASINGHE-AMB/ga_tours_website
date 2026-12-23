@@ -1,4 +1,5 @@
 import { getPublicData } from "@/lib/store";
+import { getSiteContent } from "@/lib/content";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
@@ -17,7 +18,7 @@ export type PageTheme =
   | "feedback"
   | "legal";
 
-export function PublicShell({
+export async function PublicShell({
   children,
   theme = "about",
 }: {
@@ -25,16 +26,17 @@ export function PublicShell({
   theme?: PageTheme;
 }) {
   const data = getPublicData();
+  const content = await getSiteContent();
   return (
     <div className="flex min-h-screen flex-col" data-sl-theme={theme}>
-      <Header navItems={data.navigation} services={data.services.map((s) => ({ label: s.shortTitle || s.title, href: s.href }))} />
+      <Header nav={content.nav} inquireLabel={content.hero.inquireLabel} services={content.services.map((s) => ({ label: s.shortTitle || s.title, href: s.href }))} />
       <main className="ga-inner-page flex-1 pt-[90px]" data-sl-theme={theme}>
         {children}
       </main>
       <Footer
         settings={data.settings}
         navItems={data.navigation}
-        services={data.services}
+        services={content.services}
       />
       <FloatingWhatsApp
         phone={data.settings.whatsappDefault}

@@ -3,14 +3,17 @@
 import { useRef } from "react";
 import type { HeroSlide } from "./CinematicLanding";
 import { HeroStatsBar } from "./HeroStatsBar";
+import type { HeroStatItem } from "@/lib/heroStats";
 import styles from "./MobileHero.module.css";
 
 export function MobileHero({
   slides,
+  stats,
   active,
   onSelect,
 }: {
   slides: readonly HeroSlide[];
+  stats?: readonly HeroStatItem[];
   active: number;
   onSelect: (index: number) => void;
 }) {
@@ -110,7 +113,7 @@ export function MobileHero({
 
       {/* Clean 2x2 statistics block directly beneath the photo */}
       <div className={styles.statsStrip}>
-        <HeroStatsBar className={styles.statsGrid} />
+        <HeroStatsBar items={stats} className={styles.statsGrid} />
       </div>
     </div>
   );

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MapPin, ChevronRight, Heart, Minus, Plus, Compass } from "lucide-react";
 import { preload } from "react-dom";
-import type { DestinationEntry, NavigationItem } from "@/types/cms";
+import type { DestinationEntry, HomeHeroContent, NavContent } from "@/types/cms";
+import type { HeroStatItem } from "@/lib/heroStats";
 import { Header } from "./Header";
 import { HeroStatsBar } from "./HeroStatsBar";
 import { MobileHero } from "./MobileHero";
@@ -21,61 +22,6 @@ export interface HeroSlide {
   href: string;
   ctaLabel: string;
 }
-
-const slides: HeroSlide[] = [
-  {
-    title: "OUR PREMIUM FLEET",
-    mobileTitle: "Our Premium Fleet",
-    lines: ["OUR PREMIUM", "FLEET"],
-    subtitle: "Every Journey Covered",
-    description:
-      "Experience comfort, style, and reliability across Sri Lanka with our complete fleet at GA Tours.",
-    image: "/images/home-hero/full-fleet.webp",
-    mobileImage: "/images/home-hero/mobile/full-fleet.webp",
-    position: "62%",
-    href: "/our-fleet",
-    ctaLabel: "Explore Our Fleet",
-  },
-  {
-    title: "DISCOVER SRI LANKA",
-    mobileTitle: "Discover Sri Lanka",
-    lines: ["DISCOVER", "SRI LANKA"],
-    subtitle: "Curated Island Tours",
-    description:
-      "Explore ancient landmarks, lush mountains, and unforgettable coastal destinations with GA Tours.",
-    image: "/images/home-hero/tourism.webp",
-    mobileImage: "/images/home-hero/mobile/tourism.webp",
-    position: "60%",
-    href: "/tourism",
-    ctaLabel: "Explore Tourism",
-  },
-  {
-    title: "WEDDINGS & EVENTS",
-    mobileTitle: "Weddings & Events",
-    lines: ["WEDDINGS", "& EVENTS"],
-    subtitle: "Arrive in Elegance",
-    description:
-      "Elevate your wedding or VIP occasion with our chauffeur-driven Mercedes-Benz and Land Cruiser Prado.",
-    image: "/images/home-hero/weddings-events.webp",
-    mobileImage: "/images/home-hero/mobile/weddings-events.webp",
-    position: "60%",
-    href: "/wedding-and-events",
-    ctaLabel: "Wedding & Events",
-  },
-  {
-    title: "PREMIUM CAR RENTALS",
-    mobileTitle: "Premium Car Rentals",
-    lines: ["PREMIUM", "CAR RENTALS"],
-    subtitle: "Flexible Rent a Car",
-    description:
-      "Enjoy smooth, fuel-efficient city rides and island getaways with flexible daily or weekly rentals.",
-    image: "/images/home-hero/rent-a-car.webp",
-    mobileImage: "/images/home-hero/mobile/rent-a-car.webp",
-    position: "60%",
-    href: "/rent-a-car",
-    ctaLabel: "Rent a Car",
-  },
-];
 
 function shuffleExcept(exclude: number, count: number): number[] {
   const pool = Array.from({ length: count }, (_, i) => i).filter(i => i !== exclude);
@@ -101,9 +47,10 @@ function Stepper({ label, value, min = 0, max = 20, change }: {
   </div>;
 }
 
-export function CinematicLanding({ siteLinks, services, destinations: destinationList, exploreHeading, viewAllLabel, afterHero, beforeDestinations, feedback, footer, children: siteContent }: {
-  siteLinks: NavigationItem[];
+export function CinematicLanding({ nav, services, heroData, destinations: destinationList, exploreHeading, viewAllLabel, afterHero, beforeDestinations, feedback, footer, children: siteContent }: {
+  nav: NavContent;
   services?: { label: string; href: string }[];
+  heroData: HomeHeroContent;
   destinations: DestinationEntry[];
   exploreHeading: string;
   viewAllLabel: string;
@@ -113,6 +60,14 @@ export function CinematicLanding({ siteLinks, services, destinations: destinatio
   footer: ReactNode;
   children: ReactNode;
 }) {
+  const slides = useMemo<HeroSlide[]>(
+    () => heroData.slides.map(s => ({ title: s.lines.join(" "), mobileTitle: s.mobileTitle || s.lines.join(" "), lines: s.lines, subtitle: s.subtitle, description: s.description, image: s.image, mobileImage: s.mobileImage || s.image, position: s.position, href: "/", ctaLabel: "" })),
+    [heroData.slides],
+  );
+  const statItems = useMemo<HeroStatItem[]>(
+    () => heroData.stats.map((s, i) => ({ id: "stat-" + i, target: s.target, decimals: s.decimals, useGrouping: s.useGrouping, suffix: s.suffix, caption: s.caption })),
+    [heroData.stats],
+  );
   preload(slides[0].image, { as: "image", fetchPriority: "high" });
   const entries = destinationList.map((d, id) => ({ ...d, id }));
   const [active, setActive] = useState(0);
@@ -243,7 +198,7 @@ export function CinematicLanding({ siteLinks, services, destinations: destinatio
         const age = (now-last.current)/1000;
         const picture = photos.current[current.current];
         if (picture) picture.style.transform = `translate(${x*1.2}%,${y}%) scale(${1.04+.0035*Math.min(age,12)})`;
-        if (age >= 5.2) go(pickNextRandom());
+        if (age >= 5.2 && slides.length > 1) go(pickNextRandom());
       }
       frame = requestAnimationFrame(animate);
     }
@@ -368,7 +323,7 @@ export function CinematicLanding({ siteLinks, services, destinations: destinatio
     closeDetail();
   }}>
     <div className="ga-cursor" ref={cursor} aria-hidden="true" />
-    <Header navItems={siteLinks} services={services} solid={solid || !!detail}
+    <Header nav={nav} services={services} inquireLabel={heroData.inquireLabel} solid={solid || !!detail}
       onHome={() => {
         if (detail) closeDetail();
         else window.scrollTo({top:0,behavior:"smooth"});
@@ -377,21 +332,21 @@ export function CinematicLanding({ siteLinks, services, destinations: destinatio
 
     <div inert={!!detail}>
       <div className="ga-mobile-hero-wrap">
-        <MobileHero slides={slides} active={active} onSelect={go} />
+        <MobileHero slides={slides} stats={statItems} active={active} onSelect={go} />
       </div>
 
       <section className="ga-hero ga-hero--desktop" ref={hero} aria-label="GA Tours services and fleet">
         <div className="ga-cinema">
           <div className="ga-slides">{slides.map((slide,index) =>
-            <div key={slide.title} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
+            <div key={index} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
               <img className="ga-slide-ambient" src={slide.image} alt="" aria-hidden="true" />
               <img className="ga-slide-photo" src={slide.image} alt="" style={{objectPosition:"center "+slide.position}}
                 ref={node => { photos.current[index] = node; }} fetchPriority={index === 0 ? "high" : "low"} />
               <div className="ga-tint" />
             </div>)}</div>
           <div className="ga-hero-titles">{slides.map((slide,index) =>
-              <h1 key={slide.title} className={"ga-title ga-title-"+index} aria-label={slide.title} aria-hidden={titleIndex !== index}>{slide.lines.map((line,lineIndex) =>
-                <span className="ga-title-line" key={line}>{line.split(" ").map((word,wordIndex) =>
+              <h1 key={index} className={"ga-title ga-title-"+index} aria-label={slide.title} aria-hidden={titleIndex !== index}>{slide.lines.map((line,lineIndex) =>
+                <span className="ga-title-line" key={lineIndex}>{line.split(" ").map((word,wordIndex) =>
                   <span className="ga-word-mask" key={wordIndex}><span style={{"--word":wordIndex+2*lineIndex} as CSSProperties}>{word}</span></span>)}</span>)}</h1>)}
             {caption >= 0 && (
               <div className="ga-caption" key={caption}>
@@ -404,7 +359,7 @@ export function CinematicLanding({ siteLinks, services, destinations: destinatio
           <div className="ga-hero-fade" />
         </div>
 
-        <HeroStatsBar />
+        <HeroStatsBar items={statItems} />
       </section>
     </div>
 

@@ -5,7 +5,7 @@ import { createSeedDatabase } from "@/lib/seed";
 import type { Database, ServiceSlug } from "@/types/cms";
 import { generateId } from "@/lib/utils";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
-import { DEFAULT_FREIGHT, DEFAULT_MARQUEE, DEFAULT_WHY, createDefaultSiteContentState } from "@/lib/siteContent";
+import { DEFAULT_FREIGHT, DEFAULT_HERO, DEFAULT_MARQUEE, DEFAULT_NAV, DEFAULT_WHY, createDefaultSiteContentState } from "@/lib/siteContent";
 
 const IS_SERVERLESS = Boolean(
   process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
@@ -45,6 +45,12 @@ export function readDb(): Database {
         if (!v.freight) v.freight = structuredClone(DEFAULT_FREIGHT);
         if (!v.marquee) v.marquee = [...DEFAULT_MARQUEE];
         if (!v.why) v.why = structuredClone(DEFAULT_WHY);
+        if (!v.hero) v.hero = structuredClone(DEFAULT_HERO);
+        for (const sl of v.hero.slides) {
+          if (!sl.mobileTitle) sl.mobileTitle = sl.lines.join(" ");
+          if (!sl.mobileImage) sl.mobileImage = sl.image;
+        }
+        if (!v.nav) v.nav = structuredClone(DEFAULT_NAV);
       }
       memoryDb = parsed;
       return parsed;

@@ -5,7 +5,9 @@ import { ArrowDown, ArrowUp, Eye, ImagePlus, Plus, Rocket, Trash2, Undo2 } from 
 import type {
   DestinationEntry,
   GalleryCategory,
+  HomeHeroContent,
   MomentCollection,
+  NavContent,
   SiteContent,
   SiteContentState,
 } from "@/types/cms";
@@ -22,9 +24,11 @@ import {
   uploadImages,
 } from "@/components/admin/shared";
 
-type Section = "home" | "highlights" | "story" | "services" | "destinations" | "moments" | "about";
+type Section = "home" | "hero" | "nav" | "highlights" | "story" | "services" | "destinations" | "moments" | "about";
 const SECTIONS: { id: Section; label: string }[] = [
   { id: "home", label: "Home page" },
+  { id: "hero", label: "Hero" },
+  { id: "nav", label: "Navigation" },
   { id: "story", label: "Scroll story" },
   { id: "highlights", label: "Strip & Why us" },
   { id: "services", label: "Services" },
@@ -257,6 +261,30 @@ export function ContentEditor() {
         </div>
       )}
 
+      {section === "nav" && (
+        <NavEditor
+          nav={form.nav}
+          pages={[
+            ["/", "Home"], ["/our-fleet", "Our Fleet"], ["/destinations", "Destinations"], ["/gallery", "Gallery"],
+            ["/about", "About"], ["/contact", "Contact"], ["/feedback", "Feedback"],
+            ...form.services.map((s): [string, string] => [s.href, s.title]),
+            ...form.destinations.map((d): [string, string] => [`/destinations/${d.slug}`, d.name]),
+          ]}
+          update={(fn) => update((d) => fn(d.nav))}
+          confirmDelete={confirmDelete}
+        />
+      )}
+
+      {section === "hero" && (
+        <HeroEditor
+          hero={form.hero}
+          open={open}
+          toggle={toggle}
+          update={(fn) => update((d) => fn(d.hero))}
+          confirmDelete={confirmDelete}
+        />
+      )}
+
       {section === "services" && (
         <div className="space-y-3">
           <div className={cn(card, "flex gap-2 !p-3")}>
@@ -380,6 +408,202 @@ export function ContentEditor() {
 }
 
 type Ui = ReturnType<typeof useAdminUi>;
+
+function NavEditor({
+  nav, pages, update, confirmDelete,
+}: {
+  nav: NavContent;
+  pages: [string, string][];
+  update: (fn: (n: NavContent) => void) => void;
+  confirmDelete: Ui["confirmDelete"];
+}) {
+  const btn = "p-1.5 text-ink-muted disabled:opacity-25";
+  const row = (kind: "main" | "menu", i: number, count: number, label: string) => (
+    <div className="flex shrink-0 items-center">
+      <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => update((n) => move(n[kind], i, -1))} className={btn}><ArrowUp className="h-4 w-4" /></button>
+      <button type="button" aria-label="Move down" disabled={i === count - 1} onClick={() => update((n) => move(n[kind], i, 1))} className={btn}><ArrowDown className="h-4 w-4" /></button>
+      <button
+        type="button"
+        aria-label="Delete"
+        disabled={kind === "main" && count <= 2}
+        onClick={async () => { if (await confirmDelete({ title: "Delete this link?", message: `"${label || "Untitled"}" will be removed from the menu.` })) update((n) => { n[kind].splice(i, 1); }); }}
+        className="p-1.5 text-red-600 disabled:opacity-30"
+      ><Trash2 className="h-4 w-4" /></button>
+    </div>
+  );
+  return (
+    <div className="space-y-5">
+      <datalist id="nav-pages">
+        {pages.map(([href, name]) => <option key={href} value={href}>{name}</option>)}
+      </datalist>
+
+      <section className={cn(card, "space-y-3")}>
+        <h2 className="font-semibold">Top bar links <span className="text-xs font-normal text-ink-muted">({nav.main.length}/8)</span></h2>
+        <p className="text-[11px] text-ink-muted">The links across the top of every page. Tick “Opens the Services list” to turn a link into a drop-down of your services (only one allowed).</p>
+        {nav.main.map((m, i) => (
+          <div key={i} className="space-y-2 rounded-xl border border-border-soft p-3">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input className={inputCls} placeholder="Name" maxLength={30} value={m.label} onChange={(e) => update((n) => { n.main[i].label = e.target.value; })} />
+              <input className={cn(inputCls, m.dropdown && "opacity-40")} list="nav-pages" placeholder="/page or https://…" disabled={m.dropdown} value={m.dropdown ? "" : m.href} onChange={(e) => update((n) => { n.main[i].href = e.target.value; })} />
+            </div>
+            <div className="flex items-center justify-between">
+              <label className="inline-flex items-center gap-2 text-xs font-medium">
+                <input
+                  type="checkbox"
+                  checked={m.dropdown}
+                  disabled={!m.dropdown && nav.main.some((x) => x.dropdown)}
+                  onChange={(e) => update((n) => { n.main[i].dropdown = e.target.checked; if (e.target.checked) n.main[i].href = "/"; })}
+                /> Opens the Services list
+              </label>
+              {row("main", i, nav.main.length, m.label)}
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          disabled={nav.main.length >= 8}
+          onClick={() => update((n) => { n.main.push({ label: "New link", href: "/", dropdown: false }); })}
+          className="inline-flex items-center gap-1 text-xs font-bold disabled:opacity-40"
+        ><Plus className="h-3.5 w-3.5" /> Add link</button>
+      </section>
+
+      <section className={cn(card, "space-y-3")}>
+        <h2 className="font-semibold">Menu button list <span className="text-xs font-normal text-ink-muted">({nav.menu.length}/14)</span></h2>
+        <p className="text-[11px] text-ink-muted">The list that opens from the round menu button at the right of the top bar. It is the main menu on phones.</p>
+        {nav.menu.map((m, i) => (
+          <div key={i} className="space-y-2 rounded-xl border border-border-soft p-3">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input className={inputCls} placeholder="Name" maxLength={30} value={m.label} onChange={(e) => update((n) => { n.menu[i].label = e.target.value; })} />
+              <input className={inputCls} list="nav-pages" placeholder="/page or https://…" value={m.href} onChange={(e) => update((n) => { n.menu[i].href = e.target.value; })} />
+            </div>
+            <div className="flex justify-end">{row("menu", i, nav.menu.length, m.label)}</div>
+          </div>
+        ))}
+        <button
+          type="button"
+          disabled={nav.menu.length >= 14}
+          onClick={() => update((n) => { n.menu.push({ label: "New link", href: "/" }); })}
+          className="inline-flex items-center gap-1 text-xs font-bold disabled:opacity-40"
+        ><Plus className="h-3.5 w-3.5" /> Add link</button>
+      </section>
+      <p className="px-1 text-[11px] text-ink-muted">Links must start with “/” for pages on this site, or “https://” for other websites. The footer links are not part of this tab.</p>
+    </div>
+  );
+}
+
+function HeroEditor({
+  hero, open, toggle, update, confirmDelete,
+}: {
+  hero: HomeHeroContent;
+  open: string | null;
+  toggle: (id: string) => void;
+  update: (fn: (h: HomeHeroContent) => void) => void;
+  confirmDelete: Ui["confirmDelete"];
+}) {
+  return (
+    <div className="space-y-5">
+      <section className="space-y-3">
+        <h2 className="px-1 text-sm font-semibold">Slides <span className="font-normal text-ink-muted">({hero.slides.length}/8) · they change automatically</span></h2>
+        {hero.slides.map((s, i) => (
+          <Collapse
+            key={i}
+            title={s.lines.join(" ") || "Untitled slide"}
+            subtitle={s.subtitle}
+            thumb={s.image}
+            open={open === "hs" + i}
+            onToggle={() => toggle("hs" + i)}
+            actions={
+              <div className="flex shrink-0 items-center">
+                <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => update((h) => move(h.slides, i, -1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowUp className="h-4 w-4" /></button>
+                <button type="button" aria-label="Move down" disabled={i === hero.slides.length - 1} onClick={() => update((h) => move(h.slides, i, 1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowDown className="h-4 w-4" /></button>
+              </div>
+            }
+          >
+            <ImageField label="Background photo (computer)" value={s.image} onChange={(v) => update((h) => { h.slides[i].image = v; })} />
+            <ImageField label="Portrait photo (phones)" aspect="aspect-[3/4]" value={s.mobileImage} onChange={(v) => update((h) => { h.slides[i].mobileImage = v; })} />
+            <div>
+              <label className={labelCls}>Photo focus (up/down): {s.position}</label>
+              <input type="range" min={0} max={100} value={parseInt(s.position) || 0} onChange={(e) => update((h) => { h.slides[i].position = e.target.value + "%"; })} className="w-full accent-[var(--color-accent)]" />
+              <p className="text-[11px] text-ink-muted">Slide this if the vehicles are cut off on the page.</p>
+            </div>
+            <LinesField label="Big title (one line per row, max 3)" rows={3} value={s.lines} onChange={(v) => update((h) => { h.slides[i].lines = v.slice(0, 3); })} />
+            <TextField label="Title on phones" value={s.mobileTitle} onChange={(v) => update((h) => { h.slides[i].mobileTitle = v; })} />
+            <TextField label="Right-hand heading" value={s.subtitle} onChange={(v) => update((h) => { h.slides[i].subtitle = v; })} />
+            <TextField label="Right-hand paragraph" multiline rows={3} value={s.description} onChange={(v) => update((h) => { h.slides[i].description = v; })} />
+            <button
+              type="button"
+              disabled={hero.slides.length <= 1}
+              onClick={async () => { if (await confirmDelete({ title: "Delete this slide?", message: `"${s.lines.join(" ")}" disappears from the site once you publish.` })) update((h) => { h.slides.splice(i, 1); }); }}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 disabled:opacity-40"
+            ><Trash2 className="h-3.5 w-3.5" /> {hero.slides.length <= 1 ? "Keep at least 1 slide" : "Delete slide"}</button>
+          </Collapse>
+        ))}
+        <button
+          type="button"
+          disabled={hero.slides.length >= 8}
+          onClick={() => {
+            update((h) => { h.slides.push({ lines: ["NEW SLIDE"], mobileTitle: "New slide", subtitle: "", description: "", image: PLACEHOLDER, mobileImage: PLACEHOLDER, position: "60%" }); });
+            toggle("hs" + hero.slides.length);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-sm font-bold text-white disabled:opacity-40 lg:text-xs"
+        ><Plus className="h-3.5 w-3.5" /> Add slide</button>
+      </section>
+
+      <section className={cn(card, "space-y-3")}>
+        <h2 className="font-semibold">Numbers bar <span className="text-xs font-normal text-ink-muted">({hero.stats.length}/6)</span></h2>
+        <p className="text-[11px] text-ink-muted">The numbers count up when visitors scroll to them. Example: value 4.9, decimals 1, ending “/5”.</p>
+        {hero.stats.map((st, i) => (
+          <div key={i} className="space-y-2 rounded-xl border border-border-soft p-3">
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className={labelCls}>Value</label>
+                <input type="number" min={0} step="any" className={inputCls} value={st.target} onChange={(e) => update((h) => { h.stats[i].target = Number(e.target.value) || 0; })} />
+              </div>
+              <div>
+                <label className={labelCls}>Decimals</label>
+                <select className={inputCls} value={st.decimals} onChange={(e) => update((h) => { h.stats[i].decimals = Number(e.target.value); })}>
+                  <option value={0}>0</option><option value={1}>1</option><option value={2}>2</option>
+                </select>
+              </div>
+              <div>
+                <label className={labelCls}>Ending</label>
+                <input className={inputCls} maxLength={8} placeholder="+" value={st.suffix} onChange={(e) => update((h) => { h.stats[i].suffix = e.target.value; })} />
+              </div>
+            </div>
+            <TextField label="Label" value={st.caption} onChange={(v) => update((h) => { h.stats[i].caption = v; })} />
+            <div className="flex items-center justify-between">
+              <label className="inline-flex items-center gap-2 text-xs font-medium">
+                <input type="checkbox" checked={st.useGrouping} onChange={(e) => update((h) => { h.stats[i].useGrouping = e.target.checked; })} /> Show thousands comma (1,000)
+              </label>
+              <div className="flex items-center">
+                <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => update((h) => move(h.stats, i, -1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowUp className="h-4 w-4" /></button>
+                <button type="button" aria-label="Move down" disabled={i === hero.stats.length - 1} onClick={() => update((h) => move(h.stats, i, 1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowDown className="h-4 w-4" /></button>
+                <button
+                  type="button"
+                  aria-label="Delete"
+                  disabled={hero.stats.length <= 2}
+                  onClick={async () => { if (await confirmDelete({ title: "Delete this number?", message: `"${st.caption || "Untitled"}" will be removed.` })) update((h) => { h.stats.splice(i, 1); }); }}
+                  className="p-1.5 text-red-600 disabled:opacity-30"
+                ><Trash2 className="h-4 w-4" /></button>
+              </div>
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          disabled={hero.stats.length >= 6}
+          onClick={() => update((h) => { h.stats.push({ target: 0, decimals: 0, useGrouping: false, suffix: "+", caption: "New number" }); })}
+          className="inline-flex items-center gap-1 text-xs font-bold disabled:opacity-40"
+        ><Plus className="h-3.5 w-3.5" /> Add number</button>
+      </section>
+
+      <section className={cn(card, "space-y-3")}>
+        <h2 className="font-semibold">Top bar button</h2>
+        <TextField label="Button text (“Inquire Now”)" value={hero.inquireLabel} onChange={(v) => update((h) => { h.inquireLabel = v; })} />
+      </section>
+    </div>
+  );
+}
 
 function DestinationsEditor({
   items, open, toggle, update, confirmDelete, notify,
