@@ -104,7 +104,7 @@ export function WeddingEventsExperience({
   // Preload transparent cutouts
   useEffect(() => {
     vehicles.forEach((v) => {
-      const src = cutout(v.slug, v.image);
+      const src = v.cutoutImage || cutout(v.slug, v.image);
       const img = new window.Image();
       img.src = src;
     });
@@ -170,13 +170,13 @@ export function WeddingEventsExperience({
   function getVehicleCopy(v: Vehicle): EventHeroCopy {
     const copy = EVENT_HERO_BY_SLUG[v.slug];
     return (
-      copy ? { ...copy, cutout: cutout(v.slug, v.image) } : {
+      copy ? { ...copy, cutout: v.cutoutImage || cutout(v.slug, v.image) } : {
         manufacturer: v.name.split(" ")[0]?.toUpperCase() || "GA TOURS",
-        backdropWord: v.shortName.toUpperCase(),
+        backdropWord: (v.shortName || v.name).toUpperCase(),
         headline: v.name,
         description: v.tagline,
         specs: [v.specs.capacity, v.specs.transmission, v.specs.fuelType],
-        cutout: cutout(v.slug, v.image),
+        cutout: v.cutoutImage || cutout(v.slug, v.image),
       }
     );
   }

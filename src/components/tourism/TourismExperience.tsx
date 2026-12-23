@@ -156,7 +156,7 @@ export function TourismExperience({
   // Preload both vehicle cutouts
   useEffect(() => {
     vehicles.forEach((v) => {
-      const src = cutout(v.slug, v.image);
+      const src = v.cutoutImage || cutout(v.slug, v.image);
       const img = new window.Image();
       img.src = src;
     });
@@ -227,12 +227,12 @@ export function TourismExperience({
   function getVehicleCopy(v: Vehicle): HeroVehicleCopy {
     const copy = HERO_COPY_BY_SLUG[v.slug];
     return (
-      copy ? { ...copy, cutout: cutout(v.slug, v.image) } : {
-        manufacturer: "TOYOTA",
-        backdropWord: v.shortName.toUpperCase(),
+      copy ? { ...copy, cutout: v.cutoutImage || cutout(v.slug, v.image) } : {
+        manufacturer: v.name.split(" ")[0]?.toUpperCase() || "GA TOURS",
+        backdropWord: (v.shortName || v.name).toUpperCase(),
         headline: v.name,
         description: v.tagline,
-        cutout: cutout(v.slug, v.image),
+        cutout: v.cutoutImage || cutout(v.slug, v.image),
       }
     );
   }

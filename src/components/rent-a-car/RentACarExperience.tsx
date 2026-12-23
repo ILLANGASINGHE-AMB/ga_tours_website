@@ -117,7 +117,7 @@ export function RentACarExperience({
   const cutoutMap = useMemo(() => {
     const map: Record<string, string> = {};
     for (const v of vehicles) {
-      map[v.id] = cutout(v.slug, v.image);
+      map[v.id] = v.cutoutImage || cutout(v.slug, v.image);
     }
     return map;
   }, [vehicles, cutout]);

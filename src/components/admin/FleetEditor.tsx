@@ -34,6 +34,7 @@ function blankVehicle(name: string, service: ServiceSlug, order: number, slugs: 
     active: false, // hidden until photos and details are ready
     archived: false,
     image: "",
+    cutoutImage: "",
     galleryImages: [],
     features: [],
     specs: { capacity: "", transmission: "Automatic", fuelType: "Petrol", luggage: "", ac: "", driverOption: "", year: "", color: "" },
@@ -53,6 +54,7 @@ export function FleetEditor({
   const { notify, confirmDelete } = useAdminUi();
   const [dirty, setDirty] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [cutoutBusyId, setCutoutBusyId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState("");
@@ -79,6 +81,29 @@ export function FleetEditor({
     }
   }
 
+  async function uploadCutout(id: string, files: FileList | null) {
+    if (!files?.length) return;
+    const file = files[0];
+    if (file.type && !["image/png", "image/webp", "image/jpeg"].includes(file.type)) {
+      return notify("error", "Upload a transparent PNG or WebP image (JPG also supported).");
+    }
+    setCutoutBusyId(id);
+    try {
+      const [url] = await uploadImages(files);
+      patch(id, (v) => ({
+        ...v,
+        cutoutImage: url,
+        image: v.image || url,
+        galleryImages: v.image ? v.galleryImages : [url, ...v.galleryImages],
+      }));
+      notify("info", `Transparent cutout uploaded. Click "Save fleet" to update the website.`);
+    } catch (e) {
+      notify("error", e instanceof Error ? e.message : "Cutout upload failed.");
+    } finally {
+      setCutoutBusyId(null);
+    }
+  }
+
   function removePhoto(id: string, url: string) {
     patch(id, (v) => {
       const gallery = v.galleryImages.filter((g) => g !== url);
@@ -100,13 +125,18 @@ export function FleetEditor({
 
   async function save() {
     // A vehicle needs a photo before it can be saved; main photo must be part of its gallery.
-    const missing = vehicles.find((v) => !v.image);
-    if (missing) return notify("error", `"${missing.name}" needs at least one photo.`);
-    const cleaned = vehicles.map((v, i) => ({
-      ...v,
-      order: i + 1,
-      galleryImages: v.galleryImages.includes(v.image) ? v.galleryImages : [v.image, ...v.galleryImages],
-    }));
+    const missing = vehicles.find((v) => !v.image && !v.cutoutImage);
+    if (missing) return notify("error", `"${missing.name}" needs at least one photo (or a transparent cutout).`);
+    const cleaned = vehicles.map((v, i) => {
+      const mainImg = v.image || v.cutoutImage || "";
+      return {
+        ...v,
+        image: mainImg,
+        cutoutImage: v.cutoutImage || "",
+        order: i + 1,
+        galleryImages: v.galleryImages.includes(mainImg) ? v.galleryImages : [mainImg, ...v.galleryImages],
+      };
+    });
     if (await onSave(cleaned)) setDirty(false);
   }
 
@@ -161,9 +191,16 @@ export function FleetEditor({
             v={v}
             open={expanded === v.id}
             busy={busyId === v.id}
+            cutoutBusy={cutoutBusyId === v.id}
             onToggleOpen={() => setExpanded(expanded === v.id ? null : v.id)}
             onPatch={(fn) => patch(v.id, fn)}
             onAddPhotos={(f) => addPhotos(v.id, f)}
+            onUploadCutout={(f) => uploadCutout(v.id, f)}
+            onRemoveCutout={async () => {
+              if (await confirmDelete({ title: "Remove transparent cutout?", message: `The cutout image for "${v.name}" will be removed (and deleted from storage) once you save the fleet.` })) {
+                patch(v.id, (x) => ({ ...x, cutoutImage: "" }));
+              }
+            }}
             onRemovePhoto={async (u) => {
               if (await confirmDelete({ title: "Delete this photo?", message: `It will be removed from "${v.name}" once you save the fleet.` })) removePhoto(v.id, u);
             }}
@@ -179,16 +216,19 @@ export function FleetEditor({
 }
 
 function FleetCard({
-  v, open, busy, onToggleOpen, onPatch, onAddPhotos, onRemovePhoto, onDelete,
+  v, open, busy, cutoutBusy, onToggleOpen, onPatch, onAddPhotos, onUploadCutout, onRemoveCutout, onRemovePhoto, onDelete,
 }: {
-  v: Vehicle; open: boolean; busy: boolean;
+  v: Vehicle; open: boolean; busy: boolean; cutoutBusy: boolean;
   onToggleOpen: () => void;
   onPatch: (fn: (v: Vehicle) => Vehicle) => void;
   onAddPhotos: (f: FileList | null) => void;
+  onUploadCutout: (f: FileList | null) => void;
+  onRemoveCutout: () => void | Promise<void>;
   onRemovePhoto: (url: string) => void | Promise<void>;
   onDelete: () => void | Promise<void>;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const cutoutRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof Vehicle>(k: K, val: Vehicle[K]) => onPatch((x) => ({ ...x, [k]: val }));
   const setSpec = <K extends keyof Vehicle["specs"]>(k: K, val: Vehicle["specs"][K]) => onPatch((x) => ({ ...x, specs: { ...x.specs, [k]: val } }));
   const flag = (k: "featured" | "active" | "archived") => set(k, !v[k]);
@@ -234,6 +274,65 @@ function FleetCard({
           ))}
           {v.galleryImages.length === 0 && <p className="text-xs text-ink-muted">JPG, PNG or WebP, up to 8 MB each.</p>}
         </div>
+      </div>
+
+      {/* Transparent cutout photo for Our Fleet & Service hero showcases */}
+      <div className="mt-3 rounded-xl border border-dashed border-border-soft bg-surface/70 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className={label}>Transparent cutout (Our Fleet &amp; Hero showcase)</span>
+            <p className="text-[10px] text-ink-muted">Upload a background-removed PNG or WebP (up to 8 MB).</p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={cutoutBusy}
+              onClick={() => cutoutRef.current?.click()}
+              className="inline-flex items-center gap-1 rounded-full border border-border-soft bg-white px-3 py-1 text-[11px] font-bold hover:bg-surface-alt disabled:opacity-40"
+            >
+              <ImagePlus className="h-3.5 w-3.5" />
+              {cutoutBusy ? "Uploading…" : v.cutoutImage ? "Replace cutout" : "Upload cutout"}
+            </button>
+            {v.cutoutImage && (
+              <button
+                type="button"
+                aria-label="Remove cutout photo"
+                onClick={onRemoveCutout}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50"
+              >
+                <X className="h-3 w-3" /> Clear
+              </button>
+            )}
+          </div>
+          <input
+            ref={cutoutRef}
+            type="file"
+            accept="image/png,image/webp,image/jpeg"
+            hidden
+            onChange={(e) => {
+              onUploadCutout(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </div>
+        {v.cutoutImage && (
+          <div
+            className="mt-2.5 flex h-24 items-center justify-center overflow-hidden rounded-lg border border-border-soft"
+            style={{
+              backgroundImage:
+                "linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)",
+              backgroundSize: "14px 14px",
+              backgroundPosition: "0 0, 0 7px, 7px -7px, -7px 0",
+              backgroundColor: "#f9fafb",
+            }}
+          >
+            <img
+              src={v.cutoutImage}
+              alt={`${v.name} transparent cutout preview`}
+              className="h-full w-auto object-contain p-1"
+            />
+          </div>
+        )}
       </div>
 
       <textarea rows={2} className={cn(input, "mt-3 text-xs text-ink-muted")} value={v.tagline} placeholder="Short tagline" onChange={(e) => set("tagline", e.target.value)} />

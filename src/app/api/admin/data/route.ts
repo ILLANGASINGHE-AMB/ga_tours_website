@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
 import { readDb, writeDb, addActivity } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
@@ -24,6 +25,7 @@ const vehiclesSchema = z.array(
     active: z.boolean(),
     archived: z.boolean(),
     image: assetPath,
+    cutoutImage: z.union([z.literal(""), assetPath]).optional(),
     galleryImages: z.array(assetPath).max(20),
     features: z.array(str(120)).max(30),
     specs: z.object({
@@ -108,6 +110,14 @@ export async function PATCH(request: Request) {
     );
     await writeDb(db);
     await cleanupRemovedUploads(beforeMedia, db);
+
+    if (body.section === "vehicles") {
+      revalidatePath("/");
+      revalidatePath("/our-fleet");
+      revalidatePath("/rent-a-car");
+      revalidatePath("/tourism");
+      revalidatePath("/wedding-and-events");
+    }
 
     const { users: _users, ...safeDb } = db;
     void _users;

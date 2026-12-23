@@ -34,6 +34,7 @@ export interface Vehicle {
   active: boolean;
   archived: boolean;
   image: string;
+  cutoutImage?: string;
   galleryImages: string[];
   features: string[];
   specs: VehicleSpec;

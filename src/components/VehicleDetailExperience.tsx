@@ -45,7 +45,7 @@ export function VehicleDetailExperience({
 }) {
   const displayMeta = getDisplayMeta(vehicle);
   const cutout = useCutout();
-  const cutoutSrc = cutout(vehicle.slug, vehicle.image);
+  const cutoutSrc = vehicle.cutoutImage || cutout(vehicle.slug, vehicle.image);
   const encodedId = encodeURIComponent(vehicle.id);
 
   const priceLine = vehicle.startingPrice
@@ -225,7 +225,7 @@ export function VehicleDetailExperience({
                 >
                   <div className={styles.relatedImgWrap}>
                     <img
-                      src={cutout(rel.slug, rel.image)}
+                      src={rel.cutoutImage || cutout(rel.slug, rel.image)}
                       alt={rel.name}
                       className={styles.relatedImg}
                       loading="lazy"

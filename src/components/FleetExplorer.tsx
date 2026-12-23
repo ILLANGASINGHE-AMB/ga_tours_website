@@ -83,7 +83,7 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
   // Preload transparent cutout images to avoid blinking during carousel switches.
   useEffect(() => {
     vehicles.forEach((v) => {
-      const src = cutout(v.slug, v.image);
+      const src = v.cutoutImage || cutout(v.slug, v.image);
       const img = new window.Image();
       img.decoding = "async";
       img.src = src;
@@ -180,7 +180,7 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
   }
 
   const displayMeta = getVehicleDisplayMeta(activeVehicle);
-  const activeCutout = cutout(activeVehicle.slug, activeVehicle.image);
+  const activeCutout = activeVehicle.cutoutImage || cutout(activeVehicle.slug, activeVehicle.image);
   const action = getVehicleAction(activeVehicle);
   const detailHref = `/${activeVehicle.service}/${activeVehicle.slug}`;
   const priceText = activeVehicle.startingPrice
@@ -353,7 +353,7 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
           >
             {filtered.map((vehicle, idx) => {
               const isSelected = idx === safeIndex;
-              const thumbSrc = cutout(vehicle.slug, vehicle.image);
+              const thumbSrc = vehicle.cutoutImage || cutout(vehicle.slug, vehicle.image);
               return (
                 <button
                   key={vehicle.id}
