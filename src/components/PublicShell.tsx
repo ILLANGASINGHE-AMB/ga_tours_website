@@ -26,9 +26,9 @@ export function PublicShell({
 }) {
   const data = getPublicData();
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col" data-sl-theme={theme}>
       <Header navItems={data.navigation} />
-      <main className="ga-inner-page flex-1 pt-[74px]" data-sl-theme={theme}>
+      <main className="ga-inner-page flex-1 pt-[90px]" data-sl-theme={theme}>
         {children}
       </main>
       <Footer
