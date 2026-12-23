@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Phone, X } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import styles from "./FloatingWhatsApp.module.css";
 
 function cleanTelHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
@@ -90,15 +91,15 @@ export function FloatingWhatsApp({
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] right-[max(12px,env(safe-area-inset-right))] sm:bottom-5 sm:right-5 z-40 flex flex-col items-center gap-2"
+      className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] right-[max(14px,env(safe-area-inset-right))] sm:bottom-5 sm:right-5 z-40 flex flex-col items-center gap-2.5"
       aria-label="Quick contact actions"
     >
-      {/* Always visible on desktop; expands upward on mobile when toggled */}
+      {/* Expands upward on click/tap for both mobile and desktop */}
       <div
-        className={`flex flex-col items-center gap-2 transition-all duration-200 ease-out origin-bottom sm:opacity-100 sm:scale-100 sm:translate-y-0 sm:pointer-events-auto ${
+        className={`flex flex-col items-center gap-2 transition-all duration-200 ease-out origin-bottom ${
           open
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 scale-90 translate-y-2 pointer-events-none hidden sm:flex"
+            : "opacity-0 scale-90 translate-y-2 pointer-events-none hidden"
         }`}
       >
         {facebookUrl && (
@@ -152,17 +153,17 @@ export function FloatingWhatsApp({
         )}
       </div>
 
-      {/* Mobile-only compact toggle button so the screen stays uncluttered */}
+      {/* Animated pulsing contact toggle button (mobile & desktop) */}
       <button
         type="button"
         aria-expanded={open}
         aria-label={open ? "Close quick contact menu" : "Open quick contact menu"}
         onClick={() => setOpen((prev) => !prev)}
-        className={`sm:hidden inline-flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition duration-200 active:scale-95 ${
+        className={`${styles.trigger} ${
           open
             ? "bg-[#1d1a1c] text-white shadow-black/25"
-            : "bg-[#25D366] text-[#11181c] shadow-[#25D366]/35"
-        }`}
+            : `${styles.triggerPulsing} bg-[#25D366] text-[#11181c] shadow-[#25D366]/35 hover:brightness-105`
+        } inline-flex h-12 w-12 sm:h-[52px] sm:w-[52px] items-center justify-center rounded-full shadow-lg transition duration-200 hover:scale-105 active:scale-95`}
       >
         {open ? (
           <X className="h-5 w-5" strokeWidth={2.2} />
