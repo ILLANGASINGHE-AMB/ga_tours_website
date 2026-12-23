@@ -1339,29 +1339,153 @@
 }
 
 @media (max-width: 767px) {
+  .pageRoot {
+    padding-bottom: 64px;
+  }
+
+  .container {
+    padding-inline: 18px;
+  }
+
   .showroom {
     min-height: 0;
-    padding: calc(90px + 12px) 0 32px;
+    padding: calc(90px + 10px) 0 28px;
+  }
+
+  .brandEyebrow {
+    font-size: 11px;
+    letter-spacing: 0.24em;
   }
 
   .stageWrap {
-    min-height: 220px;
+    min-height: 0;
+    margin-top: 4px;
+    padding-bottom: 56px;
+  }
+
+  .backdropTitleWrap {
+    padding-top: 0;
   }
 
   .backdropTitle {
-    font-size: clamp(54px, 19vw, 88px) !important;
+    font-size: clamp(44px, 14.5vw, 76px) !important;
+    letter-spacing: 0.05em !important;
   }
 
+  .vehicleStage {
+    width: 100%;
+    max-width: 360px;
+    margin-top: 22px;
+  }
+
+  .groundShadow {
+    bottom: 2%;
+    width: 72%;
+    height: 20px;
+  }
+
+  /* Place prev/next controls cleanly below the vehicle body */
   .navArrow {
-    width: 40px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.45);
-    border-color: rgba(30, 28, 26, 0.12);
+    top: auto;
+    bottom: 2px;
+    transform: none;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: none;
+    border-color: rgba(30, 28, 26, 0.16);
+  }
+
+  .navArrow:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .navPrev {
+    left: calc(50% - 52px);
+  }
+
+  .navNext {
+    right: calc(50% - 52px);
+  }
+
+  .showroomMeta {
+    width: 100%;
+    margin-top: 10px;
+    gap: 10px;
+  }
+
+  .colorSwitcher {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .colorSwitcher::-webkit-scrollbar {
+    display: none;
+  }
+
+  .colorPill {
+    min-height: 44px;
+    padding: 8px 14px;
+    white-space: nowrap;
+  }
+
+  .modelLabel {
+    font-size: clamp(22px, 6vw, 26px);
+  }
+
+  .quickSpecs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 10px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .showroomActions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .primaryBtn {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  .secondaryBtn {
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .sectionEyebrow {
+    display: none;
+  }
+
+  .sectionDisplay {
+    font-size: clamp(24px, 6.8vw, 28px) !important;
+    line-height: 1.08 !important;
+  }
+
+  .sectionLead {
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .statsStrip {
+    padding: 28px 0;
   }
 
   .statsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 16px;
+    gap: 18px 14px;
   }
 
   .statItem {
@@ -1371,23 +1495,120 @@
     border-bottom: 1px solid rgba(30, 28, 26, 0.08);
   }
 
+  .statValue {
+    font-size: clamp(24px, 6.8vw, 30px);
+  }
+
+  .statLabel {
+    font-size: 12.5px;
+  }
+
+  .fleetSection,
+  .calcSection,
+  .reservationSection,
+  .faqSection {
+    padding: 40px 0;
+  }
+
   .fleetGrid,
   .storyGrid,
   .calcSelectorRow,
   .calcDatesRow {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .storyReverse .storyMedia {
     order: 0;
   }
 
+  .storyHeading {
+    font-size: clamp(22px, 6vw, 26px) !important;
+  }
+
+  .storyText {
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
   .specMatrix {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .calcCard,
+  .reservationCard {
+    box-shadow: 0 6px 24px rgba(30, 28, 26, 0.05);
+  }
+
+  .calcLeft,
+  .calcRight,
+  .resLeft,
+  .resRight {
+    padding: 20px 16px;
+  }
+
+  .calcPhotoWrap {
+    max-height: 165px;
+  }
+
+  .calcVehicleOption {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+  }
+
+  .totalBox {
+    padding: 16px;
+  }
+
+  .totalAmount {
+    font-size: clamp(28px, 8vw, 34px);
+  }
+
+  .fieldLabel {
+    font-size: 12.5px;
+  }
+
+  /* 16px minimum prevents unwanted iOS Safari focus zoom */
+  .input {
+    font-size: 16px !important;
+    min-height: 46px;
+    padding: 10px 14px;
+    width: 100%;
+  }
+
+  .choiceChip {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
   .resLeft {
     min-height: 0;
+  }
+
+  .resQuestion {
+    font-size: clamp(20px, 5.6vw, 24px) !important;
+  }
+
+  .resControls {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .faqTrigger {
+    min-height: 52px;
+    padding: 14px 0;
+  }
+
+  .faqQuestion {
+    font-size: 15px;
+  }
+
+  .faqAnswer {
+    font-size: 14px;
+    line-height: 1.6;
   }
 }
 
