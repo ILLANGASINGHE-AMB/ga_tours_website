@@ -442,20 +442,32 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
 @media (max-width:900px) and (orientation:portrait), (max-width:640px) {
   .ga-hero {
     height: 100svh;
-    min-height: 640px;
-    max-height: 980px;
+    min-height: 660px;
+    max-height: 880px;
+    overflow: clip;
   }
-  /* Blurred ambient fill behind the uncropped whole photograph on portrait */
+  /* Stop independent parallax layers on mobile so scrolling is rock-solid with zero jitter/overlap */
+  .ga-slides,
+  .ga-hero-titles {
+    transform: none !important;
+  }
+  .ga-hero-titles {
+    z-index: 9;
+    overflow: hidden;
+  }
+  /* Lightweight ambient fill behind the uncropped whole photograph on portrait */
   .ga-slide-ambient {
     display: block;
     position: absolute;
-    inset: -8%;
-    width: 116%;
-    height: 116%;
+    inset: -6%;
+    width: 112%;
+    height: 112%;
     max-width: none;
     max-height: none;
     object-fit: cover;
-    filter: blur(22px) brightness(0.76) saturate(1.08);
+    filter: blur(12px) brightness(0.76) saturate(1.06);
+    transform: translateZ(0);
+    backface-visibility: hidden;
     pointer-events: none;
   }
   /* Show the ENTIRE destination photograph clearly with zero cropping */
@@ -518,7 +530,8 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
     align-items: center;
     justify-content: center;
     gap: var(--gap);
-    transform: translate(-50%, calc(.12 * var(--scroll)));
+    transform: translateX(-50%) !important;
+    opacity: 1 !important;
   }
   .ga-thumb {
     border-width: 2.5px;
