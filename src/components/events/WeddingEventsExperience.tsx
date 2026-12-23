@@ -150,11 +150,19 @@ export function WeddingEventsExperience({
   const [openFaqId, setOpenFaqId] = useState<string | null>(faqs[0]?.id || null);
 
   useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("vehicle");
+    if (param) {
+      const idx = vehicles.findIndex((v) => v.id === param || v.slug === param);
+      if (idx >= 0) {
+        setActiveIndex(idx);
+        setVehicleId(vehicles[idx].id);
+      }
+    }
     return () => {
       if (exitTimer.current) clearTimeout(exitTimer.current);
       if (enterTimer.current) clearTimeout(enterTimer.current);
     };
-  }, []);
+  }, [vehicles]);
 
   const activeVehicle = vehicles[activeIndex] || vehicles[0];
   const selectedQuoteVehicle = useMemo(
@@ -434,7 +442,7 @@ export function WeddingEventsExperience({
               <div className={styles.quickSpecs}>
                 {heroCopy.specs.map((spec, idx) => (
                   <span key={spec}>
-                    {idx > 0 ? "· " : ""}
+                    {idx > 0 ? "/ " : ""}
                     {spec}
                   </span>
                 ))}
@@ -606,7 +614,7 @@ export function WeddingEventsExperience({
                     {selectedQuoteVehicle.name}
                   </h3>
                   <p className="mt-1 text-sm text-neutral-600">
-                    {quoteCopy.specs.join(" · ")} ·{" "}
+                    {quoteCopy.specs.join(" / ")} /{" "}
                     {selectedQuoteVehicle.specs.driverOption}
                   </p>
                 </div>
@@ -652,7 +660,7 @@ export function WeddingEventsExperience({
                             {v.name}
                           </strong>
                           <span className="block text-[11px] text-neutral-500">
-                            {v.specs.capacity} · {v.specs.color}
+                            {v.specs.capacity} / {v.specs.color}
                           </span>
                         </button>
                       );
