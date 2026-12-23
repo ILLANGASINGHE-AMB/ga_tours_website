@@ -20,12 +20,12 @@ export default function AboutUsPage() {
 
   return (
     <PublicShell>
-      <section className="bg-forest py-16 text-white lg:py-20">
+      <section className="bg-gradient-to-b from-[#f7d9c6] via-[#fbe7da] to-[#fdf0e7] py-16 text-ink lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
             Our Story
           </p>
-          <h1 className="mt-3 max-w-3xl font-serif text-4xl font-semibold leading-tight sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl font-serif text-4xl font-normal leading-tight sm:text-5xl text-ink">
             {settings.aboutHeadline}
           </h1>
         </div>

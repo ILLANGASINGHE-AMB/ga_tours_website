@@ -1,39 +1,45 @@
 @import url('https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600;700;800&display=swap');
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #12161c;
-  --color-ink-muted: #525b68;
-  --color-surface: #faf9f7;
+  --color-ink: #1d1a1c;
+  --color-ink-muted: #5c5156;
+  --color-surface: #fdf0e7;
   --color-surface-card: #ffffff;
-  --color-surface-alt: #f2f0ec;
-  --color-border-soft: #e6e3dc;
-  --color-accent: #b88a3b;
-  --color-accent-dark: #976e28;
-  --color-accent-soft: #f6efe1;
-  --color-forest: #173a32;
-  --color-forest-light: #204d43;
+  --color-surface-alt: #fbe7da;
+  --color-border-soft: #ead4c6;
+  --color-accent: #9d5533;
+  --color-accent-dark: #7d4024;
+  --color-accent-soft: #f7d9c6;
+  --color-forest: #9d5533;
+  --color-forest-light: #b56842;
   --color-whatsapp: #1fa855;
-  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
-  --font-serif: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-sans: "Urbanist", system-ui, -apple-system, sans-serif;
+  --font-serif: "Gilda Display", "Urbanist", Georgia, serif;
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: #f7d9c6;
 }
 
 body {
-  background-color: var(--color-surface);
+  background: linear-gradient(180deg, #f7d9c6 0px, #fbe7da 280px, #fdf0e7 100%);
   color: var(--color-ink);
-  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  font-family: "Urbanist", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  font-family: "Urbanist", system-ui, -apple-system, sans-serif;
   letter-spacing: -0.02em;
+}
+
+.font-serif {
+  font-family: "Gilda Display", "Urbanist", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
 }
 
 /* Subtle custom loading bar animation */

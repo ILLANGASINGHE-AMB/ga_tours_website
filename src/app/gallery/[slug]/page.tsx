@@ -39,19 +39,19 @@ export default async function GalleryCollectionPage({ params }: PageProps) {
 
   return (
     <PublicShell>
-      <section className="bg-ink py-16 text-white">
+      <section className="bg-gradient-to-b from-[#f7d9c6] via-[#fbe7da] to-[#fdf0e7] py-16 text-ink">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <Link
             href="/gallery"
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/75 transition hover:text-white"
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted transition hover:text-ink"
           >
             <ArrowLeft className="size-3.5" />
             Back to Gallery
           </Link>
-          <h1 className="mt-5 font-serif text-4xl font-semibold sm:text-5xl">
+          <h1 className="mt-5 font-serif text-4xl font-normal sm:text-5xl text-ink">
             {collection.title}
           </h1>
-          <p className="mt-4 max-w-2xl text-base text-white/75">
+          <p className="mt-4 max-w-2xl text-base text-ink-muted">
             {collection.subtitle}
           </p>
 
@@ -64,8 +64,8 @@ export default async function GalleryCollectionPage({ params }: PageProps) {
                   href={`/gallery/${item.slug}`}
                   className={
                     isCurrent
-                      ? "rounded-full bg-white px-4 py-2 text-xs font-semibold text-ink"
-                      : "rounded-full border border-white/25 px-4 py-2 text-xs font-semibold text-white/80 transition hover:border-white hover:text-white"
+                      ? "rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white"
+                      : "rounded-full border border-ink/20 bg-white/60 px-4 py-2 text-xs font-semibold text-ink transition hover:border-ink hover:bg-white"
                   }
                 >
                   {item.title}

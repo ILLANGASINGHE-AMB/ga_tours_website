@@ -25,20 +25,20 @@ export default function WeddingAndEventsPage() {
 
   return (
     <PublicShell>
-      <section className="bg-ink text-white">
+      <section className="bg-gradient-to-b from-[#f7d9c6] via-[#fbe7da] to-[#fdf0e7] text-ink">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
           <div className="ga-hero-enter">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-white/75 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
               <Sparkles className="h-3.5 w-3.5" />
               {service.badge}
             </span>
-            <h1 className="mt-4 font-serif text-4xl font-semibold sm:text-5xl">
+            <h1 className="mt-4 font-serif text-4xl font-normal sm:text-5xl text-ink">
               {service.title}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-white/80">
+            <p className="mt-4 text-base leading-relaxed text-ink-muted">
               {service.description}
             </p>
-            <ul className="mt-6 space-y-2.5 text-sm text-white/90">
+            <ul className="mt-6 space-y-2.5 text-sm text-ink/90">
               {service.highlights.map((h) => (
                 <li key={h} className="flex items-center gap-2.5">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
