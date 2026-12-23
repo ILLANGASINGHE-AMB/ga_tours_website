@@ -25,7 +25,7 @@ export function createSeedDatabase(): Database {
       serviceArea: "Colombo, Airport (CMB), Kandy, Galle, Ella & Islandwide",
       businessHours: "Daily: 6:00 AM – 10:00 PM (24/7 Airport & Emergency Support)",
       mapEmbedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=79.8400%2C6.8900%2C79.8700%2C6.9200&layer=mapnik",
-      mapDirectionsUrl: "https://maps.google.com/?q=Colombo+03+Sri+Lanka",
+      mapDirectionsUrl: "https://share.google/avIaqZkFbeGhzANoO",
       whatsappDefault: "+94771234567",
       whatsappRentACar: "+94771234567",
       whatsappTourism: "+94771234567",
