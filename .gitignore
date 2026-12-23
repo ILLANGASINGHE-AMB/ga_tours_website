@@ -9,8 +9,6 @@ next-env.d.ts
 # Runtime data & private uploaded customer documents (NEVER commit)
 data/*.json
 data/*.tmp
-storage/private-documents/*
-!storage/private-documents/.gitkeep
 
 # Local env files
 .env
@@ -22,3 +20,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# Locally uploaded media (admin uploads); production needs cloud storage
+uploads/

@@ -77,10 +77,10 @@ export default function DestinationsPage() {
             </p>
           </div>
           <Link
-            href="/book"
+            href="/contact"
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-forest"
           >
-            Book a Journey
+            Inquire Now
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

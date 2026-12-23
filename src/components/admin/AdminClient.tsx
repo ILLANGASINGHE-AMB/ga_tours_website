@@ -1,47 +1,34 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
-  CalendarCheck,
   Car,
   FileEdit,
   Image as ImageIcon,
   MessageSquareHeart,
   Settings,
-  Inbox,
+  Palette,
   LogOut,
   ExternalLink,
-  Search,
-  Download,
-  MessageCircle,
   ArrowUp,
   ArrowDown,
-  Eye,
-  EyeOff,
-  CheckCircle2,
   Trash2,
   Plus,
-  Archive,
   ShieldCheck,
-  Star,
-  FileText,
-  X,
 } from "lucide-react";
+import { useAdminUi } from "@/components/admin/AdminUi";
+import { FleetEditor } from "@/components/admin/FleetEditor";
+import { AppearanceEditor } from "@/components/admin/AppearanceEditor";
 import type {
-  Booking,
-  BookingStatus,
   Database,
   GalleryCategory,
   GalleryItem,
-  ServiceSlug,
   Vehicle,
 } from "@/types/cms";
 import {
-  buildWhatsAppUrl,
   cn,
-  formatDateShort,
   formatDateTime,
   formatServiceName,
   generateId,
@@ -50,31 +37,12 @@ import {
 type AdminData = Omit<Database, "users">;
 type Tab =
   | "dashboard"
-  | "bookings"
   | "fleet"
   | "cms"
+  | "appearance"
   | "gallery"
   | "feedback"
-  | "seo"
-  | "messages";
-
-const BOOKING_STATUSES: BookingStatus[] = [
-  "New",
-  "Contacted",
-  "Quotation Sent",
-  "Confirmed",
-  "Completed",
-  "Cancelled",
-];
-
-const STATUS_BADGE: Record<BookingStatus, string> = {
-  New: "bg-blue-50 text-blue-700 border-blue-200",
-  Contacted: "bg-amber-50 text-amber-800 border-amber-200",
-  "Quotation Sent": "bg-purple-50 text-purple-700 border-purple-200",
-  Confirmed: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Completed: "bg-slate-100 text-slate-700 border-slate-200",
-  Cancelled: "bg-red-50 text-red-700 border-red-200",
-};
+  | "seo";
 
 export function AdminClient() {
   const [loading, setLoading] = useState(true);
@@ -82,7 +50,7 @@ export function AdminClient() {
   const [adminName, setAdminName] = useState("");
   const [data, setData] = useState<AdminData | null>(null);
   const [tab, setTab] = useState<Tab>("dashboard");
-  const [toast, setToast] = useState<string | null>(null);
+  const { notify, confirmDelete } = useAdminUi();
 
   // Login state
   const [email, setEmail] = useState("admin@gatours.lk");
@@ -90,23 +58,11 @@ export function AdminClient() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginBusy, setLoginBusy] = useState(false);
 
-  // Bookings filter state
-  const [bookingSearch, setBookingSearch] = useState("");
-  const [bookingStatusFilter, setBookingStatusFilter] = useState<"All" | BookingStatus>("All");
-  const [bookingServiceFilter, setBookingServiceFilter] = useState<"All" | ServiceSlug>("All");
-  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
-  const [noteDraft, setNoteDraft] = useState("");
-
   // Gallery new item
   const [newGalTitle, setNewGalTitle] = useState("");
   const [newGalCaption, setNewGalCaption] = useState("");
   const [newGalCat, setNewGalCat] = useState<GalleryCategory>("Vehicles");
   const [newGalImage, setNewGalImage] = useState("/images/toyota-hiace.jpg");
-
-  function showToast(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3200);
-  }
 
   async function loadAdmin() {
     setLoading(true);
@@ -171,33 +127,15 @@ export function AdminClient() {
       body: JSON.stringify({ section, value, summary }),
     });
     if (!res.ok) {
-      showToast("Failed to save changes.");
-      return;
+      const err = (await res.json().catch(() => null)) as { error?: string } | null;
+      notify("error", err?.error || "Failed to save changes.");
+      return false;
     }
     const json = (await res.json()) as { data: AdminData };
     setData(json.data);
-    if (selectedBooking && section === "bookings") {
-      const updated = json.data.bookings.find((b) => b.id === selectedBooking.id);
-      if (updated) setSelectedBooking(updated);
-    }
-    showToast(summary || "Changes saved and published live.");
+    notify("success", summary || "Changes saved.");
+    return true;
   }
-
-  const filteredBookings = useMemo(() => {
-    if (!data) return [];
-    const q = bookingSearch.trim().toLowerCase();
-    return data.bookings.filter((b) => {
-      if (bookingStatusFilter !== "All" && b.status !== bookingStatusFilter) return false;
-      if (bookingServiceFilter !== "All" && b.service !== bookingServiceFilter) return false;
-      if (!q) return true;
-      return (
-        b.reference.toLowerCase().includes(q) ||
-        b.customerName.toLowerCase().includes(q) ||
-        b.customerPhone.toLowerCase().includes(q) ||
-        b.vehicleName.toLowerCase().includes(q)
-      );
-    });
-  }, [data, bookingSearch, bookingStatusFilter, bookingServiceFilter]);
 
   if (loading) {
     return (
@@ -289,14 +227,9 @@ export function AdminClient() {
 
   const navItems: { id: Tab; label: string; icon: typeof LayoutDashboard; count?: number }[] = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    {
-      id: "bookings",
-      label: "Bookings",
-      icon: CalendarCheck,
-      count: data.bookings.filter((b) => b.status === "New").length || undefined,
-    },
     { id: "fleet", label: "Fleet", icon: Car },
     { id: "cms", label: "Homepage & CMS", icon: FileEdit },
+    { id: "appearance", label: "Appearance", icon: Palette },
     { id: "gallery", label: "Gallery", icon: ImageIcon },
     {
       id: "feedback",
@@ -305,24 +238,14 @@ export function AdminClient() {
       count: data.testimonials.filter((t) => t.status === "Pending").length || undefined,
     },
     { id: "seo", label: "SEO & Settings", icon: Settings },
-    {
-      id: "messages",
-      label: "Messages",
-      icon: Inbox,
-      count: data.contactMessages.filter((m) => m.status === "Unread").length || undefined,
-    },
   ];
 
   // Dashboard Metrics computed dynamically from DB
   const stats = [
-    { label: "Total Inquiries", value: data.bookings.length },
-    { label: "New", value: data.bookings.filter((b) => b.status === "New").length },
-    { label: "Contacted", value: data.bookings.filter((b) => b.status === "Contacted").length },
-    { label: "Quotations Sent", value: data.bookings.filter((b) => b.status === "Quotation Sent").length },
-    { label: "Confirmed", value: data.bookings.filter((b) => b.status === "Confirmed").length },
-    { label: "Completed", value: data.bookings.filter((b) => b.status === "Completed").length },
     { label: "Active Vehicles", value: data.vehicles.filter((v) => v.active && !v.archived).length },
     { label: "Published Reviews", value: data.testimonials.filter((t) => t.published && t.status === "Approved").length },
+    { label: "Pending Reviews", value: data.testimonials.filter((t) => t.status === "Pending").length },
+    { label: "Visible Gallery Photos", value: data.gallery.filter((g) => g.visible).length },
   ];
 
   const moveHomepageSection = (idx: number, dir: -1 | 1) => {
@@ -353,7 +276,7 @@ export function AdminClient() {
   return (
     <div className="min-h-screen bg-surface flex flex-col lg:flex-row">
       {/* Sidebar */}
-      <aside className="w-full lg:w-64 bg-ink text-white shrink-0 flex flex-col justify-between">
+      <aside className="w-full lg:w-64 bg-ink text-white shrink-0 flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen lg:self-start lg:overflow-y-auto">
         <div>
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
             <div className="flex flex-col gap-1.5">
@@ -418,18 +341,13 @@ export function AdminClient() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
-        {toast && (
-          <div className="fixed right-5 top-5 z-50 flex items-center gap-2 rounded-full bg-forest px-5 py-3 text-xs font-semibold text-white shadow-xl">
-            <CheckCircle2 className="h-4 w-4 text-accent" />
-            {toast}
-          </div>
-        )}
+      <main className="min-w-0 flex-1 p-5 sm:p-8">
+        {tab === "appearance" && <AppearanceEditor />}
 
         {/* DASHBOARD */}
         {tab === "dashboard" && (
           <div className="space-y-8">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface px-5 pb-4 pt-5 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8">
               <div>
                 <h1 className="font-serif text-3xl font-semibold text-ink">
                   Dashboard Overview
@@ -464,36 +382,7 @@ export function AdminClient() {
               ))}
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-2xl border border-border-soft bg-white p-6">
-                <h2 className="font-serif text-xl font-semibold text-ink mb-4">
-                  Recent Inquiries
-                </h2>
-                <div className="space-y-3">
-                  {data.bookings.slice(0, 5).map((b) => (
-                    <button
-                      key={b.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedBooking(b);
-                        setTab("bookings");
-                      }}
-                      className="flex w-full items-center justify-between rounded-xl border border-border-soft bg-surface p-3.5 text-left transition hover:border-forest"
-                    >
-                      <div>
-                        <p className="text-sm font-bold text-ink">
-                          {b.customerName} <span className="text-xs font-normal text-ink-muted">· {b.reference}</span>
-                        </p>
-                        <p className="text-xs text-ink-muted">{b.vehicleName} ({formatServiceName(b.service)})</p>
-                      </div>
-                      <span className={cn("rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", STATUS_BADGE[b.status])}>
-                        {b.status}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
+            <div className="grid gap-6">
               <div className="rounded-2xl border border-border-soft bg-white p-6">
                 <h2 className="font-serif text-xl font-semibold text-ink mb-4">
                   Recent Activity Log
@@ -516,378 +405,19 @@ export function AdminClient() {
           </div>
         )}
 
-        {/* BOOKINGS */}
-        {tab === "bookings" && (
-          <div className="space-y-6">
-            <div>
-              <h1 className="font-serif text-3xl font-semibold text-ink">
-                Booking Management
-              </h1>
-              <p className="mt-1 text-sm text-ink-muted">
-                Review inquiries, download summary PDFs, access private documents, and update booking statuses.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                <input
-                  type="text"
-                  value={bookingSearch}
-                  onChange={(e) => setBookingSearch(e.target.value)}
-                  placeholder="Search reference, customer name, phone..."
-                  className="w-full rounded-full border border-border-soft bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-forest"
-                />
-              </div>
-              <select
-                value={bookingServiceFilter}
-                onChange={(e) => setBookingServiceFilter(e.target.value as "All" | ServiceSlug)}
-                className="rounded-full border border-border-soft bg-white px-4 py-2 text-xs font-semibold outline-none"
-              >
-                <option value="All">All Services</option>
-                <option value="rent-a-car">Rent a Car</option>
-                <option value="tourism">Tourism</option>
-                <option value="wedding-and-events">Wedding & Events</option>
-              </select>
-              <select
-                value={bookingStatusFilter}
-                onChange={(e) => setBookingStatusFilter(e.target.value as "All" | BookingStatus)}
-                className="rounded-full border border-border-soft bg-white px-4 py-2 text-xs font-semibold outline-none"
-              >
-                <option value="All">All Statuses</option>
-                {BOOKING_STATUSES.map((st) => (
-                  <option key={st} value={st}>{st}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="overflow-x-auto rounded-2xl border border-border-soft bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-soft bg-surface text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                  <tr>
-                    <th className="px-4 py-3.5">Ref</th>
-                    <th className="px-4 py-3.5">Customer</th>
-                    <th className="px-4 py-3.5">Service / Vehicle</th>
-                    <th className="px-4 py-3.5">Date</th>
-                    <th className="px-4 py-3.5">Docs</th>
-                    <th className="px-4 py-3.5">Status</th>
-                    <th className="px-4 py-3.5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-soft">
-                  {filteredBookings.map((b) => (
-                    <tr key={b.id} className="hover:bg-surface/60">
-                      <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink">{b.reference}</td>
-                      <td className="px-4 py-3.5">
-                        <p className="font-semibold text-ink">{b.customerName}</p>
-                        <p className="text-xs text-ink-muted">{b.customerPhone}</p>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <p className="font-medium text-ink">{b.vehicleName}</p>
-                        <p className="text-xs text-ink-muted">{formatServiceName(b.service)}</p>
-                      </td>
-                      <td className="px-4 py-3.5 text-xs text-ink-muted">
-                        {b.pickupDate || formatDateShort(b.createdAt)}
-                      </td>
-                      <td className="px-4 py-3.5 text-xs">
-                        {b.documents.length > 0 ? (
-                          <span className="rounded-full bg-forest/10 px-2.5 py-0.5 font-semibold text-forest">
-                            {b.documents.length} file(s)
-                          </span>
-                        ) : (
-                          <span className="text-ink-muted">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <select
-                          value={b.status}
-                          onChange={(e) => {
-                            const status = e.target.value as BookingStatus;
-                            const updated = data.bookings.map((item) =>
-                              item.id === b.id ? { ...item, status, updatedAt: new Date().toISOString() } : item
-                            );
-                            saveSection("bookings", updated, `Updated ${b.reference} status to ${status}.`);
-                          }}
-                          className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold outline-none", STATUS_BADGE[b.status])}
-                        >
-                          {BOOKING_STATUSES.map((st) => (
-                            <option key={st} value={st}>{st}</option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedBooking(b)}
-                          className="mr-2 rounded-full border border-border-soft px-3 py-1 text-xs font-semibold text-ink hover:border-ink"
-                        >
-                          View
-                        </button>
-                        <a
-                          href={`/api/bookings/${b.id}/pdf`}
-                          className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white hover:bg-forest"
-                        >
-                          <Download className="h-3 w-3" />
-                          PDF
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Booking Detail Drawer / Modal */}
-            {selectedBooking && (
-              <div className="fixed inset-0 z-50 flex items-center justify-end bg-ink/50 backdrop-blur-xs">
-                <div className="h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-2xl">
-                  <div className="flex items-start justify-between border-b border-border-soft pb-4">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-accent-dark">
-                        {formatServiceName(selectedBooking.service)}
-                      </p>
-                      <h2 className="font-serif text-2xl font-semibold text-ink">
-                        {selectedBooking.reference}
-                      </h2>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedBooking(null)}
-                      className="rounded-full p-2 hover:bg-surface-alt"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                  </div>
-
-                  <dl className="mt-5 grid grid-cols-2 gap-3 text-xs">
-                    <div><dt className="text-ink-muted">Customer</dt><dd className="font-semibold text-ink">{selectedBooking.customerName}</dd></div>
-                    <div><dt className="text-ink-muted">Phone</dt><dd className="font-semibold text-ink">{selectedBooking.customerPhone}</dd></div>
-                    <div><dt className="text-ink-muted">Email</dt><dd className="font-semibold text-ink">{selectedBooking.customerEmail || "—"}</dd></div>
-                    <div><dt className="text-ink-muted">Vehicle</dt><dd className="font-semibold text-ink">{selectedBooking.vehicleName}</dd></div>
-                    {selectedBooking.pickupDate && <div><dt className="text-ink-muted">Pickup / Event Date</dt><dd className="font-semibold text-ink">{selectedBooking.pickupDate} {selectedBooking.pickupTime || ""}</dd></div>}
-                    {selectedBooking.returnDate && <div><dt className="text-ink-muted">Return Date</dt><dd className="font-semibold text-ink">{selectedBooking.returnDate} {selectedBooking.returnTime || ""}</dd></div>}
-                    {selectedBooking.pickupLocation && <div><dt className="text-ink-muted">Pickup Location</dt><dd className="font-semibold text-ink">{selectedBooking.pickupLocation}</dd></div>}
-                    {selectedBooking.destination && <div><dt className="text-ink-muted">Destination</dt><dd className="font-semibold text-ink">{selectedBooking.destination}</dd></div>}
-                    {selectedBooking.eventLocation && <div><dt className="text-ink-muted">Event Venue</dt><dd className="font-semibold text-ink">{selectedBooking.eventLocation}</dd></div>}
-                    {selectedBooking.duration && <div><dt className="text-ink-muted">Duration</dt><dd className="font-semibold text-ink">{selectedBooking.duration}</dd></div>}
-                  </dl>
-
-                  {selectedBooking.notes && (
-                    <div className="mt-4 rounded-xl bg-surface p-3.5 text-xs text-ink">
-                      <p className="font-bold text-ink-muted uppercase mb-1">Customer Notes</p>
-                      {selectedBooking.notes}
-                    </div>
-                  )}
-
-                  {/* Private Identity Documents */}
-                  <div className="mt-5 rounded-xl border border-forest/20 bg-forest/5 p-4">
-                    <p className="text-xs font-bold text-forest flex items-center gap-1.5">
-                      <ShieldCheck className="h-4 w-4" />
-                      Private Uploaded Documents ({selectedBooking.documents.length})
-                    </p>
-                    {selectedBooking.documents.length === 0 ? (
-                      <p className="mt-1.5 text-xs text-ink-muted">No documents attached with this inquiry.</p>
-                    ) : (
-                      <div className="mt-3 space-y-2">
-                        {selectedBooking.documents.map((doc) => (
-                          <a
-                            key={doc.id}
-                            href={`/api/documents/${doc.id}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs font-medium text-ink border border-border-soft hover:border-forest"
-                          >
-                            <span className="flex items-center gap-2 truncate">
-                              <FileText className="h-4 w-4 text-forest shrink-0" />
-                              {doc.label}: {doc.originalName}
-                            </span>
-                            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Quick Actions */}
-                  <div className="mt-5 flex flex-wrap gap-2.5">
-                    <a
-                      href={buildWhatsAppUrl(
-                        selectedBooking.customerPhone,
-                        `Hello ${selectedBooking.customerName}, regarding your GA Tours booking inquiry ${selectedBooking.reference} for ${selectedBooking.vehicleName}:`
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-4 py-2 text-xs font-semibold text-white"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      WhatsApp Customer
-                    </a>
-                    <a
-                      href={`/api/bookings/${selectedBooking.id}/pdf`}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-ink px-4 py-2 text-xs font-semibold text-ink"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      Download PDF
-                    </a>
-                  </div>
-
-                  {/* Internal Notes */}
-                  <div className="mt-6 border-t border-border-soft pt-5">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-3">
-                      Internal Staff Notes
-                    </h3>
-                    <div className="space-y-2 mb-3">
-                      {selectedBooking.internalNotes.map((n) => (
-                        <div key={n.id} className="rounded-xl bg-surface p-3 text-xs">
-                          <p className="text-ink">{n.content}</p>
-                          <p className="mt-1 text-[10px] text-ink-muted">{n.author} · {formatDateTime(n.createdAt)}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={noteDraft}
-                        onChange={(e) => setNoteDraft(e.target.value)}
-                        placeholder="Add follow-up note..."
-                        className="flex-1 rounded-xl border border-border-soft bg-surface px-3 py-2 text-xs outline-none focus:border-forest"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!noteDraft.trim()) return;
-                          const updated = data.bookings.map((item) =>
-                            item.id === selectedBooking.id
-                              ? {
-                                  ...item,
-                                  internalNotes: [
-                                    ...item.internalNotes,
-                                    {
-                                      id: generateId("note"),
-                                      author: adminName || "Admin",
-                                      content: noteDraft.trim(),
-                                      createdAt: new Date().toISOString(),
-                                    },
-                                  ],
-                                }
-                              : item
-                          );
-                          setNoteDraft("");
-                          saveSection("bookings", updated, `Added internal note to ${selectedBooking.reference}.`);
-                        }}
-                        className="rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-forest"
-                      >
-                        Add
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
         {/* FLEET */}
         {tab === "fleet" && (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h1 className="font-serif text-3xl font-semibold text-ink">
-                  Vehicle Fleet Management
-                </h1>
-                <p className="mt-1 text-sm text-ink-muted">
-                  Edit descriptions, pricing, featured homepage placement, active status, or archive vehicles.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => saveSection("vehicles", data.vehicles, "Saved vehicle fleet updates.")}
-                className="rounded-full bg-forest px-5 py-2.5 text-xs font-semibold text-white hover:bg-forest-light"
-              >
-                Save All Fleet Edits
-              </button>
-            </div>
-
-            <div className="grid gap-5 lg:grid-cols-2">
-              {data.vehicles.map((v) => (
-                <div
-                  key={v.id}
-                  className={cn(
-                    "rounded-2xl border bg-white p-5 shadow-sm",
-                    v.archived ? "border-amber-200 opacity-75" : "border-border-soft"
-                  )}
-                >
-                  <div className="flex gap-4">
-                    <img src={v.image} alt={v.name} className="h-24 w-32 rounded-xl object-cover shrink-0" />
-                    <div className="flex-1 min-w-0 space-y-2">
-                      <input
-                        type="text"
-                        value={v.name}
-                        onChange={(e) => updateVehicleField(v.id, "name", e.target.value)}
-                        className="w-full rounded-lg border border-border-soft px-3 py-1.5 text-sm font-bold text-ink"
-                      />
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={v.startingPrice || ""}
-                          placeholder="Price / Quote"
-                          onChange={(e) => updateVehicleField(v.id, "startingPrice", e.target.value)}
-                          className="w-1/2 rounded-lg border border-border-soft px-2.5 py-1 text-xs"
-                        />
-                        <span className="inline-flex items-center rounded-lg bg-surface-alt px-2.5 py-1 text-[11px] font-semibold text-ink-muted">
-                          {formatServiceName(v.service)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <textarea
-                    rows={2}
-                    value={v.tagline}
-                    onChange={(e) => updateVehicleField(v.id, "tagline", e.target.value)}
-                    className="mt-3 w-full rounded-lg border border-border-soft px-3 py-2 text-xs text-ink-muted"
-                  />
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleVehicleFlag(v.id, "featured")}
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold border",
-                        v.featured ? "bg-accent-soft border-accent text-accent-dark" : "bg-white border-border-soft text-ink-muted"
-                      )}
-                    >
-                      <Star className="h-3 w-3" />
-                      {v.featured ? "Featured" : "Not Featured"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleVehicleFlag(v.id, "active")}
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold border",
-                        v.active ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-surface border-border-soft text-ink-muted"
-                      )}
-                    >
-                      {v.active ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-                      {v.active ? "Active" : "Hidden"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleVehicleFlag(v.id, "archived")}
-                      className="inline-flex items-center gap-1 rounded-full border border-border-soft bg-white px-3 py-1 text-[11px] font-semibold text-ink-muted hover:text-ink"
-                    >
-                      <Archive className="h-3 w-3" />
-                      {v.archived ? "Restore" : "Archive"}
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <FleetEditor
+            vehicles={data.vehicles}
+            onChange={(vehicles) => setData({ ...data, vehicles })}
+            onSave={(vehicles) => saveSection("vehicles", vehicles, "Fleet saved and live.")}
+          />
         )}
 
         {/* HOMEPAGE & CMS */}
         {tab === "cms" && (
           <div className="space-y-8">
-            <div>
+            <div className="sticky top-0 z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface px-5 pb-4 pt-5 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8">
               <h1 className="font-serif text-3xl font-semibold text-ink">
                 Homepage & Website CMS
               </h1>
@@ -1028,10 +558,12 @@ export function AdminClient() {
         {/* GALLERY */}
         {tab === "gallery" && (
           <div className="space-y-6">
-            <div>
-              <h1 className="font-serif text-3xl font-semibold text-ink">Gallery Management</h1>
-              <p className="mt-1 text-sm text-ink-muted">Add, feature, hide, or remove approved fleet, tour, and wedding photos.</p>
-            </div>
+            {/* Title + add form stay pinned together (desktop); on phones they scroll normally to save space */}
+            <div className="sm:sticky sm:top-0 z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface px-5 pb-4 pt-5 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8 space-y-3">
+              <div>
+                <h1 className="font-serif text-3xl font-semibold text-ink">Gallery Management</h1>
+                <p className="mt-1 text-sm text-ink-muted">Add, feature, hide, or remove approved fleet, tour, and wedding photos.</p>
+              </div>
 
             <div className="rounded-2xl border border-border-soft bg-white p-5">
               <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-3">Add Gallery Item</h2>
@@ -1103,6 +635,7 @@ export function AdminClient() {
                 </select>
               </div>
             </div>
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {data.gallery.map((item) => (
@@ -1124,9 +657,11 @@ export function AdminClient() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
+                        aria-label="Delete photo"
+                        onClick={async () => {
+                          if (!(await confirmDelete({ title: "Delete this photo?", message: `"${item.title}" will be removed from the gallery.` }))) return;
                           const updated = data.gallery.filter((g) => g.id !== item.id);
-                          saveSection("gallery", updated, "Removed gallery photo.");
+                          saveSection("gallery", updated, "Photo deleted from gallery.");
                         }}
                         className="rounded-full p-1.5 text-red-600 hover:bg-red-50"
                       >
@@ -1143,7 +678,7 @@ export function AdminClient() {
         {/* FEEDBACK */}
         {tab === "feedback" && (
           <div className="space-y-6">
-            <div>
+            <div className="sticky top-0 z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface px-5 pb-4 pt-5 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8">
               <h1 className="font-serif text-3xl font-semibold text-ink">Feedback Moderation</h1>
               <p className="mt-1 text-sm text-ink-muted">Approve, reject, or publish customer reviews before they appear publicly.</p>
             </div>
@@ -1195,7 +730,7 @@ export function AdminClient() {
         {/* SEO & SETTINGS */}
         {tab === "seo" && (
           <div className="space-y-8">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface px-5 pb-4 pt-5 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8">
               <div>
                 <h1 className="font-serif text-3xl font-semibold text-ink">SEO & General Settings</h1>
                 <p className="mt-1 text-sm text-ink-muted">Configure contact details, WhatsApp numbers, and per-page SEO metadata.</p>
@@ -1330,48 +865,6 @@ export function AdminClient() {
                 ))}
               </div>
             </div>
-          </div>
-        )}
-
-        {/* MESSAGES */}
-        {tab === "messages" && (
-          <div className="space-y-6">
-            <div>
-              <h1 className="font-serif text-3xl font-semibold text-ink">Contact Messages</h1>
-              <p className="mt-1 text-sm text-ink-muted">Messages submitted through the public Contact Us form.</p>
-            </div>
-            {data.contactMessages.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border-soft bg-white p-12 text-center text-sm text-ink-muted">
-                No contact messages yet.
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {data.contactMessages.map((msg) => (
-                  <div key={msg.id} className="rounded-2xl border border-border-soft bg-white p-5">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="font-bold text-ink">{msg.name} · <span className="text-xs font-normal text-ink-muted">{msg.phone}</span></p>
-                        <p className="text-xs font-semibold text-accent-dark">{msg.subject}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const updated = data.contactMessages.map((m) =>
-                            m.id === msg.id ? { ...m, status: "Replied" as const } : m
-                          );
-                          saveSection("contactMessages", updated, `Marked message from ${msg.name} as Replied.`);
-                        }}
-                        className="rounded-full border border-border-soft px-3 py-1 text-xs font-semibold"
-                      >
-                        {msg.status}
-                      </button>
-                    </div>
-                    <p className="mt-3 text-sm text-ink-muted">{msg.message}</p>
-                    <p className="mt-2 text-[10px] text-ink-muted">{formatDateTime(msg.createdAt)}</p>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         )}
       </main>

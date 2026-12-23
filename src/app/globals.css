@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Gilda+Display&family=Public+Sans:wght@400;500;600;700&family=Urbanist:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
-@theme inline {
+@theme {
   --color-ink: #141516;
   --color-ink-muted: #525152;
   --color-surface: #fdf0e7;
@@ -20,11 +20,11 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #f7d9c6;
+  background-color: var(--color-accent-soft);
 }
 
 body {
-  background: linear-gradient(180deg, #f7d9c6 0px, #fbe7da 280px, #fdf0e7 100%);
+  background: linear-gradient(180deg, var(--color-accent-soft) 0px, var(--color-surface-alt) 280px, var(--color-surface) 100%);
   color: var(--color-ink);
   font-family: "Public Sans", system-ui, -apple-system, sans-serif;
   font-size: 15px;

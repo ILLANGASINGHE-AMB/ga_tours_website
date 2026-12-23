@@ -2,6 +2,42 @@ import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { readDb, writeDb, addActivity } from "@/lib/store";
 import type { Database } from "@/types/cms";
+import { z } from "zod";
+import { assetPath } from "@/lib/siteConfig";
+
+const str = (max: number) => z.string().trim().max(max);
+const vehiclesSchema = z.array(
+  z.object({
+    id: str(80).min(1),
+    slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80),
+    name: str(80).min(1),
+    shortName: str(60),
+    service: z.enum(["rent-a-car", "tourism", "wedding-and-events"]),
+    categoryLabel: str(60),
+    tagline: str(300),
+    description: str(3000),
+    startingPrice: str(60).optional(),
+    priceUnit: str(80).optional(),
+    availabilityNote: str(200),
+    featured: z.boolean(),
+    active: z.boolean(),
+    archived: z.boolean(),
+    image: assetPath,
+    galleryImages: z.array(assetPath).max(20),
+    features: z.array(str(120)).max(30),
+    specs: z.object({
+      capacity: str(60),
+      transmission: z.enum(["Automatic", "Manual", "CVT Hybrid"]),
+      fuelType: z.enum(["Petrol", "Diesel", "Hybrid"]),
+      luggage: str(60),
+      ac: str(60),
+      driverOption: str(60),
+      year: str(10),
+      color: str(40),
+    }),
+    order: z.number(),
+  })
+).refine((v) => new Set(v.map((x) => x.slug)).size === v.length && new Set(v.map((x) => x.id)).size === v.length, "Duplicate vehicle slug or id.");
 
 export const dynamic = "force-dynamic";
 
@@ -44,16 +80,24 @@ export async function PATCH(request: Request) {
       "testimonials",
       "gallery",
       "seo",
-      "bookings",
-      "contactMessages",
     ];
 
     if (!allowed.includes(body.section)) {
       return NextResponse.json({ error: "Invalid section key." }, { status: 400 });
     }
 
+    let value = body.value;
+    if (body.section === "vehicles") {
+      const parsed = vehiclesSchema.safeParse(value);
+      if (!parsed.success) {
+        const i = parsed.error.issues[0];
+        return NextResponse.json({ error: `vehicles.${i.path.join(".")}: ${i.message}` }, { status: 400 });
+      }
+      value = parsed.data;
+    }
+
     const db = readDb();
-    (db as unknown as Record<string, unknown>)[body.section] = body.value;
+    (db as unknown as Record<string, unknown>)[body.section] = value;
     addActivity(
       db,
       session.name,

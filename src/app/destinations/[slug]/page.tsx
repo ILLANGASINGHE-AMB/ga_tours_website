@@ -107,7 +107,7 @@ export default async function DestinationDetailPage({
 
             <div className="flex flex-wrap gap-3">
               <Link
-                href={`/book?service=tourism`}
+                href="/contact"
                 className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-forest"
               >
                 Plan This Trip

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CheckCircle2, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { VehicleCard } from "@/components/VehicleCard";
-import { BookingWizard } from "@/components/BookingWizard";
+import { InquiryCta } from "@/components/InquiryCta";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { getPublicData } from "@/lib/store";
 
@@ -91,10 +91,9 @@ export default function TourismPage() {
 
       <section className="bg-surface-alt py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <BookingWizard
-            service="tourism"
-            vehicles={data.vehicles}
-            whatsappFallback={data.settings.whatsappTourism}
+          <InquiryCta
+            whatsapp={data.settings.whatsappTourism || data.settings.whatsappDefault}
+            subject="a tour or transfer"
           />
         </div>
       </section>

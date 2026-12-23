@@ -1,5 +1,6 @@
 import { hashPassword } from "@/lib/auth";
 import type { Database } from "@/types/cms";
+import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 
 export function createSeedDatabase(): Database {
   const now = new Date().toISOString();
@@ -45,9 +46,9 @@ export function createSeedDatabase(): Database {
         { label: "Customer Rating", value: "4.9 / 5" },
       ],
       privacyPolicy:
-        "GA Tours respects your privacy and handles all personal and identity documentation with strict care.\n\n1. Information We Collect\nWhen you submit a rental, tourism, or event booking inquiry, we collect your name, contact number, email address, trip or event details, and—for Rent a Car requests only—copies of your National Identity Card (NIC) or passport where required for verification.\n\n2. How We Store Identity Documents\nUploaded identity documents are stored in a private, access-controlled server directory separate from all public website assets and image galleries. They are never indexed by search engines or shared with third parties.\n\n3. Purpose & Retention\nWe collect identity documents strictly to verify rental eligibility and safeguard our vehicles. Documents are retained only for the duration of the active inquiry/rental and a limited administrative window, after which they are securely deleted.\n\n4. Customer Rights\nYou may request access to, correction of, or deletion of your personal records by contacting our office at bookings@gatours.lk.",
+        "GA Tours respects your privacy and handles your personal information with care.\n\n1. Information We Collect\nWhen you contact us, send an inquiry, or leave feedback through this website or WhatsApp, we collect your name, contact number, email address, and the details you choose to share about your trip, rental, or event.\n\n2. How We Use It\nWe use this information only to respond to your inquiry, prepare quotations, and improve our service. We do not sell your information or share it with third parties. We do not collect identity documents through this website.\n\n3. Retention\nMessages are kept only as long as needed to handle your inquiry and for a limited administrative period afterwards.\n\n4. Customer Rights\nYou may request access to, correction of, or deletion of your personal records by contacting our office at bookings@gatours.lk.",
       termsAndConditions:
-        "These terms outline the general conditions for booking requests submitted through the GA Tours website.\n\n1. Inquiry-Based Booking\nSubmitting a form creates a booking inquiry with a unique reference number. A booking is only confirmed once our team reviews availability, shares pricing or a quotation, and confirms with you directly.\n\n2. Rent a Car Eligibility\nHirers must provide a valid driving license (or recognized international permit for visitors) and NIC/passport verification prior to vehicle handover. Security deposit terms are communicated clearly before confirmation.\n\n3. Tourism & Event Hires\nWedding and event hire quotations are tailored to event duration, route, and special arrangements such as floral ribbon styling or multiple pickup stops.\n\n4. Cancellations & Rescheduling\nPlease notify us as early as possible via WhatsApp or telephone to modify dates or cancel a confirmed booking.\n\n5. Vehicle Care\nCustomers are expected to operate rental vehicles safely, observe local traffic laws, and return vehicles in clean, undamaged condition.",
+        "These terms outline the general conditions for inquiries and hires arranged through GA Tours.\n\n1. Inquiry-Based Booking\nContacting us through the website or WhatsApp is an inquiry only. A booking is confirmed once our team checks availability, shares pricing or a quotation, and confirms with you directly.\n\n2. Rent a Car Eligibility\nHirers must provide a valid driving license (or recognized international permit for visitors) and NIC/passport verification in person or as agreed with our team prior to vehicle handover. Security deposit terms are communicated clearly before confirmation.\n\n3. Tourism & Event Hires\nWedding and event hire quotations are tailored to event duration, route, and special arrangements such as floral ribbon styling or multiple pickup stops.\n\n4. Cancellations & Rescheduling\nPlease notify us as early as possible via WhatsApp or telephone to modify dates or cancel a confirmed booking.\n\n5. Vehicle Care\nCustomers are expected to operate rental vehicles safely, observe local traffic laws, and return vehicles in clean, undamaged condition.",
     },
     hero: {
       eyebrow: "Sri Lanka · Rental, Tourism & Events",
@@ -85,7 +86,7 @@ export function createSeedDatabase(): Database {
         highlights: [
           "Two inspected Suzuki Wagon R units available",
           "Automatic transmission & cold air conditioning",
-          "Simple 5-step mobile booking & private ID upload",
+          "Quick WhatsApp inquiry & fast confirmation",
           "Transparent rental terms & flexible pickup times",
         ],
         useCases: [
@@ -186,7 +187,7 @@ export function createSeedDatabase(): Database {
       {
         id: "why-4",
         title: "Private Data Handling",
-        description: "Customer ID documents are stored privately for authorized verification only—never public.",
+        description: "Your personal details are used only to answer your inquiry and are never shared or sold.",
         icon: "shield",
         order: 4,
       },
@@ -446,25 +447,16 @@ export function createSeedDatabase(): Database {
         service: "rent-a-car",
         question: "What documents are required to rent a Suzuki Wagon R?",
         answer:
-          "You will need a valid driving license, your National Identity Card (NIC) or passport (front and back copies uploaded privately via our form where required), a contactable phone number, and your residential address.",
+          "You will need a valid driving license, your National Identity Card (NIC) or passport (copies are checked with our team before handover), a contactable phone number, and your residential address.",
         order: 1,
-        visible: true,
-      },
-      {
-        id: "faq-2",
-        service: "rent-a-car",
-        question: "Are my uploaded ID copies kept private?",
-        answer:
-          "Yes. Identity documents are saved in a private, access-controlled directory separate from our public website and gallery. Only authorized administrators can access them for verification.",
-        order: 2,
         visible: true,
       },
       {
         id: "faq-3",
         service: "rent-a-car",
-        question: "Does submitting the form immediately confirm my booking?",
+        question: "Does sending an inquiry immediately confirm my booking?",
         answer:
-          "Submitting the form saves your booking inquiry, assigns a reference number, and opens WhatsApp with your preformatted details. After you press Send on WhatsApp, our team confirms availability and final terms.",
+          "No. An inquiry through WhatsApp, phone, or email is a request only. Our team confirms availability, pricing, and final terms with you directly before your booking is confirmed.",
         order: 3,
         visible: true,
       },
@@ -489,9 +481,9 @@ export function createSeedDatabase(): Database {
       {
         id: "faq-6",
         service: "general",
-        question: "Will WhatsApp automatically send my message and files?",
+        question: "Will WhatsApp automatically send my message?",
         answer:
-          "No. Opening WhatsApp prefills your booking summary text so you can review it before pressing Send. Any uploaded files are already securely stored in our system with your booking reference.",
+          "No. Opening WhatsApp prefills a short inquiry so you can review it before pressing Send.",
         order: 6,
         visible: true,
       },
@@ -619,7 +611,7 @@ export function createSeedDatabase(): Database {
         path: "/rent-a-car",
         title: "Rent a Car in Sri Lanka | Suzuki Wagon R Self-Drive — GA Tours",
         description:
-          "Request clean, fuel-efficient Suzuki Wagon R self-drive rentals with fast mobile booking and private ID document handling.",
+          "Request clean, fuel-efficient Suzuki Wagon R self-drive rentals with fast WhatsApp inquiry and confirmation.",
         canonicalUrl: "https://gatours.lk/rent-a-car",
         ogImage: "/images/suzuki-wagon-r-01.jpg",
         indexable: true,
@@ -670,15 +662,6 @@ export function createSeedDatabase(): Database {
         indexable: true,
       },
       {
-        path: "/book",
-        title: "Book a Journey | GA Tours Sri Lanka",
-        description:
-          "Request a self-drive rental, private Sri Lanka tour, or wedding & event vehicle with GA Tours.",
-        canonicalUrl: "https://gatours.lk/book",
-        ogImage: "/images/hero-sri-lanka.jpg",
-        indexable: true,
-      },
-      {
         path: "/gallery",
         title: "Gallery | Vehicles, Tours & Events — GA Tours",
         description:
@@ -700,115 +683,22 @@ export function createSeedDatabase(): Database {
         path: "/contact",
         title: "Contact Us | GA Tours Sri Lanka",
         description:
-          "Reach GA Tours by phone, WhatsApp, email, or inquiry form for vehicle rentals, airport transfers, and wedding quotations.",
+          "Reach GA Tours by phone, WhatsApp, or email for vehicle rentals, airport transfers, and wedding quotations.",
         canonicalUrl: "https://gatours.lk/contact",
         ogImage: "/images/hero-sri-lanka.jpg",
         indexable: true,
       },
     ],
-    bookings: [
-      {
-        id: "bk-sample-1",
-        reference: "VR-2026-001",
-        service: "rent-a-car",
-        vehicleId: "veh-wagon-r-01",
-        vehicleName: "Suzuki Wagon R 01",
-        status: "Confirmed",
-        customerName: "Nimal Bandara",
-        customerPhone: "077 456 8921",
-        customerEmail: "nimal.b@example.com",
-        customerAddress: "No. 18, Nawala Road, Rajagiriya",
-        nicOrPassport: "199214502134",
-        pickupDate: "2026-12-25",
-        pickupTime: "09:00",
-        returnDate: "2026-12-28",
-        returnTime: "18:00",
-        pickupLocation: "Colombo 03 Office",
-        returnLocation: "Colombo 03 Office",
-        notes: "Weekend family visit to Negombo.",
-        documentConsent: true,
-        documents: [],
-        internalNotes: [
-          {
-            id: "note-1",
-            author: "GA Tours Administrator",
-            content: "Confirmed availability and shared security deposit details via WhatsApp.",
-            createdAt: "2026-12-19T10:30:00.000Z",
-          },
-        ],
-        createdAt: "2026-12-19T08:15:00.000Z",
-        updatedAt: "2026-12-19T10:30:00.000Z",
-      },
-      {
-        id: "bk-sample-2",
-        reference: "TR-2026-002",
-        service: "tourism",
-        vehicleId: "veh-toyota-hiace",
-        vehicleName: "Toyota HiAce",
-        status: "Quotation Sent",
-        customerName: "Sophia Müller",
-        customerPhone: "+49 170 5550192",
-        customerEmail: "sophia.muller@example.com",
-        pickupDate: "2027-01-04",
-        pickupTime: "07:30",
-        returnDate: "2027-01-09",
-        pickupLocation: "Bandaranaike International Airport (CMB)",
-        destination: "Kandy → Nuwara Eliya → Ella → Galle",
-        passengerCount: "6",
-        tripType: "Multi-Day Island Tour",
-        notes: "Family of 6 with 5 suitcases. Would appreciate scenic tea estate stops.",
-        documents: [],
-        internalNotes: [
-          {
-            id: "note-2",
-            author: "GA Tours Administrator",
-            content: "Sent 6-day HiAce private tour quotation including driver & fuel.",
-            createdAt: "2026-12-20T15:00:00.000Z",
-          },
-        ],
-        createdAt: "2026-12-20T12:10:00.000Z",
-        updatedAt: "2026-12-20T15:00:00.000Z",
-      },
-      {
-        id: "bk-sample-3",
-        reference: "EV-2026-003",
-        service: "wedding-and-events",
-        vehicleId: "veh-mercedes-benz",
-        vehicleName: "Mercedes-Benz Sedan",
-        status: "New",
-        customerName: "Kavindi Silva",
-        customerPhone: "071 889 4410",
-        customerEmail: "kavindi.s@example.com",
-        pickupDate: "2027-02-14",
-        eventType: "Wedding Ceremony",
-        eventLocation: "Galle Face Hotel, Colombo",
-        pickupLocation: "Mount Lavinia Residence",
-        duration: "8 Hours (6:30 AM – 2:30 PM)",
-        notes: "Ivory silk ribbon styling preferred. Please include photography stop along Marine Drive.",
-        documents: [],
-        internalNotes: [],
-        createdAt: "2026-12-21T05:30:00.000Z",
-        updatedAt: now,
-      },
-    ],
-    contactMessages: [],
     activityLogs: [
       {
         id: "act-1",
         actor: "System",
         action: "Seed Initialized",
         entity: "CMS & Fleet",
-        detail: "Initialized GA Tours database with 6 vehicles, editable CMS sections, and sample inquiries.",
+        detail: "Initialized GA Tours database with 6 vehicles and editable CMS sections.",
         createdAt: "2026-12-19T08:00:00.000Z",
       },
-      {
-        id: "act-2",
-        actor: "GA Tours Administrator",
-        action: "Status Updated",
-        entity: "VR-2026-001",
-        detail: "Updated Nimal Bandara booking from New to Confirmed.",
-        createdAt: "2026-12-19T10:30:00.000Z",
-      },
     ],
+    siteConfig: createDefaultSiteConfigState(),
   };
 }

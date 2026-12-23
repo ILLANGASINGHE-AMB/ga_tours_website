@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Phone, Mail, MapPin, Clock, MessageCircle, ExternalLink } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
-import { ContactForm } from "@/components/ContactForm";
 import { getPublicData } from "@/lib/store";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
@@ -98,23 +97,20 @@ export default function ContactPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <ContactForm />
+          <div className="overflow-hidden rounded-3xl border border-border-soft bg-white shadow-sm lg:h-full">
+            {settings.mapEmbedUrl ? (
+              <iframe
+                title="GA Tours Location Map"
+                src={settings.mapEmbedUrl}
+                className="h-[340px] w-full border-0 lg:h-full lg:min-h-[420px]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            ) : null}
+          </div>
           </div>
         </div>
-
-        {/* Map Embed */}
-        {settings.mapEmbedUrl && (
-          <div className="mt-12 overflow-hidden rounded-3xl border border-border-soft bg-white shadow-sm">
-            <iframe
-              title="GA Tours Location Map"
-              src={settings.mapEmbedUrl}
-              className="h-[340px] w-full border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
-          </div>
-        )}
       </section>
     </PublicShell>
   );

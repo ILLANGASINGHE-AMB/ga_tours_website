@@ -52,7 +52,7 @@
 }
 .ga-nav > * { position: relative; z-index: 1; }
 .ga-nav svg { flex: none; stroke-width: 1.65; }
-.ga-nav :is(button, a):focus-visible { outline: 2px solid #9d5533; outline-offset: 4px; }
+.ga-nav :is(button, a):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
 .ga-nav button { cursor: pointer; }
 .ga-nav.is-solid {
   box-shadow:

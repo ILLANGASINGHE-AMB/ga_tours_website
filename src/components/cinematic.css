@@ -1,6 +1,6 @@
-html:has(.ga-cinematic) { background: #f7d9c6; }
+html:has(.ga-cinematic) { background: var(--color-accent-soft); }
 .ga-cinematic {
-  --peach: #f7d9c6;
+  --peach: var(--color-accent-soft);
   --ink: #1d1a1c;
   --muted: #5c5156;
   --light-muted: #8a7f83;
@@ -11,12 +11,12 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
   width: 100%;
   min-height: 100vh;
   overflow-x: clip;
-  background: linear-gradient(#f7d9c6 115vh, #fbe7da 175vh, #fdf0e7 100%);
+  background: linear-gradient(var(--color-accent-soft) 115vh, var(--color-surface-alt) 175vh, var(--color-surface) 100%);
   color: var(--ink);
   font-family: "Urbanist", Arial, sans-serif;
 }
 .ga-cinematic :is(h1,h2,p) { margin: 0; font-family: inherit; }
-.ga-cinematic :is(button,a):focus-visible { outline: 2px solid #9d5533; outline-offset: 4px; }
+.ga-cinematic :is(button,a):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
 .ga-cinematic button { cursor: pointer; }
 .ga-cinematic button:disabled { cursor: default; }
 .ga-cinematic svg { flex: none; stroke-width: 1.65; }
@@ -105,7 +105,7 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
   }
 }
 
-.ga-hero-fade { position: absolute; z-index: 8; inset: auto 0 0; height: 22%; background: linear-gradient(transparent,rgba(247,217,198,.28) 52%,rgba(247,217,198,.82) 86%,#f7d9c6); }
+.ga-hero-fade { position: absolute; z-index: 8; inset: auto 0 0; height: 22%; background: linear-gradient(transparent,rgba(247,217,198,.28) 52%,rgba(247,217,198,.82) 86%,var(--color-accent-soft)); }
 .ga-rail {
   --large: clamp(82px, 9.6vw, 152px); --small: clamp(40px, 4.4vw, 72px); --gap: max(8px, .72vw);
   --centre: calc(var(--large) / 2 + var(--above) * (var(--small) + var(--gap)));
@@ -192,7 +192,7 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
 }
 .ga-dropdown-portal button { cursor: pointer; }
 .ga-dropdown-portal button:disabled { cursor: default; }
-.ga-dropdown-portal button:focus-visible { outline: 2px solid #9d5533; outline-offset: 2px; }
+.ga-dropdown-portal button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .ga-dropdown-portal svg { flex: none; stroke-width: 1.65; }
 
 .ga-sheet-backdrop {
@@ -250,7 +250,7 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
   font-size: 15px;
   transition: background .18s ease;
 }
-.ga-service-pop button:hover,.ga-service-pop button[aria-pressed=true] { background: #fbe7da; }
+.ga-service-pop button:hover,.ga-service-pop button[aria-pressed=true] { background: var(--color-surface-alt); }
 
 .ga-stats-bar {
   position: absolute;
@@ -367,7 +367,7 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
 .ga-send:hover { transform: scale(1.1) rotate(-8deg); }
 .ga-calendar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .ga-calendar-head button { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
-.ga-calendar-head button:hover:not(:disabled) { background: #fbe7da; }
+.ga-calendar-head button:hover:not(:disabled) { background: var(--color-surface-alt); }
 .ga-calendar-head button:disabled,.ga-days button:disabled,.ga-stepper button:disabled { opacity: .3; }
 .ga-calendar-head svg { width: 17px; }
 .ga-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); text-align: center; font-size: 14px; gap: 2px; }
@@ -375,20 +375,20 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
 .ga-days > span { color: var(--muted); }
 .ga-days button { border-radius: 7px; }
 .ga-days button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #9d7365; }
-.ga-days button.is-between { background: #fbe7da; border-radius: 0; }
+.ga-days button.is-between { background: var(--color-surface-alt); border-radius: 0; }
 .ga-days button.is-selected { background: #1d1a1c; color: white; }
 .ga-passengers > div,.ga-booking-passengers { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ga-passengers > div + div { margin-top: 12px; }
 .ga-passengers small,.ga-trip-dates small,.ga-spec-grid small { display: block; color: var(--muted); }
 .ga-stepper { display: flex; align-items: center; gap: 8px; }
 .ga-stepper button { width: 31px; height: 31px; border-radius: 50%; border: 1px solid #c2b4b7; display: grid; place-items: center; }
-.ga-stepper button:hover:not(:disabled) { background: #fbe7da; }
+.ga-stepper button:hover:not(:disabled) { background: var(--color-surface-alt); }
 .ga-stepper svg { width: 14px; height: 14px; }
 .ga-stepper output { min-width: 20px; text-align: center; }
 
 .ga-destinations-wrap {
   min-height: auto;
-  background: linear-gradient(#e2dedd, #f7d9c6 120px, #fdf0e7 calc(100% - 72px), #faf9f7);
+  background: linear-gradient(#e2dedd, var(--color-accent-soft) 120px, var(--color-surface) calc(100% - 72px), #faf9f7);
 }
 .ga-fleet { position: relative; z-index: 10; padding: clamp(44px,6vw,86px) var(--gutter) clamp(60px,8vw,120px); scroll-margin-top: 74px; }
 .ga-section-heading {
@@ -427,7 +427,7 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
 .ga-location svg { width: 12px; height: 12px; }
 .ga-stars { color: #f7c325; letter-spacing: 1.1px; }
 
-.ga-detail { position: fixed; z-index: 40; inset: 0; padding-top: 74px; overflow: auto; overscroll-behavior: contain; background: linear-gradient(#f7d9c6 290px,white 290px); animation: ga-fade .55s both; }
+.ga-detail { position: fixed; z-index: 40; inset: 0; padding-top: 74px; overflow: auto; overscroll-behavior: contain; background: linear-gradient(var(--color-accent-soft) 290px,white 290px); animation: ga-fade .55s both; }
 .ga-detail.is-closing { animation: ga-detail-out .55s both; }
 @keyframes ga-detail-out { to { opacity: 0; } }
 .ga-detail-inner { padding: 24px var(--gutter) 80px; }
@@ -543,7 +543,7 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
   }
   .ga-hero-fade {
     height: 20%;
-    background: linear-gradient(transparent, rgba(247,217,198,.25) 50%, rgba(247,217,198,.82) 85%, #f7d9c6);
+    background: linear-gradient(transparent, rgba(247,217,198,.25) 50%, rgba(247,217,198,.82) 85%, var(--color-accent-soft));
   }
   .ga-connector {
     display: none;
