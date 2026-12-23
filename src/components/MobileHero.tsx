@@ -1,8 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import type { HeroSlide } from "./CinematicLanding";
 import { HeroStatsBar } from "./HeroStatsBar";
 import styles from "./MobileHero.module.css";
@@ -38,46 +36,47 @@ export function MobileHero({
   }
 
   return (
-    <div
-      className={styles.root}
+    <section
+      className={styles.hero}
+      aria-label="GA Tours services and fleet"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* 1. Full-width 16:9 photo stage — matches source ratio so zero cars are cropped */}
-      <section
-        className={styles.hero}
-        aria-label="GA Tours services and fleet"
-      >
-        <div className={styles.mediaFrame}>
-          {slides.map((slide, index) => {
-            const isActive = index === active;
-            return (
-              <img
-                key={slide.title}
-                src={slide.image}
-                alt={isActive ? slide.mobileTitle : ""}
-                aria-hidden={!isActive}
-                className={`${styles.photo} ${isActive ? styles.photoActive : ""}`}
-                fetchPriority={index === 0 ? "high" : "low"}
-                draggable={false}
-              />
-            );
-          })}
-        </div>
+      {/* Full-bleed 3:4 portrait photos matching the uploaded mobile assets */}
+      {slides.map((slide, index) => {
+        const isActive = index === active;
+        return (
+          <img
+            key={slide.title}
+            src={slide.mobileImage}
+            alt={isActive ? slide.mobileTitle : ""}
+            aria-hidden={!isActive}
+            className={`${styles.photo} ${isActive ? styles.photoActive : ""}`}
+            fetchPriority={index === 0 ? "high" : "low"}
+            draggable={false}
+          />
+        );
+      })}
 
-        <div className={styles.copy}>
-          <div key={current.title} className={styles.copyInner}>
-            <p className={styles.subtitle}>{current.subtitle}</p>
-            <h1 className={styles.title}>{current.mobileTitle}</h1>
-            <p className={styles.description}>{current.description}</p>
-          </div>
+      <div className={styles.topScrim} aria-hidden="true" />
+      <div className={styles.bottomScrim} aria-hidden="true" />
 
-          <div className={styles.actions}>
-            <Link href={current.href} className={styles.cta}>
-              <span>{current.ctaLabel}</span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+      {/* Top-left display title over sky — mirrors desktop .ga-title */}
+      <div key={`title-${current.title}`} className={styles.titleWrap}>
+        <h1 className={styles.title} aria-label={current.title}>
+          {current.lines.map((line) => (
+            <span key={line} className={styles.titleLine}>
+              {line}
+            </span>
+          ))}
+        </h1>
+      </div>
 
+      {/* Bottom stack: subtitle + description + dots + frosted glass stats bar */}
+      <div className={styles.bottomStack}>
+        <div key={`copy-${current.title}`} className={styles.caption}>
+          <div className={styles.captionTop}>
+            <h2 className={styles.subtitle}>{current.subtitle}</h2>
             {slides.length > 1 && (
               <div
                 className={styles.dots}
@@ -101,13 +100,11 @@ export function MobileHero({
               </div>
             )}
           </div>
+          <p className={styles.description}>{current.description}</p>
         </div>
-      </section>
 
-      {/* 2. Warm ivory 2x2 statistics strip */}
-      <div className={styles.statsStrip}>
-        <HeroStatsBar className={styles.statsGrid} />
+        <HeroStatsBar className={styles.statsBar} />
       </div>
-    </div>
+    </section>
   );
 }

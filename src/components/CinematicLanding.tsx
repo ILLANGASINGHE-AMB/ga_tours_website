@@ -16,6 +16,7 @@ export interface HeroSlide {
   subtitle: string;
   description: string;
   image: string;
+  mobileImage: string;
   position: string;
   href: string;
   ctaLabel: string;
@@ -30,6 +31,7 @@ const slides: HeroSlide[] = [
     description:
       "Experience comfort, style, and reliability across Sri Lanka with our complete fleet at GA Tours.",
     image: "/images/home-hero/full-fleet.webp",
+    mobileImage: "/images/home-hero/mobile/full-fleet.webp",
     position: "62%",
     href: "/our-fleet",
     ctaLabel: "Explore Our Fleet",
@@ -42,6 +44,7 @@ const slides: HeroSlide[] = [
     description:
       "Explore ancient landmarks, lush mountains, and unforgettable coastal destinations with GA Tours.",
     image: "/images/home-hero/tourism.webp",
+    mobileImage: "/images/home-hero/mobile/tourism.webp",
     position: "60%",
     href: "/tourism",
     ctaLabel: "Explore Tourism",
@@ -54,6 +57,7 @@ const slides: HeroSlide[] = [
     description:
       "Elevate your wedding or VIP occasion with our chauffeur-driven Mercedes-Benz and Land Cruiser Prado.",
     image: "/images/home-hero/weddings-events.webp",
+    mobileImage: "/images/home-hero/mobile/weddings-events.webp",
     position: "60%",
     href: "/wedding-and-events",
     ctaLabel: "Wedding & Events",
@@ -66,6 +70,7 @@ const slides: HeroSlide[] = [
     description:
       "Enjoy smooth, fuel-efficient city rides and island getaways with flexible daily or weekly rentals.",
     image: "/images/home-hero/rent-a-car.webp",
+    mobileImage: "/images/home-hero/mobile/rent-a-car.webp",
     position: "60%",
     href: "/rent-a-car",
     ctaLabel: "Rent a Car",
