@@ -160,7 +160,7 @@ export function Footer({
         <div className={styles.statementBand}>
           <div>
             <p className={styles.prompt}>Ready for your next journey?</p>
-            <h2 className={styles.letsGo}>LET&apos;S GO.</h2>
+            <p className={styles.letsGo}>LET&apos;S GO.</p>
           </div>
 
           <div className={styles.ctaGroup}>
@@ -180,7 +180,7 @@ export function Footer({
         <div className={styles.navBand}>
           <div className={styles.columns}>
             <nav aria-label="Explore GA Tours">
-              <h3 className={styles.colHeading}>Explore</h3>
+              <p className={styles.colHeading}>Explore</p>
               <ul className={styles.list}>
                 {EXPLORE_LINKS.map((item) => (
                   <li key={item.href}>
@@ -193,7 +193,7 @@ export function Footer({
             </nav>
 
             <nav aria-label="Company links">
-              <h3 className={styles.colHeading}>Company</h3>
+              <p className={styles.colHeading}>Company</p>
               <ul className={styles.list}>
                 {COMPANY_LINKS.map((item) => (
                   <li key={item.href}>
@@ -206,7 +206,7 @@ export function Footer({
             </nav>
 
             <div>
-              <h3 className={styles.colHeading}>Contact</h3>
+              <p className={styles.colHeading}>Contact</p>
               <ul className={styles.list}>
                 <li>
                   <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className={styles.navLink}>

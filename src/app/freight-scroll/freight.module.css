@@ -248,7 +248,8 @@
   filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.65));
 }
 
-.feature h3 {
+.feature h3,
+.feature .featureHeading {
   margin: 0 0 calc(14 * var(--s));
   font: 700 max(23px, calc(32 * var(--s))) / 1.06 "Public Sans", system-ui, sans-serif;
   letter-spacing: -0.01em;
@@ -267,6 +268,7 @@
 }
 
 .feature h3 span,
+.feature .featureHeading span,
 .feature p span {
   display: block;
   white-space: nowrap;
@@ -609,7 +611,8 @@
     height: calc(36 * var(--s));
   }
 
-  .feature h3 {
+  .feature h3,
+.feature .featureHeading {
     font-size: clamp(19px, calc(22 * var(--s)), 28px);
     line-height: 1.12;
     margin-bottom: calc(12 * var(--s));
@@ -621,12 +624,14 @@
   }
 
   .feature h3 span,
+.feature .featureHeading span,
   .feature p span {
     display: inline;
     white-space: normal;
   }
 
   .feature h3 span + span::before,
+.feature .featureHeading span + span::before,
   .feature p span + span::before {
     content: " ";
   }

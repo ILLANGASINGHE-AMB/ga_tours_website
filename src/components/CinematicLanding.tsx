@@ -301,9 +301,9 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
     return <article key={entry.id} className={"ga-card" + (similar ? " is-revealed" : "")}
       style={{"--i":index%4,"--small-i":index%2} as CSSProperties}>
       <button type="button" className="ga-card-link" aria-label={"View " + entry.name} onClick={event => openDetail(entry.id,event.currentTarget)}>
-        <img src={entry.image} alt="" loading="lazy" />
+        <img src={entry.image} alt={`${entry.name}, ${entry.area} — Sri Lanka private tour destination`} loading="lazy" />
         <span className="ga-price">Explore</span>
-        <span className="ga-card-copy"><strong>{entry.name}</strong>
+        <span className="ga-card-copy"><span className="ga-card-title">{entry.name}</span>
           <span className="ga-location"><MapPin />{entry.area}</span>
         </span>
       </button>{heart(entry.id)}
@@ -339,18 +339,36 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
         <div className="ga-cinema">
           <div className="ga-slides">{slides.map((slide,index) =>
             <div key={index} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
-              <img className="ga-slide-ambient" src={slide.image} alt="" aria-hidden="true" />
-              <img className="ga-slide-photo" src={slide.image} alt="" style={{objectPosition:"center "+slide.position}}
+              <img className="ga-slide-ambient" src={slide.image} alt={`${slide.mobileTitle || slide.title} backdrop`} aria-hidden="true" />
+              <img className="ga-slide-photo" src={slide.image} alt={`${slide.mobileTitle || slide.title} — GA Tours Car Rental, Tours & Vehicle Hire Sri Lanka`} style={{objectPosition:"center "+slide.position}}
                 ref={node => { photos.current[index] = node; }} fetchPriority={index === 0 ? "high" : "low"} />
               <div className="ga-tint" />
             </div>)}</div>
-          <div className="ga-hero-titles">{slides.map((slide,index) =>
-              <h1 key={index} className={"ga-title ga-title-"+index} aria-label={slide.title} aria-hidden={titleIndex !== index}>{slide.lines.map((line,lineIndex) =>
-                <span className="ga-title-line" key={lineIndex}>{line.split(" ").map((word,wordIndex) =>
-                  <span className="ga-word-mask" key={wordIndex}><span style={{"--word":wordIndex+2*lineIndex} as CSSProperties}>{word}</span></span>)}</span>)}</h1>)}
+          <div className="ga-hero-titles">{slides.map((slide,index) => {
+            const inner = (
+              <>
+                {slide.lines.map((line,lineIndex) =>
+                  <span className="ga-title-line" key={lineIndex}>
+                    {line.split(" ").map((word,wordIndex) =>
+                      <span className="ga-word-mask" key={wordIndex}>
+                        <span style={{"--word":wordIndex+2*lineIndex} as CSSProperties}>{word}</span>{" "}
+                      </span>)}
+                    {lineIndex < slide.lines.length - 1 ? " " : ""}
+                  </span>)}
+                {index === 0 && (
+                  <span className="sr-only"> — Car Rental, Airport Transfers &amp; Wedding Vehicle Hire in Sri Lanka</span>
+                )}
+              </>
+            );
+            return index === 0 ? (
+              <h1 key={index} className={"ga-title ga-title-"+index} aria-hidden={titleIndex !== index}>{inner}</h1>
+            ) : (
+              <p key={index} className={"ga-title ga-title-"+index} aria-label={slide.title} aria-hidden={titleIndex !== index}>{inner}</p>
+            );
+          })}
             {caption >= 0 && (
               <div className="ga-caption" key={caption}>
-                <h2>{slides[caption].subtitle}</h2>
+                <p className="ga-caption-title">{slides[caption].subtitle}</p>
                 <p>{slides[caption].description}</p>
               </div>
             )}
@@ -374,31 +392,31 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
           <div className="ga-detail-columns">
             <div>
               <div className={"ga-main-photo" + (flying ? " is-flying" : "")} ref={mainPhoto}>
-                <img src={activePhoto.src} className={activePhoto.crop} alt={detail.name + " Â· " + activePhoto.label} />{heart(detail.id)}
+                <img src={activePhoto.src} className={activePhoto.crop} alt={`${detail.name} — ${activePhoto.label}`} />{heart(detail.id)}
               </div>
               <div className="ga-gallery ga-reveal">{gallery.map(({src,label,crop},index) =>
-                <button type="button" key={label} aria-label={"Show " + label.toLowerCase()} aria-pressed={photoIndex === index} onClick={() => setPhotoIndex(index)}><img src={src} className={crop} alt="" /></button>)}</div>
+                <button type="button" key={label} aria-label={"Show " + label.toLowerCase()} aria-pressed={photoIndex === index} onClick={() => setPhotoIndex(index)}><img src={src} className={crop} alt={`${detail.name} ${label}`} /></button>)}</div>
             </div>
             <div className="ga-detail-copy" key={detail.id}>
-              <div className="ga-reveal"><h1 id="ga-destination-name">{detail.name}</h1><p className="ga-provider"><MapPin size={16} />{detail.area}, Sri Lanka</p></div>
-              <div className="ga-about ga-reveal"><h2>About the Destination</h2><p>{detail.description}</p></div>
+              <div className="ga-reveal"><h2 id="ga-destination-name" className="ga-detail-heading">{detail.name}</h2><p className="ga-provider"><MapPin size={16} />{detail.area}, Sri Lanka</p></div>
+              <div className="ga-about ga-reveal"><h3>About the Destination</h3><p>{detail.description}</p></div>
               <div className="ga-booking ga-reveal" id="ga-booking">
-                <strong className="ga-quote">Plan Your Trip</strong>
+                <span className="ga-quote font-bold">Plan Your Trip</span>
                 <div className="ga-trip-dates">
-                  <div><small>Travel Date</small><strong>{shortDate(displayPickup)}</strong></div>
-                  <div><small>Return Date</small><strong>{shortDate(displayReturn)}</strong></div>
+                  <div><small>Travel Date</small><span className="font-bold">{shortDate(displayPickup)}</span></div>
+                  <div><small>Return Date</small><span className="font-bold">{shortDate(displayReturn)}</span></div>
                 </div>
                 <div className="ga-booking-passengers"><span>Passengers</span>
                   <Stepper label="passengers" value={passengers} min={1} change={n => {setPassengers(n);setPrepared(false);}} />
                 </div>
-                <button type="button" className={"ga-request" + (prepared ? " is-prepared" : "")} onClick={() => setPrepared(true)}>{prepared ? "Request Prepared âœ“" : "Request Trip"}</button>
+                <button type="button" className={"ga-request" + (prepared ? " is-prepared" : "")} onClick={() => setPrepared(true)}>{prepared ? "Request Prepared ✓" : "Request Trip"}</button>
               </div>
               <div className="ga-reviews ga-reveal">
-                <div><strong>Nearby Attractions</strong><p>{detail.nearby.join(" Â· ")}</p></div>
+                <div><span className="font-bold">Nearby Attractions</span><p>{detail.nearby.join(" / ")}</p></div>
               </div>
-              <div className="ga-specs ga-reveal"><h2>Travel Highlights</h2>
+              <div className="ga-specs ga-reveal"><h3>Travel Highlights</h3>
                 <div className="ga-spec-grid">{detail.highlights.map(highlight =>
-                  <div key={highlight}><Compass /><span><strong>{highlight}</strong></span></div>)}
+                  <div key={highlight}><Compass /><span><span className="ga-spec-text">{highlight}</span></span></div>)}
                 </div>
               </div>
             </div>
@@ -410,7 +428,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
           </section>
         </div>
       </div>
-      {flying && <div className="ga-flight" ref={flight} aria-hidden="true"><img src={detail.image} alt="" /></div>}
+      {flying && <div className="ga-flight" ref={flight} aria-hidden="true"><img src={detail.image} alt={detail.name} /></div>}
     </>}
   </div>
   <div className="isolate" inert={!!detail}>

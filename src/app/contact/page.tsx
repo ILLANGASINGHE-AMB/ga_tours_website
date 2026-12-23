@@ -8,11 +8,17 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/contact" || s.path === "/contact-us");
+  const title =
+    seo?.title ||
+    "Contact Us | Book Car Rental, Tours & Wedding Cars — GA Tours";
+  const description =
+    seo?.description ||
+    "Book a rental car, CMB airport pickup, private driver tour, van hire, or wedding car quotation in Sri Lanka via WhatsApp, phone, or email.";
   return {
-    title: seo?.title || "Contact Us | GA Tours",
-    description:
-      seo?.description ||
-      "Start a guided inquiry for Sri Lanka tours, vehicle rentals, or wedding and event transport with GA Tours.",
+    title,
+    description,
+    alternates: { canonical: "/contact" },
+    openGraph: { title, description, url: "/contact", type: "website" },
   };
 }
 

@@ -8,9 +8,17 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/gallery");
+  const title =
+    seo?.title ||
+    "Gallery | Rental Cars, Tour Vans & Wedding Fleet — GA Tours Sri Lanka";
+  const description =
+    seo?.description ||
+    "Browse photos of our Sri Lanka car rental vehicles, Toyota HiAce tourism vans, bridal wedding cars, and executive event fleet.";
   return {
-    title: seo?.title || "Gallery | GA Tours",
-    description: seo?.description,
+    title,
+    description,
+    alternates: { canonical: "/gallery" },
+    openGraph: { title, description, url: "/gallery", type: "website" },
   };
 }
 

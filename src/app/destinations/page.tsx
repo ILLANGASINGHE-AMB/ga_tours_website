@@ -10,11 +10,17 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/destinations");
+  const title =
+    seo?.title ||
+    "Sri Lanka Tour Destinations | Private Sightseeing — GA Tours";
+  const description =
+    seo?.description ||
+    "Explore Sigiriya, Ella, Kandy, Galle, Nuwara Eliya, Mirissa & Yala with private sightseeing tours, hotel transfers, and comfortable tourist vehicles across Sri Lanka.";
   return {
-    title: seo?.title || "Destinations | GA Tours",
-    description:
-      seo?.description ||
-      "Explore ancient landmarks, misty hill country, national parks, and coastal escapes across Sri Lanka with GA Tours.",
+    title,
+    description,
+    alternates: { canonical: "/destinations" },
+    openGraph: { title, description, url: "/destinations", type: "website" },
   };
 }
 

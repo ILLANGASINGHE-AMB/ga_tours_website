@@ -234,11 +234,11 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
                 <circle cx="17.5" cy="17" r="1.5" fill="#F9F9F9" stroke="none" />
               </g>
             </svg>
-            <h3>
+            <p className={styles.featureHeading}>
               {content.features[0].titleLines.map((line, i) => (
                 <span key={i}>{line}</span>
               ))}
-            </h3>
+            </p>
             <p>
               {content.features[0].descLines.map((line, i) => (
                 <span key={i}>{line}</span>
@@ -254,11 +254,11 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
                 <path d="M11.5 8h7a5 5 0 0 1 0 10h-3a5 5 0 0 0 0 10h7" />
               </g>
             </svg>
-            <h3>
+            <p className={styles.featureHeading}>
               {content.features[1].titleLines.map((line, i) => (
                 <span key={i}>{line}</span>
               ))}
-            </h3>
+            </p>
             <p>
               {content.features[1].descLines.map((line, i) => (
                 <span key={i}>{line}</span>
@@ -273,11 +273,11 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
                 <circle cx="23.5" cy="9.5" r="2.8" fill="#F9F9F9" stroke="none" />
               </g>
             </svg>
-            <h3>
+            <p className={styles.featureHeading}>
               {content.features[2].titleLines.map((line, i) => (
                 <span key={i}>{line}</span>
               ))}
-            </h3>
+            </p>
             <p>
               {content.features[2].descLines.map((line, i) => (
                 <span key={i}>{line}</span>
@@ -306,11 +306,11 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
                 strokeLinejoin="round"
               />
             </svg>
-            <h3>
+            <p className={styles.featureHeading}>
               {content.features[3].titleLines.map((line, i) => (
                 <span key={i}>{line}</span>
               ))}
-            </h3>
+            </p>
             <p>
               {content.features[3].descLines.map((line, i) => (
                 <span key={i}>{line}</span>
@@ -325,11 +325,11 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
                 <path d="M17 8l9 9-9 9" />
               </g>
             </svg>
-            <h3>
+            <p className={styles.featureHeading}>
               {content.features[4].titleLines.map((line, i) => (
                 <span key={i}>{line}</span>
               ))}
-            </h3>
+            </p>
             <p>
               {content.features[4].descLines.map((line, i) => (
                 <span key={i}>{line}</span>

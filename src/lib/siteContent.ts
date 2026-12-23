@@ -80,29 +80,29 @@ export const DEFAULT_FREIGHT: FreightContent = {
   servicesHeading: "Your plans.",
   servicesHeadingDim: "Our services.",
   servicesParagraph:
-    "Choose the service that suits your needs. From exploring Sri Lanka and renting a vehicle to celebrating special occasions, we're here for every journey.",
+    "Choose the service that fits your trip across Sri Lanka — from affordable car rental and van hire to private tours, airport transfers, and luxury wedding & event transportation.",
   serviceRows: [
     {
       title: "TOURISM",
-      subtitle: "Explore Sri Lanka",
+      subtitle: "Private Tours & Airport Transfers",
       description:
-        "Discover breathtaking landscapes, rich cultural heritage and unforgettable adventures. Experience the island through journeys designed around you.",
+        "Customized Sri Lanka tour packages, CMB airport pickup and drop-off, hotel transfers, and comfortable tourist van rental with an experienced private driver.",
       cta: "Explore Tours",
       href: "/tourism",
     },
     {
       title: "RENT A CAR",
-      subtitle: "Freedom to Explore",
+      subtitle: "Self-Drive & Chauffeur Hire",
       description:
-        "From everyday journeys to extraordinary road trips, find the right vehicle for your needs. Travel comfortably, conveniently and at your own pace.",
+        "Affordable daily, weekly, and monthly car rental Sri Lanka. Choose fuel-efficient Suzuki Wagon R, sedans, SUVs, and family vehicles ready for islandwide travel.",
       cta: "Browse Vehicles",
       href: "/rent-a-car",
     },
     {
       title: "WEDDINGS & EVENTS",
-      subtitle: "Make Every Moment Special",
+      subtitle: "Luxury Bridal & VIP Transport",
       description:
-        "From intimate weddings to grand celebrations, bring your vision to life with thoughtful planning, elegant details and memorable experiences.",
+        "Wedding car hire Sri Lanka with chauffeur-driven Mercedes-Benz and Toyota Prado vehicles, bridal party transport, corporate event transportation, and VIP transfers.",
       cta: "Explore Weddings & Events",
       href: "/wedding-and-events",
     },

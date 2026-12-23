@@ -16,16 +16,92 @@ export default async function HomePage() {
   const { settings, homepageSections, navigation, vehicles } = await getPublicData();
   const content = await getSiteContent();
   const services = content.services;
+  const siteUrl = "https://www.gatoursandrentacar.com";
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: settings.companyName,
-    description: settings.tagline,
-    telephone: settings.phone,
-    email: settings.email,
-    address: { "@type": "PostalAddress", streetAddress: settings.address, addressCountry: "LK" },
-    areaServed: settings.serviceArea,
-    openingHours: settings.businessHours,
+    "@graph": [
+      {
+        "@type": ["AutoRental", "TravelAgency", "LocalBusiness"],
+        "@id": `${siteUrl}/#business`,
+        name: "GA Tours and Rent a Car",
+        alternateName: settings.companyName,
+        description:
+          "Affordable car rental Sri Lanka, self-drive and chauffeur-driven vehicle hire, Toyota HiAce van rental, airport transfers, private tours, and luxury wedding and event transportation across Sri Lanka.",
+        url: siteUrl,
+        image: `${siteUrl}/images/home-hero/full-fleet.webp`,
+        logo: `${siteUrl}/images/ga-tours-logo.png`,
+        telephone: settings.phone,
+        email: settings.email,
+        sameAs: settings.facebookUrl ? [settings.facebookUrl] : undefined,
+        priceRange: "$$",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: settings.address,
+          addressLocality: "Ambalangoda",
+          addressRegion: "Southern Province",
+          addressCountry: "LK",
+        },
+        areaServed: [
+          { "@type": "Country", name: "Sri Lanka" },
+          "Ambalangoda",
+          "Galle",
+          "Colombo",
+          "Bandaranaike International Airport (CMB)",
+          "Kandy",
+          "Ella",
+          "Sigiriya",
+          "Nuwara Eliya",
+          "Mirissa",
+          "Yala",
+        ],
+        openingHours: "Mo-Su 06:00-22:00",
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Car Rental, Tourism & Event Transport Services in Sri Lanka",
+          itemListElement: [
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Rent a Car Sri Lanka",
+                description:
+                  "Daily, weekly, and monthly self-drive and chauffeur-driven car rental with Suzuki Wagon R, sedans, SUVs, and family vehicles.",
+                url: `${siteUrl}/rent-a-car`,
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Tourism Services, Private Tours & Airport Transfers Sri Lanka",
+                description:
+                  "Private sightseeing tours, customized tour packages, CMB airport pickup and drop-off, hotel transfers, and tourist van rental with driver.",
+                url: `${siteUrl}/tourism`,
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Wedding Car Hire & Event Transportation Sri Lanka",
+                description:
+                  "Luxury bridal car hire, Mercedes-Benz and Toyota Prado wedding cars, chauffeur service, corporate event transportation, and VIP transport.",
+                url: `${siteUrl}/wedding-and-events`,
+              },
+            },
+          ],
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        url: siteUrl,
+        name: "GA Tours and Rent a Car",
+        description:
+          "Car Rental Sri Lanka, Private Tours, Airport Transfers & Wedding Car Hire",
+        publisher: { "@id": `${siteUrl}/#business` },
+      },
+    ],
   };
 
   const showWhyChooseUs = homepageSections.some(item => item.id === "why-choose-us" && item.visible);

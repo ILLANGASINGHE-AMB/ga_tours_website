@@ -18,23 +18,90 @@ async function resolveSiteConfig(): Promise<{ config: SiteConfig; previewing: bo
   return { config: siteConfig.published, previewing: false };
 }
 
+const SITE_URL = "https://www.gatoursandrentacar.com";
+
+const SEO_KEYWORDS = [
+  "Car Rental Sri Lanka",
+  "Rent a Car Sri Lanka",
+  "Vehicle Hire Sri Lanka",
+  "Tourism Services Sri Lanka",
+  "Wedding Car Hire Sri Lanka",
+  "Airport Transfer Sri Lanka",
+  "Tourist Transportation Sri Lanka",
+  "Event Transportation Sri Lanka",
+  "Van Rental Sri Lanka",
+  "Private Tours Sri Lanka",
+  "Self Drive Car Rental Sri Lanka",
+  "Chauffeur Driven Car Rental Sri Lanka",
+  "Affordable Car Rental Sri Lanka",
+  "Luxury Wedding Cars Sri Lanka",
+  "Bridal Car Hire Sri Lanka",
+  "Toyota HiAce Van Rental Sri Lanka",
+  "Corporate Event Transportation Sri Lanka",
+  "VIP Transportation Sri Lanka",
+  "Private Driver Sri Lanka",
+  "Ambalangoda Rent a Car",
+  "Galle Car Rental",
+];
+
 export async function generateMetadata(): Promise<Metadata> {
   const db = await readDbCached();
   const { config } = await resolveSiteConfig();
   const homeSeo = db.seo.find((s) => s.path === "/");
+  const title =
+    homeSeo?.title ||
+    "Car Rental, Private Tours & Wedding Vehicle Hire in Sri Lanka | GA Tours";
+  const description =
+    homeSeo?.description ||
+    "GA Tours offers affordable car rental Sri Lanka, self-drive & chauffeur-driven vehicle hire, airport transfers, van rental, private tours, and luxury wedding & event transportation islandwide.";
+  const ogImage = homeSeo?.ogImage || "/images/home-hero/full-fleet.webp";
+
   return {
-    title: homeSeo?.title || `${db.settings.companyName} | ${db.settings.tagline}`,
-    description:
-      homeSeo?.description ||
-      "Vehicle rentals, tourism transport, and luxury wedding & event hires across Sri Lanka.",
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: title,
+      template: "%s",
+    },
+    description,
+    keywords: SEO_KEYWORDS,
+    alternates: {
+      canonical: "/",
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     verification: db.settings.searchConsoleVerification
       ? { google: db.settings.searchConsoleVerification }
       : undefined,
     openGraph: {
-      title: homeSeo?.title || db.settings.companyName,
-      description: homeSeo?.description || db.settings.tagline,
-      images: homeSeo?.ogImage ? [homeSeo.ogImage] : ["/images/hero-sri-lanka.jpg"],
+      title,
+      description,
+      url: SITE_URL,
+      siteName: "GA Tours and Rent a Car",
+      locale: "en_US",
+      images: [
+        {
+          url: ogImage,
+          width: 1920,
+          height: 1080,
+          alt: "GA Tours car rental, tourism van, and luxury wedding vehicle fleet in Sri Lanka",
+        },
+      ],
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
     },
     icons: {
       icon: config.branding.favicon,

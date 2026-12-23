@@ -10,9 +10,15 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/about" || s.path === "/about-us");
+  const title = seo?.title || "About GA Tours | Trusted Car Rental & Tourism Operator in Sri Lanka";
+  const description =
+    seo?.description ||
+    "Learn about GA Tours and Rent a Car in Ambalangoda & Galle — reliable car rental Sri Lanka, private driver tourism services, airport transfers, and luxury wedding & event transportation islandwide.";
   return {
-    title: seo?.title || "About Us | GA Tours",
-    description: seo?.description,
+    title,
+    description,
+    alternates: { canonical: "/about" },
+    openGraph: { title, description, url: "/about", type: "website" },
   };
 }
 

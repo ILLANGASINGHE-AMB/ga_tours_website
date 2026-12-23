@@ -55,7 +55,7 @@ export function MobileHero({
             <img
               key={slide.title}
               src={slide.mobileImage}
-              alt={isActive ? slide.mobileTitle : ""}
+              alt={`${slide.mobileTitle} — GA Tours Car Rental & Tours Sri Lanka`}
               aria-hidden={!isActive}
               className={`${styles.photo} ${isActive ? styles.photoActive : ""}`}
               fetchPriority={index === 0 ? "high" : "low"}
@@ -67,22 +67,23 @@ export function MobileHero({
         <div className={styles.topScrim} aria-hidden="true" />
         <div className={styles.bottomScrim} aria-hidden="true" />
 
-        {/* Top-left display title over sky — mirrors desktop .ga-title */}
+        {/* Top-left display title over sky — mirrors desktop .ga-title (keeps a single H1 per page) */}
         <div key={`title-${current.title}`} className={styles.titleWrap}>
-          <h1 className={styles.title} aria-label={current.title}>
-            {current.lines.map((line) => (
+          <p className={styles.title} aria-label={current.title}>
+            {current.lines.map((line, i) => (
               <span key={line} className={styles.titleLine}>
                 {line}
+                {i < current.lines.length - 1 ? " " : ""}
               </span>
             ))}
-          </h1>
+          </p>
         </div>
 
         {/* Bottom caption & slide dots over stone driveway */}
         <div className={styles.bottomStack}>
           <div key={`copy-${current.title}`} className={styles.caption}>
             <div className={styles.captionTop}>
-              <h2 className={styles.subtitle}>{current.subtitle}</h2>
+              <p className={styles.subtitle}>{current.subtitle}</p>
               {slides.length > 1 && (
                 <div
                   className={styles.dots}

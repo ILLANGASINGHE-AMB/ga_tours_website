@@ -99,9 +99,9 @@ export function HeroStatsBar({
           className="ga-stat-item"
           style={{ "--stat-i": index } as CSSProperties}
         >
-          <strong className="ga-stat-value">
+          <span className="ga-stat-value font-bold">
             {formatStatValue(item, values[index] ?? 0)}
-          </strong>
+          </span>
           <span className="ga-stat-caption">{item.caption}</span>
         </div>
       ))}

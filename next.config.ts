@@ -1,6 +1,7 @@
 ﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Lets a second dev/build run (e.g. automated checks) use its own build folder so it never
   // overwrites the .next folder your running dev server depends on.
   distDir: process.env.NEXT_DIST_DIR || ".next",
