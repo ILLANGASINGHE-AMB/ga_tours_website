@@ -1,13 +1,16 @@
-import { Phone } from "lucide-react";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Phone, X } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 function cleanTelHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
-function FacebookGlyph() {
+function FacebookGlyph({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path
         fill="#FFFFFF"
         d="M13.5 22v-8.2h2.75l.42-3.2H13.5V8.56c0-.93.26-1.56 1.59-1.56h1.7V4.14A22.7 22.7 0 0 0 14.32 4c-2.45 0-4.12 1.49-4.12 4.24v2.36H7.44v3.2h2.76V22h3.3z"
@@ -16,40 +19,22 @@ function FacebookGlyph() {
   );
 }
 
-function GmailGlyph() {
+function GmailGlyph({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-      <path
-        fill="#EA4335"
-        d="M4.5 6.8L12 12.4l7.5-5.6v2.1L12 14.5 4.5 8.9z"
-      />
-      <path
-        fill="#4285F4"
-        d="M3 7.6v10.2c0 .7.6 1.2 1.2 1.2H6v-7.7L3 9V7.6z"
-      />
-      <path
-        fill="#34A853"
-        d="M21 7.6v10.2c0 .7-.6 1.2-1.2 1.2H18v-7.7L21 9V7.6z"
-      />
-      <path
-        fill="#FBBC04"
-        d="M18 11.3V7.9l2.1-1.6c.5-.4 1.2 0 1.2.6V9L18 11.3z"
-      />
-      <path
-        fill="#C5221F"
-        d="M6 11.3V7.9L3.9 6.3c-.5-.4-1.2 0-1.2.6V9L6 11.3z"
-      />
-      <path
-        fill="#EA4335"
-        d="M6 7.9l6 4.5 6-4.5v3.4l-6 4.5-6-4.5V7.9z"
-      />
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path fill="#EA4335" d="M4.5 6.8L12 12.4l7.5-5.6v2.1L12 14.5 4.5 8.9z" />
+      <path fill="#4285F4" d="M3 7.6v10.2c0 .7.6 1.2 1.2 1.2H6v-7.7L3 9V7.6z" />
+      <path fill="#34A853" d="M21 7.6v10.2c0 .7-.6 1.2-1.2 1.2H18v-7.7L21 9V7.6z" />
+      <path fill="#FBBC04" d="M18 11.3V7.9l2.1-1.6c.5-.4 1.2 0 1.2.6V9L18 11.3z" />
+      <path fill="#C5221F" d="M6 11.3V7.9L3.9 6.3c-.5-.4-1.2 0-1.2.6V9L6 11.3z" />
+      <path fill="#EA4335" d="M6 7.9l6 4.5 6-4.5v3.4l-6 4.5-6-4.5V7.9z" />
     </svg>
   );
 }
 
-function WhatsAppGlyph() {
+function WhatsAppGlyph({ className = "h-6 w-6" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path
         fill="#11181c"
         fillRule="evenodd"
@@ -73,64 +58,118 @@ export function FloatingWhatsApp({
   email?: string;
   facebookUrl?: string;
 }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
   const waHref = buildWhatsAppUrl(
     phone,
     `Hello ${companyName}, I would like to inquire about vehicle availability and pricing.`
   );
 
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(e: PointerEvent) {
+      if (!containerRef.current?.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   const btnBase =
-    "inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full shadow-lg transition duration-200 hover:scale-105 active:scale-95";
+    "inline-flex h-11 w-11 items-center justify-center rounded-full shadow-md transition duration-200 hover:scale-105 active:scale-95";
 
   return (
     <div
-      className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] right-[max(14px,env(safe-area-inset-right))] sm:bottom-5 sm:right-5 z-40 flex flex-col items-center gap-2.5"
+      ref={containerRef}
+      className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] right-[max(12px,env(safe-area-inset-right))] sm:bottom-5 sm:right-5 z-40 flex flex-col items-center gap-2"
       aria-label="Quick contact actions"
     >
-      {facebookUrl && (
+      {/* Always visible on desktop; expands upward on mobile when toggled */}
+      <div
+        className={`flex flex-col items-center gap-2 transition-all duration-200 ease-out origin-bottom sm:opacity-100 sm:scale-100 sm:translate-y-0 sm:pointer-events-auto ${
+          open
+            ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 scale-90 translate-y-2 pointer-events-none hidden sm:flex"
+        }`}
+      >
+        {facebookUrl && (
+          <a
+            href={facebookUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Visit our Facebook page"
+            title="Facebook"
+            onClick={() => setOpen(false)}
+            className={`${btnBase} bg-[#1877F2] text-white shadow-[#1877F2]/25`}
+          >
+            <FacebookGlyph className="h-[18px] w-[18px]" />
+          </a>
+        )}
+
+        {email && (
+          <a
+            href={`mailto:${email}`}
+            aria-label={`Email us at ${email}`}
+            title={`Email: ${email}`}
+            onClick={() => setOpen(false)}
+            className={`${btnBase} border border-black/10 bg-white text-[#1d2926] shadow-black/15`}
+          >
+            <GmailGlyph className="h-[18px] w-[18px]" />
+          </a>
+        )}
+
         <a
-          href={facebookUrl}
+          href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Visit our Facebook page"
-          title="Facebook"
-          className={`${btnBase} bg-[#1877F2] text-white shadow-[#1877F2]/30`}
+          aria-label="Chat with us on WhatsApp"
+          title="WhatsApp"
+          onClick={() => setOpen(false)}
+          className={`${btnBase} bg-[#25D366] text-[#11181c] shadow-[#25D366]/30 hover:brightness-105`}
         >
-          <FacebookGlyph />
+          <WhatsAppGlyph className="h-[22px] w-[22px]" />
         </a>
-      )}
 
-      {email && (
-        <a
-          href={`mailto:${email}`}
-          aria-label={`Email us at ${email}`}
-          title={`Email: ${email}`}
-          className={`${btnBase} border border-black/10 bg-white text-[#1d2926] shadow-black/15`}
-        >
-          <GmailGlyph />
-        </a>
-      )}
+        {callPhone && (
+          <a
+            href={cleanTelHref(callPhone)}
+            aria-label={`Call us at ${callPhone}`}
+            title={`Call: ${callPhone}`}
+            onClick={() => setOpen(false)}
+            className={`${btnBase} border border-black/10 bg-[#eff1ee] text-[#1d2926] shadow-black/15 hover:bg-white`}
+          >
+            <Phone className="h-[18px] w-[18px] fill-current stroke-[1.75]" />
+          </a>
+        )}
+      </div>
 
-      <a
-        href={waHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat with us on WhatsApp"
-        title="WhatsApp"
-        className={`${btnBase} bg-[#25D366] text-[#11181c] shadow-[#25D366]/35 hover:brightness-105`}
+      {/* Mobile-only compact toggle button so the screen stays uncluttered */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={open ? "Close quick contact menu" : "Open quick contact menu"}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`sm:hidden inline-flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition duration-200 active:scale-95 ${
+          open
+            ? "bg-[#1d1a1c] text-white shadow-black/25"
+            : "bg-[#25D366] text-[#11181c] shadow-[#25D366]/35"
+        }`}
       >
-        <WhatsAppGlyph />
-      </a>
-
-      {callPhone && (
-        <a
-          href={cleanTelHref(callPhone)}
-          aria-label={`Call us at ${callPhone}`}
-          title={`Call: ${callPhone}`}
-          className={`${btnBase} border border-black/10 bg-[#eff1ee] text-[#1d2926] shadow-black/20 hover:bg-white`}
-        >
-          <Phone className="h-5 w-5 fill-current stroke-[1.75]" />
-        </a>
-      )}
+        {open ? (
+          <X className="h-5 w-5" strokeWidth={2.2} />
+        ) : (
+          <WhatsAppGlyph className="h-6 w-6" />
+        )}
+      </button>
     </div>
   );
 }
