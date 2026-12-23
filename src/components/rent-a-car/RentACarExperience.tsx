@@ -11,12 +11,8 @@ import {
 } from "lucide-react";
 import type { FAQItem, ServiceContent, Vehicle } from "@/types/cms";
 import { GuidedRentalReservation } from "./GuidedRentalReservation";
+import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./RentACar.module.css";
-
-const CUTOUT_BY_SLUG: Record<string, string> = {
-  "suzuki-wagon-r-01": "/images/vehicles/suzuki-wagon-r-01.png",
-  "suzuki-wagon-r-02": "/images/vehicles/suzuki-wagon-r-02.png",
-};
 
 const SWATCH_BY_COLOR: Record<string, string> = {
   "Pearl White": "#f7f5ef",
@@ -116,13 +112,15 @@ export function RentACarExperience({
   faqs: FAQItem[];
   whatsappFallback: string;
 }) {
+  const cutout = useCutout();
+  const siteImg = useSiteImage();
   const cutoutMap = useMemo(() => {
     const map: Record<string, string> = {};
     for (const v of vehicles) {
-      map[v.id] = CUTOUT_BY_SLUG[v.slug] || v.image;
+      map[v.id] = cutout(v.slug, v.image);
     }
     return map;
-  }, [vehicles]);
+  }, [vehicles, cutout]);
 
   // Preload both vehicle cutouts for zero-flicker switching
   useEffect(() => {
@@ -726,7 +724,7 @@ export function RentACarExperience({
         <div className={`${styles.container} ${styles.storyGrid}`}>
           <div className={styles.storyMedia}>
             <img
-              src="/images/suzuki-wagon-r-01.jpg"
+              src={siteImg("rentWagon1")}
               alt="Pearl White Suzuki Wagon R prepared for city and island travel"
               className={styles.storyImg}
               loading="lazy"
@@ -769,7 +767,7 @@ export function RentACarExperience({
         >
           <div className={styles.storyMedia}>
             <img
-              src="/images/suzuki-wagon-r-02.jpg"
+              src={siteImg("rentWagon2")}
               alt="Silver Metallic Suzuki Wagon R for flexible self-drive travel"
               className={styles.storyImg}
               loading="lazy"
@@ -809,7 +807,7 @@ export function RentACarExperience({
         <div className={`${styles.container} ${styles.storyGrid}`}>
           <div className={styles.storyMedia}>
             <img
-              src="/images/home-hero/rent-a-car.webp"
+              src={siteImg("rentHero")}
               alt="GA Tours rental fleet ready for handover"
               className={styles.storyImg}
               loading="lazy"

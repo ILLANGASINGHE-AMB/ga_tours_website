@@ -4,16 +4,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ServiceSlug, Vehicle } from "@/types/cms";
 import { formatServiceName } from "@/lib/utils";
+import { useCutout } from "@/components/SiteImagesProvider";
 import styles from "./VehicleDetailExperience.module.css";
-
-const CUTOUT_BY_SLUG: Record<string, string> = {
-  "suzuki-wagon-r-01": "/images/vehicles/suzuki-wagon-r-01.png",
-  "suzuki-wagon-r-02": "/images/vehicles/suzuki-wagon-r-02.png",
-  "toyota-hiace": "/images/vehicles/toyota-hiace.png",
-  "toyota-aqua": "/images/vehicles/toyota-aqua.png",
-  "mercedes-benz-sedan": "/images/vehicles/mercedes-benz-sedan.png",
-  "toyota-prado": "/images/vehicles/toyota-prado.png",
-};
 
 const DISPLAY_META_BY_SLUG: Record<
   string,
@@ -40,10 +32,6 @@ function getDisplayMeta(vehicle: Vehicle) {
   };
 }
 
-function getCutoutSrc(vehicle: Vehicle): string {
-  return CUTOUT_BY_SLUG[vehicle.slug] || vehicle.image;
-}
-
 export function VehicleDetailExperience({
   service,
   vehicle,
@@ -56,7 +44,8 @@ export function VehicleDetailExperience({
   whatsappUrl: string;
 }) {
   const displayMeta = getDisplayMeta(vehicle);
-  const cutoutSrc = getCutoutSrc(vehicle);
+  const cutout = useCutout();
+  const cutoutSrc = cutout(vehicle.slug, vehicle.image);
   const encodedId = encodeURIComponent(vehicle.id);
 
   const priceLine = vehicle.startingPrice
@@ -236,7 +225,7 @@ export function VehicleDetailExperience({
                 >
                   <div className={styles.relatedImgWrap}>
                     <img
-                      src={getCutoutSrc(rel)}
+                      src={cutout(rel.slug, rel.image)}
                       alt={rel.name}
                       className={styles.relatedImg}
                       loading="lazy"

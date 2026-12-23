@@ -9,6 +9,7 @@ import { ServiceMarquee } from "@/components/ServiceMarquee";
 import { WhyGaToursScroll } from "@/components/WhyGaToursScroll";
 import { getPublicData } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
+import { resolveSiteImage } from "@/lib/siteImages";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export default async function HomePage() {
   const content = await getSiteContent();
   const services = content.services;
   const siteUrl = "https://www.gatoursandrentacar.com";
+  const absoluteUrl = (p: string) => (p.startsWith("/") ? siteUrl + p : p);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -28,8 +30,8 @@ export default async function HomePage() {
         description:
           "Affordable car rental Sri Lanka, self-drive and chauffeur-driven vehicle hire, Toyota HiAce van rental, airport transfers, private tours, and luxury wedding and event transportation across Sri Lanka.",
         url: siteUrl,
-        image: `${siteUrl}/images/home-hero/full-fleet.webp`,
-        logo: `${siteUrl}/images/ga-tours-logo.png`,
+        image: absoluteUrl(resolveSiteImage(content.images, "shareImage")),
+        logo: absoluteUrl(resolveSiteImage(content.images, "footerLogo")),
         telephone: settings.phone,
         email: settings.email,
         sameAs: settings.facebookUrl ? [settings.facebookUrl] : undefined,

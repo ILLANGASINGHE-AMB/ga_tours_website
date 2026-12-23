@@ -23,8 +23,9 @@ import {
   labelCls,
   uploadImages,
 } from "@/components/admin/shared";
+import { SiteImagesPanel } from "@/components/admin/SiteImagesPanel";
 
-type Section = "home" | "hero" | "nav" | "highlights" | "story" | "services" | "destinations" | "moments" | "about";
+type Section = "images" | "home" | "hero" | "nav" | "highlights" | "story" | "services" | "destinations" | "moments" | "about";
 const SECTIONS: { id: Section; label: string }[] = [
   { id: "home", label: "Home page" },
   { id: "hero", label: "Hero" },
@@ -35,6 +36,7 @@ const SECTIONS: { id: Section; label: string }[] = [
   { id: "destinations", label: "Destinations" },
   { id: "moments", label: "Moments" },
   { id: "about", label: "About page" },
+  { id: "images", label: "Site images" },
 ];
 const CATEGORIES: GalleryCategory[] = ["Vehicles", "Tourism", "Weddings", "Events", "Company"];
 const PLACEHOLDER = "/images/hero-sri-lanka.jpg";
@@ -119,7 +121,7 @@ export function ContentEditor() {
         <div className="min-w-0">
           <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">Pages &amp; Sections</h1>
           <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">
-            Edit text and photos for the home page, services, destinations, Moments and About. Changes stay in a draft until you publish.
+            Edit text and photos for the home page, services, destinations, Moments and About, plus logos, vehicle cutouts and page pictures under Site images. Changes stay in a draft until you publish.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -160,6 +162,13 @@ export function ContentEditor() {
           >{s.label}</button>
         ))}
       </div>
+
+      {section === "images" && (
+        <SiteImagesPanel
+          images={form.images ?? {}}
+          onChange={(key, url) => update((d) => { d.images = { ...(d.images ?? {}) }; if (url) d.images[key] = url; else delete d.images[key]; })}
+        />
+      )}
 
       {section === "home" && (
         <div className="space-y-4">

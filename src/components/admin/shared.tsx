@@ -23,9 +23,11 @@ async function shrink(file: File): Promise<File> {
     canvas.width = Math.round(bmp.width * scale);
     canvas.height = Math.round(bmp.height * scale);
     canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.86));
-    if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+    // PNG/WebP may have a transparent background (vehicle cutouts, logos): keep it by shrinking to WebP, never JPEG.
+    const type = file.type === "image/jpeg" ? "image/jpeg" : "image/webp";
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, type, 0.88));
+    if (!blob || blob.type !== type || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + (type === "image/jpeg" ? ".jpg" : ".webp"), { type });
   } catch {
     return file;
   }
@@ -46,11 +48,14 @@ export function ImageField({
   value,
   onChange,
   aspect = "aspect-[4/3]",
+  contain = false,
 }: {
   label: string;
   value: string;
   onChange: (url: string) => void;
   aspect?: string;
+  /** Show the whole picture (logos, transparent cutouts) instead of cropping it to fill. */
+  contain?: boolean;
 }) {
   const { notify } = useAdminUi();
   const ref = useRef<HTMLInputElement>(null);
@@ -75,7 +80,7 @@ export function ImageField({
       <span className={labelCls}>{label}</span>
       <div className="flex items-center gap-3">
         <div className={cn("w-28 shrink-0 overflow-hidden rounded-xl bg-surface-alt", aspect)}>
-          {value && <img src={value} alt="" className="h-full w-full object-cover" />}
+          {value && <img src={value} alt="" className={cn("h-full w-full", contain ? "object-contain" : "object-cover")} />}
         </div>
         <div className="min-w-0 flex-1">
           <button

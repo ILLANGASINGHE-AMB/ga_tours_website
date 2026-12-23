@@ -7,6 +7,9 @@ import { themeCss, PREVIEW_COOKIE } from "@/lib/siteConfig";
 import type { SiteConfig } from "@/types/cms";
 import { LoadingSplash } from "@/components/LoadingSplash";
 import { ScrollRevealObserver } from "@/components/ScrollRevealObserver";
+import { SiteImagesProvider } from "@/components/SiteImagesProvider";
+import { getSiteContent } from "@/lib/content";
+import { resolveSiteImage } from "@/lib/siteImages";
 
 /** Published config for visitors; the draft only for a signed-in admin who turned preview on. */
 async function resolveSiteConfig(): Promise<{ config: SiteConfig; previewing: boolean }> {
@@ -54,7 +57,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     homeSeo?.description ||
     "GA Tours offers affordable car rental Sri Lanka, self-drive & chauffeur-driven vehicle hire, airport transfers, van rental, private tours, and luxury wedding & event transportation islandwide.";
-  const ogImage = homeSeo?.ogImage || "/images/home-hero/full-fleet.webp";
+  const { images } = await getSiteContent();
+  const ogImage = homeSeo?.ogImage || resolveSiteImage(images, "shareImage");
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -117,10 +121,12 @@ export default async function RootLayout({
 }>) {
   const db = await readDbCached();
   const { config, previewing } = await resolveSiteConfig();
+  const { images } = await getSiteContent();
+  const cloud = resolveSiteImage(images, "cloudBank");
   return (
     <html lang="en">
       <head>
-        <style dangerouslySetInnerHTML={{ __html: themeCss(config) }} />
+        <style dangerouslySetInnerHTML={{ __html: themeCss(config) + `:root{--ga-cloud-bank:url(${JSON.stringify(cloud)})}` }} />
       </head>
       <body className="min-h-screen flex flex-col bg-surface font-sans text-ink antialiased">
         {previewing && (
@@ -130,7 +136,7 @@ export default async function RootLayout({
         )}
         <LoadingSplash companyName={db.settings.companyName} splash={config.splash} />
         <ScrollRevealObserver />
-        {children}
+        <SiteImagesProvider images={images}>{children}</SiteImagesProvider>
       </body>
     </html>
   );

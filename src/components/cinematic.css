@@ -81,7 +81,7 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
 .ga-cloud-front { animation: ga-cloud-drift 26s ease-in-out infinite alternate; }
 .ga-cloud-back { opacity: .85; animation: ga-cloud-back 34s ease-in-out infinite alternate; }
 .ga-cloud-texture {
-  --cloud-image: url('/images/ga-cloud-bank.webp');
+  --cloud-image: var(--ga-cloud-bank, url('/images/ga-cloud-bank.webp'));
   --cloud-edge: linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.3) 15%,black 38%);
   position: absolute;
   inset: 0;

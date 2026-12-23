@@ -73,7 +73,7 @@
   position: absolute;
   left: -14%;
   width: 128%;
-  background-image: url('/images/ga-cloud-bank.webp');
+  background-image: var(--ga-cloud-bank, url('/images/ga-cloud-bank.webp'));
   background-repeat: repeat-x;
   background-size: 76% 100%;
   mix-blend-mode: screen;

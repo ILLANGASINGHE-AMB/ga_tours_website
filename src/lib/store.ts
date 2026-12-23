@@ -20,6 +20,7 @@ function migrate(parsed: Database): Database {
       if (!sl.mobileImage) sl.mobileImage = sl.image;
     }
     if (!v.nav) v.nav = structuredClone(DEFAULT_NAV);
+    if (!v.images) v.images = {};
   }
   return parsed;
 }

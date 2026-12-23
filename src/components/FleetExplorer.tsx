@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ServiceSlug, Vehicle } from "@/types/cms";
+import { useCutout } from "@/components/SiteImagesProvider";
 import styles from "./FleetExplorer.module.css";
 
 type FleetFilter = "all" | ServiceSlug;
@@ -14,15 +15,6 @@ const FILTERS: readonly { label: string; value: FleetFilter }[] = [
   { label: "Tourism", value: "tourism" },
   { label: "Weddings & Events", value: "wedding-and-events" },
 ];
-
-const CUTOUT_BY_SLUG: Record<string, string> = {
-  "suzuki-wagon-r-01": "/images/vehicles/suzuki-wagon-r-01.png",
-  "suzuki-wagon-r-02": "/images/vehicles/suzuki-wagon-r-02.png",
-  "toyota-hiace": "/images/vehicles/toyota-hiace.png",
-  "toyota-aqua": "/images/vehicles/toyota-aqua.png",
-  "mercedes-benz-sedan": "/images/vehicles/mercedes-benz-sedan.png",
-  "toyota-prado": "/images/vehicles/toyota-prado.png",
-};
 
 const DISPLAY_META_BY_SLUG: Record<
   string,
@@ -82,6 +74,7 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
   const enterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTransitioning = phase !== "idle";
 
+  const cutout = useCutout();
   const filtered = useMemo(() => {
     if (filter === "all") return vehicles;
     return vehicles.filter((v) => v.service === filter);
@@ -90,12 +83,12 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
   // Preload transparent cutout images to avoid blinking during carousel switches.
   useEffect(() => {
     vehicles.forEach((v) => {
-      const src = CUTOUT_BY_SLUG[v.slug] || v.image;
+      const src = cutout(v.slug, v.image);
       const img = new window.Image();
       img.decoding = "async";
       img.src = src;
     });
-  }, [vehicles]);
+  }, [vehicles, cutout]);
 
   useEffect(() => {
     return () => {
@@ -187,7 +180,7 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
   }
 
   const displayMeta = getVehicleDisplayMeta(activeVehicle);
-  const activeCutout = CUTOUT_BY_SLUG[activeVehicle.slug] || activeVehicle.image;
+  const activeCutout = cutout(activeVehicle.slug, activeVehicle.image);
   const action = getVehicleAction(activeVehicle);
   const detailHref = `/${activeVehicle.service}/${activeVehicle.slug}`;
   const priceText = activeVehicle.startingPrice
@@ -360,7 +353,7 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
           >
             {filtered.map((vehicle, idx) => {
               const isSelected = idx === safeIndex;
-              const thumbSrc = CUTOUT_BY_SLUG[vehicle.slug] || vehicle.image;
+              const thumbSrc = cutout(vehicle.slug, vehicle.image);
               return (
                 <button
                   key={vehicle.id}

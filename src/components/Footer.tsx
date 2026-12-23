@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
 import type { NavigationItem, ServiceContent, SiteSettings } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import { useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./Footer.module.css";
 
 const EXPLORE_LINKS = [
@@ -102,6 +103,7 @@ export function Footer({
   navItems?: NavigationItem[];
   services?: ServiceContent[];
 }) {
+  const img = useSiteImage();
   const logoRef = useRef<HTMLDivElement>(null);
   const [logoVisible, setLogoVisible] = useState(false);
 
@@ -249,7 +251,7 @@ export function Footer({
           >
             <Link href="/" aria-label={`${settings.companyName} home`} className={styles.logoLink}>
               <Image
-                src="/images/ga-tours-logo.png"
+                src={img("footerLogo")}
                 alt={`${settings.companyName} official logo`}
                 width={1774}
                 height={887}

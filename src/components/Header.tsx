@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ChevronDown, Menu, UserRound } from "lucide-react";
 import type { NavContent } from "@/types/cms";
+import { useSiteImage } from "@/components/SiteImagesProvider";
 import "./site-navigation.css";
 
 const DEFAULT_SERVICES = [
@@ -30,6 +31,7 @@ export function Header({ nav, services = DEFAULT_SERVICES, inquireLabel = "Inqui
   solid?: boolean;
   onHome?: () => void;
 }) {
+  const img = useSiteImage();
   const [menu, setMenu] = useState<MenuName | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -74,7 +76,7 @@ export function Header({ nav, services = DEFAULT_SERVICES, inquireLabel = "Inqui
       <div className="ga-nav-start">
         <Link className="ga-wordmark" href="/" onClick={event => follow(event, onHome)}>
           <img
-            src="/images/ga-tours-logo-header.png"
+            src={img("headerLogo")}
             alt="GA Tours"
             width={512}
             height={194}

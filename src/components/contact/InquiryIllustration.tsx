@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ILLUSTRATION_META, type IllustrationKey } from "./inquiryConfig";
+import { useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./GuidedInquiry.module.css";
 
 const ALL_KEYS = Object.keys(ILLUSTRATION_META) as IllustrationKey[];
@@ -13,6 +14,7 @@ export function InquiryIllustration({
   activeKey: IllustrationKey;
   compact?: boolean;
 }) {
+  const img = useSiteImage();
   const [displayedKey, setDisplayedKey] = useState<IllustrationKey>(activeKey);
   const meta = ILLUSTRATION_META[displayedKey];
 
@@ -33,7 +35,7 @@ export function InquiryIllustration({
           return (
             <img
               key={key}
-              src={item.src}
+              src={img(`contact-${key}`) || item.src}
               alt={isActive ? item.alt : ""}
               aria-hidden={!isActive}
               loading={key === "service" ? "eager" : "lazy"}

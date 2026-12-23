@@ -327,6 +327,8 @@ export interface SiteContent {
   why: WhyContent;
   hero: HomeHeroContent;
   nav: NavContent;
+  /** Admin picture choices for fixed spots (logos, cutouts, page illustrations…), keyed as in lib/siteImages.ts. */
+  images?: Record<string, string>;
 }
 
 export interface SiteContentState {

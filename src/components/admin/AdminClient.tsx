@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { useAdminUi } from "@/components/admin/AdminUi";
+import { useSiteImage } from "@/components/SiteImagesProvider";
 import { ChangePasswordButton } from "@/components/admin/ChangePassword";
 import { FleetEditor } from "@/components/admin/FleetEditor";
 import { ContentEditor } from "@/components/admin/ContentEditor";
@@ -59,6 +60,7 @@ export function AdminClient() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [barHidden, setBarHidden] = useState(false);
   const { notify, confirmDelete } = useAdminUi();
+  const siteImg = useSiteImage();
 
   // Login state
   const [email, setEmail] = useState("");
@@ -167,7 +169,7 @@ export function AdminClient() {
         <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
           <div className="mb-6">
             <img
-              src="/images/ga-tours-logo.png"
+              src={siteImg("adminLogo")}
               alt="GA Tours logo"
               className="h-12 w-auto object-contain"
             />
@@ -296,14 +298,14 @@ export function AdminClient() {
           {/* desktop: logo block */}
           <div className="hidden lg:flex lg:flex-col lg:items-start lg:gap-1.5">
             <div className="inline-block rounded-xl bg-white px-2.5 py-1.5">
-              <img src="/images/ga-tours-logo.png" alt="GA Tours logo" className="h-8 w-auto object-contain" />
+              <img src={siteImg("adminLogo")} alt="GA Tours logo" className="h-8 w-auto object-contain" />
             </div>
             <p className="text-[10px] uppercase leading-tight tracking-wider text-white/60">CMS Admin · {adminName}</p>
           </div>
           {/* mobile: small logo + label */}
           <div className="flex items-center gap-2.5 lg:hidden">
             <div className="inline-block rounded-md bg-white px-1.5 py-0.5">
-              <img src="/images/ga-tours-logo.png" alt="GA Tours logo" className="h-6 w-auto object-contain" />
+              <img src={siteImg("adminLogo")} alt="GA Tours logo" className="h-6 w-auto object-contain" />
             </div>
             <p className="text-[10px] uppercase tracking-wider text-white/60">CMS Admin</p>
           </div>
@@ -340,7 +342,7 @@ export function AdminClient() {
         >
           <div className="flex items-center gap-3 px-4 pt-4 lg:hidden">
             <div className="inline-block rounded-lg bg-white px-2 py-1">
-              <img src="/images/ga-tours-logo.png" alt="GA Tours logo" className="h-6 w-auto object-contain" />
+              <img src={siteImg("adminLogo")} alt="GA Tours logo" className="h-6 w-auto object-contain" />
             </div>
             <p className="text-[10px] uppercase tracking-wider text-white/60">CMS Admin</p>
           </div>

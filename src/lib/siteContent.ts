@@ -2,6 +2,7 @@ import { z } from "zod";
 import { DEFAULT_DESTINATIONS } from "@/lib/destinations";
 import { GALLERY_COLLECTIONS } from "@/lib/galleryCollections";
 import { assetPath } from "@/lib/siteConfig";
+import { SITE_IMAGE_KEYS } from "@/lib/siteImages";
 import type {
   FreightContent,
   HomeHeroContent,
@@ -164,6 +165,7 @@ export function createDefaultSiteContent(
     why: structuredClone(DEFAULT_WHY),
     hero: structuredClone(DEFAULT_HERO),
     nav: structuredClone(DEFAULT_NAV),
+    images: {},
     aboutPage: {
       eyebrow: "Our Story",
       headline: settings.aboutHeadline,
@@ -197,6 +199,10 @@ const category = z.enum(["Vehicles", "Tourism", "Weddings", "Events", "Company"]
 const list = (max: number, n: number) => z.array(t(max).min(1)).max(n);
 
 export const siteContentSchema = z.object({
+  images: z
+    .record(z.string().max(60), assetPath)
+    .refine((r) => Object.keys(r).every((k) => SITE_IMAGE_KEYS.has(k)), "Unknown picture slot.")
+    .optional(),
   home: z.object({
     exploreHeading: t(60).min(1),
     exploreViewAllLabel: t(30),

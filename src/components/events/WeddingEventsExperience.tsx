@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { FAQItem, Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "../tourism/Tourism.module.css";
 
 interface EventHeroCopy {
@@ -33,7 +34,7 @@ const EVENT_HERO_BY_SLUG: Record<string, EventHeroCopy> = {
     description:
       "Make your special day unforgettable with timeless luxury, exceptional comfort and professional chauffeur service.",
     specs: ["3–4 Passengers", "Automatic", "Petrol"],
-    cutout: "/images/vehicles/mercedes-benz-sedan.png",
+    cutout: "",
   },
   "toyota-prado": {
     manufacturer: "TOYOTA",
@@ -42,7 +43,7 @@ const EVENT_HERO_BY_SLUG: Record<string, EventHeroCopy> = {
     description:
       "Experience premium comfort and a commanding presence for weddings, VIP journeys and exclusive events.",
     specs: ["6 Passengers", "Automatic", "Diesel"],
-    cutout: "/images/vehicles/toyota-prado.png",
+    cutout: "",
   },
 };
 
@@ -50,32 +51,26 @@ const EVENT_OCCASIONS = [
   {
     title: "Wedding Car Hire",
     description: "A memorable arrival for your most important day.",
-    image: "/images/mercedes-benz-sedan.jpg",
   },
   {
     title: "Bridal Transport",
     description: "Comfortable and elegant transportation for the bride.",
-    image: "/images/home-hero/weddings-events.webp",
   },
   {
     title: "Photography Transport",
     description: "Beautiful vehicles for wedding and engagement photoshoots.",
-    image: "/images/toyota-prado.jpg",
   },
   {
     title: "Corporate Events",
     description: "Professional transportation for business occasions.",
-    image: "/images/home-hero/full-fleet.webp",
   },
   {
     title: "VIP Transport",
     description: "Discreet and comfortable executive travel.",
-    image: "/images/destinations/hero/galle-fort.webp",
   },
   {
     title: "Special Occasions",
     description: "Luxury transportation for celebrations and anniversaries.",
-    image: "/images/destinations/destinations/mirissa-beach.webp",
   },
 ] as const;
 
@@ -104,14 +99,16 @@ export function WeddingEventsExperience({
   faqs: FAQItem[];
   whatsappFallback: string;
 }) {
+  const cutout = useCutout();
+  const siteImg = useSiteImage();
   // Preload transparent cutouts
   useEffect(() => {
     vehicles.forEach((v) => {
-      const src = EVENT_HERO_BY_SLUG[v.slug]?.cutout || v.image;
+      const src = cutout(v.slug, v.image);
       const img = new window.Image();
       img.src = src;
     });
-  }, [vehicles]);
+  }, [vehicles, cutout]);
 
   // Sequential single-vehicle carousel (zero overlap, rapid-click safe)
   const [activeIndex, setActiveIndex] = useState(0);
@@ -171,14 +168,15 @@ export function WeddingEventsExperience({
   );
 
   function getVehicleCopy(v: Vehicle): EventHeroCopy {
+    const copy = EVENT_HERO_BY_SLUG[v.slug];
     return (
-      EVENT_HERO_BY_SLUG[v.slug] || {
+      copy ? { ...copy, cutout: cutout(v.slug, v.image) } : {
         manufacturer: v.name.split(" ")[0]?.toUpperCase() || "GA TOURS",
         backdropWord: v.shortName.toUpperCase(),
         headline: v.name,
         description: v.tagline,
         specs: [v.specs.capacity, v.specs.transmission, v.specs.fuelType],
-        cutout: v.image,
+        cutout: cutout(v.slug, v.image),
       }
     );
   }
@@ -508,11 +506,11 @@ export function WeddingEventsExperience({
         </div>
 
         <div ref={galleryRailRef} className={styles.galleryRail}>
-          {EVENT_OCCASIONS.map((occasion) => (
+          {EVENT_OCCASIONS.map((occasion, occasionIndex) => (
             <article key={occasion.title} className={styles.destCard}>
               <div className={styles.destImageWrap}>
                 <Image
-                  src={occasion.image}
+                  src={siteImg(`eventOccasion${occasionIndex + 1}`)}
                   alt={occasion.title}
                   fill
                   sizes="(max-width: 767px) 82vw, 350px"

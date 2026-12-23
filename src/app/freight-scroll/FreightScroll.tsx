@@ -4,12 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
 import type { FreightContent } from "@/types/cms";
+import { useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./freight.module.css";
 
-const POSTER_SRC = "/images/sri-lanka-train-poster.webp";
-const VIDEO_HD = "/videos/sri-lanka-train-aerial.mp4";
-const VIDEO_SD = "/videos/sri-lanka-train-aerial-720p.mp4";
-const VIDEO_MOBILE = "/videos/sri-lanka-train-aerial-mobile.mp4";
 
 const CLIMB = 0.62;
 
@@ -24,6 +21,11 @@ type RecorderWindow = Window & {
 };
 
 export default function FreightScroll({ content }: { content: FreightContent }) {
+  const img = useSiteImage();
+  const POSTER_SRC = img("trainPoster");
+  const VIDEO_HD = img("trainVideoHd");
+  const VIDEO_SD = img("trainVideoSd");
+  const VIDEO_MOBILE = img("trainVideoMobile");
   preload(POSTER_SRC, { as: "image", fetchPriority: "high" });
 
   const trackRef = useRef<HTMLDivElement>(null);

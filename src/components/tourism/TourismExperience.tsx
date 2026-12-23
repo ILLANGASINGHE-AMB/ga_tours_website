@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { FAQItem, Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./Tourism.module.css";
 
 interface HeroVehicleCopy {
@@ -31,7 +32,7 @@ const HERO_COPY_BY_SLUG: Record<string, HeroVehicleCopy> = {
     headline: "Explore Sri Lanka Together",
     description:
       "Comfortable private transport for families, groups and island-wide adventures.",
-    cutout: "/images/vehicles/toyota-hiace.png",
+    cutout: "",
   },
   "toyota-aqua": {
     manufacturer: "TOYOTA",
@@ -39,7 +40,7 @@ const HERO_COPY_BY_SLUG: Record<string, HeroVehicleCopy> = {
     headline: "Discover Sri Lanka in Comfort",
     description:
       "Efficient and comfortable private transport for couples, small groups and airport transfers.",
-    cutout: "/images/vehicles/toyota-aqua.png",
+    cutout: "",
   },
 };
 
@@ -49,42 +50,36 @@ const TOURISM_SERVICES = [
     tripType: "Airport Transfer",
     description:
       "Punctual meet-and-greet pickups and drop-offs at Bandaranaike International Airport (CMB), day or night.",
-    image: "/images/toyota-aqua.jpg",
   },
   {
     title: "Hotel Transfers",
     tripType: "Hotel Transfer",
     description:
       "Direct, air-conditioned point-to-point transfers between Colombo, coastal resorts, and hill-country stays.",
-    image: "/images/destinations/hero/galle-fort.webp",
   },
   {
     title: "Private Day Tours",
     tripType: "Private Day Tour",
     description:
       "Flexible single-day excursions tailored to your pace with an experienced local chauffeur.",
-    image: "/images/destinations/destinations/kandy-temple.webp",
   },
   {
     title: "Family Trips",
     tripType: "Family Trip",
     description:
       "Generous cabin seating and luggage space for relaxed multi-generational travel across the island.",
-    image: "/images/toyota-hiace.jpg",
   },
   {
     title: "Multi-Day Tours",
     tripType: "Multi-Day Tour",
     description:
       "Custom multi-stop itineraries connecting cultural heritage, misty tea estates, and golden beaches.",
-    image: "/images/tourism-highlands.jpg",
   },
   {
     title: "Island-Wide Transport",
     tripType: "Island-Wide Transport",
     description:
       "Dedicated chauffeur-driven transport available across every province with transparent route quotations.",
-    image: "/images/destinations/hero/sigiriya.webp",
   },
 ] as const;
 
@@ -94,49 +89,42 @@ const EXPLORE_DESTINATIONS = [
     routeLabel: "Sigiriya & Cultural Triangle",
     description:
       "Climb the ancient rock fortress rising above terraced water gardens and emerald plains.",
-    image: "/images/destinations/destinations/sigiriya.webp",
   },
   {
     name: "Ella",
     routeLabel: "Ella & Nine Arch Bridge",
     description:
       "Winding highland roads, emerald tea slopes, and iconic railway viaduct viewpoints.",
-    image: "/images/destinations/destinations/nine-arch-bridge.webp",
   },
   {
     name: "Kandy",
     routeLabel: "Kandy & Temple of the Tooth",
     description:
       "Sri Lanka's sacred hill capital framed by Kandy Lake, botanical gardens, and royal heritage.",
-    image: "/images/destinations/destinations/kandy-temple.webp",
   },
   {
     name: "Galle",
     routeLabel: "Galle Fort & Southern Coast",
     description:
       "Historic seafront ramparts, cobbled boutique lanes, and golden lighthouse sunsets.",
-    image: "/images/destinations/destinations/galle-fort.webp",
   },
   {
     name: "Nuwara Eliya",
     routeLabel: "Nuwara Eliya Tea Country",
     description:
       "Cool highland air, sprawling tea estates, waterfalls, and tranquil lakeside drives.",
-    image: "/images/destinations/destinations/nuwara-eliya.webp",
   },
   {
     name: "Mirissa",
     routeLabel: "Mirissa & South Coast Beaches",
     description:
       "Palm-fringed bays, warm coastal horizons, and relaxed southern seaside escapes.",
-    image: "/images/destinations/destinations/mirissa-beach.webp",
   },
   {
     name: "Yala",
     routeLabel: "Yala National Park",
     description:
       "Wilderness lagoons, elephants, and guided wildlife safaris in southern Sri Lanka.",
-    image: "/images/destinations/destinations/yala-national-park.webp",
   },
 ] as const;
 
@@ -163,14 +151,16 @@ export function TourismExperience({
   faqs: FAQItem[];
   whatsappFallback: string;
 }) {
+  const cutout = useCutout();
+  const siteImg = useSiteImage();
   // Preload both vehicle cutouts
   useEffect(() => {
     vehicles.forEach((v) => {
-      const src = HERO_COPY_BY_SLUG[v.slug]?.cutout || v.image;
+      const src = cutout(v.slug, v.image);
       const img = new window.Image();
       img.src = src;
     });
-  }, [vehicles]);
+  }, [vehicles, cutout]);
 
   // Sequential non-overlapping carousel state (matches Rent a Car)
   const [activeIndex, setActiveIndex] = useState(0);
@@ -235,13 +225,14 @@ export function TourismExperience({
   );
 
   function getVehicleCopy(v: Vehicle): HeroVehicleCopy {
+    const copy = HERO_COPY_BY_SLUG[v.slug];
     return (
-      HERO_COPY_BY_SLUG[v.slug] || {
+      copy ? { ...copy, cutout: cutout(v.slug, v.image) } : {
         manufacturer: "TOYOTA",
         backdropWord: v.shortName.toUpperCase(),
         headline: v.name,
         description: v.tagline,
-        cutout: v.image,
+        cutout: cutout(v.slug, v.image),
       }
     );
   }
@@ -548,7 +539,7 @@ export function TourismExperience({
           </h2>
 
           <div className={styles.servicesGrid}>
-            {TOURISM_SERVICES.map((svc) => (
+            {TOURISM_SERVICES.map((svc, svcIndex) => (
               <button
                 key={svc.title}
                 type="button"
@@ -557,7 +548,7 @@ export function TourismExperience({
               >
                 <div className={styles.servicePhotoWrap}>
                   <Image
-                    src={svc.image}
+                    src={siteImg(`tourismService${svcIndex + 1}`)}
                     alt={svc.title}
                     fill
                     sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -614,11 +605,11 @@ export function TourismExperience({
         </div>
 
         <div ref={galleryRailRef} className={styles.galleryRail}>
-          {EXPLORE_DESTINATIONS.map((dest) => (
+          {EXPLORE_DESTINATIONS.map((dest, destIndex) => (
             <article key={dest.name} className={styles.destCard}>
               <div className={styles.destImageWrap}>
                 <Image
-                  src={dest.image}
+                  src={siteImg(`tourismExplore${destIndex + 1}`)}
                   alt={dest.name}
                   fill
                   sizes="(max-width: 767px) 82vw, 350px"
