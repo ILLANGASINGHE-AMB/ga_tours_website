@@ -150,9 +150,9 @@
   inset: 0;
   z-index: 0;
   font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
-  font-size: clamp(50px, 14.5vw, 210px);
+  font-size: clamp(46px, 13.5vw, 196px);
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   line-height: 0.94;
@@ -169,9 +169,9 @@
   z-index: 1;
   display: inline-block;
   font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
-  font-size: clamp(50px, 14.5vw, 210px);
+  font-size: clamp(46px, 13.5vw, 196px);
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   background-size: cover;
@@ -190,9 +190,9 @@
   inset: 0;
   z-index: 2;
   font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
-  font-size: clamp(50px, 14.5vw, 210px);
+  font-size: clamp(46px, 13.5vw, 196px);
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   line-height: 0.94;
@@ -216,9 +216,9 @@
   inset: 0;
   z-index: 3;
   font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
-  font-size: clamp(50px, 14.5vw, 210px);
+  font-size: clamp(46px, 13.5vw, 196px);
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   line-height: 0.94;
