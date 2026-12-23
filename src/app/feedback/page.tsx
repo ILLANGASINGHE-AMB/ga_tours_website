@@ -7,8 +7,8 @@ import { formatServiceName } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const data = getPublicData();
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/feedback");
   return {
     title: seo?.title || "Customer Feedback | GA Tours",
@@ -16,8 +16,8 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function FeedbackPage() {
-  const { testimonials } = getPublicData();
+export default async function FeedbackPage() {
+  const { testimonials } = await getPublicData();
 
   return (
     <PublicShell theme="feedback">

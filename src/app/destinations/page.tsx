@@ -7,8 +7,8 @@ import { getPublicData } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const data = getPublicData();
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/destinations");
   return {
     title: seo?.title || "Destinations | GA Tours",

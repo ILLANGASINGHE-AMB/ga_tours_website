@@ -13,7 +13,7 @@ import { getSiteContent } from "@/lib/content";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const { settings, homepageSections, navigation, vehicles } = getPublicData();
+  const { settings, homepageSections, navigation, vehicles } = await getPublicData();
   const content = await getSiteContent();
   const services = content.services;
   const jsonLd = {

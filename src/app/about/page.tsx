@@ -7,8 +7,8 @@ import { getSiteContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const data = getPublicData();
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/about" || s.path === "/about-us");
   return {
     title: seo?.title || "About Us | GA Tours",
@@ -17,7 +17,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function AboutPage() {
-  const { settings } = getPublicData();
+  const { settings } = await getPublicData();
   const { aboutPage: about } = await getSiteContent();
 
   return (

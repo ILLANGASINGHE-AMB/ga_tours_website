@@ -6,14 +6,14 @@ import { getPublicData } from "@/lib/store";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import type { ServiceSlug } from "@/types/cms";
 
-export function VehicleDetailView({
+export async function VehicleDetailView({
   service,
   slug,
 }: {
   service: ServiceSlug;
   slug: string;
 }) {
-  const data = getPublicData();
+  const data = await getPublicData();
   const vehicle =
     data.vehicles.find((v) => v.service === service && v.slug === slug) ||
     data.vehicles.find((v) => v.slug === slug);

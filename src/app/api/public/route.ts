@@ -4,6 +4,6 @@ import { getPublicData } from "@/lib/store";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const data = getPublicData();
+  const data = await getPublicData();
   return NextResponse.json(data);
 }

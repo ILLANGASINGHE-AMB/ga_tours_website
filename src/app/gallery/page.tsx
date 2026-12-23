@@ -5,8 +5,8 @@ import { getPublicData } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const data = getPublicData();
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/gallery");
   return {
     title: seo?.title || "Gallery | GA Tours",
@@ -14,8 +14,8 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function GalleryPage() {
-  const { gallery } = getPublicData();
+export default async function GalleryPage() {
+  const { gallery } = await getPublicData();
 
   return (
     <PublicShell theme="gallery">

@@ -25,7 +25,7 @@ export default async function ServicePage({ params }: Props) {
   if (!service) notFound();
   // Services with their own dedicated page keep it.
   if (!service.href.startsWith("/services/")) redirect(service.href);
-  const { settings } = getPublicData();
+  const { settings } = await getPublicData();
 
   return (
     <PublicShell theme="tourism">

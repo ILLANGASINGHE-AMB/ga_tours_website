@@ -1,7 +1,7 @@
 ﻿import type { Metadata } from "next";
 import "./globals.css";
 import { cookies } from "next/headers";
-import { readDb } from "@/lib/store";
+import { readDbCached } from "@/lib/store";
 import { getAdminSession } from "@/lib/auth";
 import { themeCss, PREVIEW_COOKIE } from "@/lib/siteConfig";
 import type { SiteConfig } from "@/types/cms";
@@ -10,7 +10,7 @@ import { ScrollRevealObserver } from "@/components/ScrollRevealObserver";
 
 /** Published config for visitors; the draft only for a signed-in admin who turned preview on. */
 async function resolveSiteConfig(): Promise<{ config: SiteConfig; previewing: boolean }> {
-  const { siteConfig } = readDb();
+  const { siteConfig } = await readDbCached();
   if (siteConfig.draft) {
     const wants = (await cookies()).get(PREVIEW_COOKIE)?.value === "1";
     if (wants && (await getAdminSession())) return { config: siteConfig.draft, previewing: true };
@@ -19,7 +19,7 @@ async function resolveSiteConfig(): Promise<{ config: SiteConfig; previewing: bo
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const db = readDb();
+  const db = await readDbCached();
   const { config } = await resolveSiteConfig();
   const homeSeo = db.seo.find((s) => s.path === "/");
   return {
@@ -48,7 +48,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const db = readDb();
+  const db = await readDbCached();
   const { config, previewing } = await resolveSiteConfig();
   return (
     <html lang="en">

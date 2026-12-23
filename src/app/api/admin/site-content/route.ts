@@ -10,7 +10,7 @@ const unauthorized = () => NextResponse.json({ error: "Unauthorized" }, { status
 
 export async function GET() {
   if (!(await getAdminSession())) return unauthorized();
-  return NextResponse.json({ siteContent: readDb().siteContent });
+  return NextResponse.json({ siteContent: (await readDb()).siteContent });
 }
 
 /** Save the draft. Nothing the public sees changes until "publish". */
@@ -24,10 +24,10 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: `${issue.path.join(".")}: ${issue.message}` }, { status: 400 });
   }
 
-  const db = readDb();
+  const db = await readDb();
   db.siteContent.draft = parsed.data as typeof db.siteContent.published;
   addActivity(db, session.name, "Draft Saved", "Site Content", "Saved unpublished page-content draft.");
-  writeDb(db);
+  await writeDb(db);
   return NextResponse.json({ siteContent: db.siteContent });
 }
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   if (!session) return unauthorized();
 
   const { action } = (await request.json().catch(() => ({}))) as { action?: string };
-  const db = readDb();
+  const db = await readDb();
   const state = db.siteContent;
 
   switch (action) {
@@ -70,6 +70,6 @@ export async function POST(request: Request) {
     default:
       return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   }
-  writeDb(db);
+  await writeDb(db);
   return NextResponse.json({ siteContent: state });
 }

@@ -7,8 +7,8 @@ import { getPublicData } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const data = getPublicData();
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/tourism");
   return {
     title: seo?.title || "Tourism Transport | GA Tours",
@@ -17,7 +17,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function TourismPage() {
-  const data = getPublicData();
+  const data = await getPublicData();
   const { services } = await getSiteContent();
   const service = services.find((s) => s.slug === "tourism");
   if (!service) notFound();

@@ -1,84 +1,50 @@
-import fs from "fs";
-import path from "path";
-import os from "os";
+import { cache } from "react";
+import { MAIN_KEY, StorageNotConfiguredError, kvGet, kvInsertIfMissing, kvSet } from "@/lib/backend";
 import { createSeedDatabase } from "@/lib/seed";
-import type { Database, ServiceSlug } from "@/types/cms";
+import type { Database } from "@/types/cms";
 import { generateId } from "@/lib/utils";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 import { DEFAULT_FREIGHT, DEFAULT_HERO, DEFAULT_MARQUEE, DEFAULT_NAV, DEFAULT_WHY, createDefaultSiteContentState } from "@/lib/siteContent";
 
-const IS_SERVERLESS = Boolean(
-  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
-);
-const BASE_WRITABLE_DIR = IS_SERVERLESS
-  ? path.join(os.tmpdir(), "ga-tours")
-  : process.cwd();
-
-const DATA_DIR = path.join(BASE_WRITABLE_DIR, "data");
-const DB_PATH = path.join(DATA_DIR, "db.json");
-export const UPLOADS_DIR = path.join(BASE_WRITABLE_DIR, "uploads");
-
-// In-memory fallback so Server Component rendering never crashes on read-only hosts
-let memoryDb: Database | null = null;
-
-function ensureDirs(): boolean {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+function migrate(parsed: Database): Database {
+  if (!parsed.siteConfig) parsed.siteConfig = createDefaultSiteConfigState();
+  if (!parsed.siteContent) parsed.siteContent = createDefaultSiteContentState(parsed.services, parsed.settings);
+  for (const v of [parsed.siteContent.published, parsed.siteContent.draft, parsed.siteContent.previous]) {
+    if (!v) continue;
+    if (!v.freight) v.freight = structuredClone(DEFAULT_FREIGHT);
+    if (!v.marquee) v.marquee = [...DEFAULT_MARQUEE];
+    if (!v.why) v.why = structuredClone(DEFAULT_WHY);
+    if (!v.hero) v.hero = structuredClone(DEFAULT_HERO);
+    for (const sl of v.hero.slides) {
+      if (!sl.mobileTitle) sl.mobileTitle = sl.lines.join(" ");
+      if (!sl.mobileImage) sl.mobileImage = sl.image;
     }
-    return true;
-  } catch {
-    return false;
+    if (!v.nav) v.nav = structuredClone(DEFAULT_NAV);
   }
+  return parsed;
 }
 
-export function readDb(): Database {
-  if (fs.existsSync(DB_PATH)) {
-    try {
-      const raw = fs.readFileSync(DB_PATH, "utf8");
-      const parsed = JSON.parse(raw) as Database;
-      // Migrate databases created before siteConfig existed
-      if (!parsed.siteConfig) parsed.siteConfig = createDefaultSiteConfigState();
-      if (!parsed.siteContent) parsed.siteContent = createDefaultSiteContentState(parsed.services, parsed.settings);
-      for (const v of [parsed.siteContent.published, parsed.siteContent.draft, parsed.siteContent.previous]) {
-        if (!v) continue;
-        if (!v.freight) v.freight = structuredClone(DEFAULT_FREIGHT);
-        if (!v.marquee) v.marquee = [...DEFAULT_MARQUEE];
-        if (!v.why) v.why = structuredClone(DEFAULT_WHY);
-        if (!v.hero) v.hero = structuredClone(DEFAULT_HERO);
-        for (const sl of v.hero.slides) {
-          if (!sl.mobileTitle) sl.mobileTitle = sl.lines.join(" ");
-          if (!sl.mobileImage) sl.mobileImage = sl.image;
-        }
-        if (!v.nav) v.nav = structuredClone(DEFAULT_NAV);
-      }
-      memoryDb = parsed;
-      return parsed;
-    } catch {
-      // Fall through to memory/seed
-    }
-  }
-
-  if (memoryDb) {
-    return memoryDb;
-  }
+/** Read the whole site database. Creates it from the starter data the first time. */
+export async function readDb(): Promise<Database> {
+  const found = await kvGet<Database>(MAIN_KEY);
+  if (found) return migrate(found);
 
   const seed = createSeedDatabase();
-  memoryDb = seed;
   try {
-    writeDb(seed);
-  } catch {
-    // Ignore write failures on read-only filesystems; keep serving in-memory seed
+    await kvInsertIfMissing(MAIN_KEY, seed);
+  } catch (e) {
+    if (!(e instanceof StorageNotConfiguredError)) throw e;
+    // Not configured on a serverless host: serve the starter data read-only so the public site still loads.
+    return seed;
   }
-  return seed;
+  return migrate((await kvGet<Database>(MAIN_KEY)) ?? seed);
 }
 
-export function writeDb(db: Database): void {
-  memoryDb = db;
-  if (!ensureDirs()) return;
-  const tmpPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), "utf8");
-  fs.renameSync(tmpPath, DB_PATH);
+/** Same as readDb, but shared by everything rendering the same page request. Never use it before a write. */
+export const readDbCached = cache(readDb);
+
+export async function writeDb(db: Database): Promise<void> {
+  await kvSet(MAIN_KEY, db);
 }
 
 export function addActivity(
@@ -101,8 +67,8 @@ export function addActivity(
   }
 }
 
-export function getPublicData() {
-  const db = readDb();
+export async function getPublicData() {
+  const db = await readDbCached();
   return {
     settings: db.settings,
     hero: db.hero,
