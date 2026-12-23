@@ -37,6 +37,8 @@ export function FleetAccordion({ vehicles }: { vehicles: Vehicle[] }) {
               role="button"
               tabIndex={0}
               aria-expanded={isActive}
+              onMouseEnter={() => setActiveIndex(index)}
+              onFocus={() => setActiveIndex(index)}
               onClick={() => setActiveIndex(index)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
