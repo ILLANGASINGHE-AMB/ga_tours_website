@@ -1,0 +1,355 @@
+.footer {
+  margin-top: auto;
+  width: 100%;
+  background: #f8f5f0;
+  color: #34312d;
+  border-top: 1px solid #ddd6ce;
+  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+}
+
+.inner {
+  width: min(1240px, 100% - 48px);
+  margin: 0 auto;
+}
+
+/* ---------- 01. Closing statement ---------- */
+.statementBand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(40px, 5.5vh, 64px) 0 clamp(32px, 4.5vh, 48px);
+  border-bottom: 1px solid #ddd6ce;
+}
+
+.prompt {
+  margin: 0 0 8px;
+  font-size: clamp(13.5px, 1.05vw, 15.5px);
+  font-weight: 500;
+  color: #77716a;
+}
+
+.letsGo {
+  margin: 0;
+  font-family: "Exo 2", "Urbanist", "Poppins", system-ui, sans-serif;
+  font-size: clamp(38px, 5.2vw, 72px);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: #34312d;
+}
+
+.ctaGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.ctaLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(18px, 1.65vw, 23px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #34312d;
+  text-decoration: none;
+  padding-bottom: 3px;
+}
+
+.ctaLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.25px;
+  background: #34312d;
+  transform: scaleX(0.35);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctaLink:hover::after,
+.ctaLink:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.ctaPhone {
+  font-size: 15px;
+  font-weight: 500;
+  color: #77716a;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.ctaPhone:hover,
+.ctaPhone:focus-visible {
+  color: #34312d;
+}
+
+/* ---------- 02. Three navigation columns ---------- */
+.navBand {
+  padding: clamp(32px, 4.5vh, 48px) 0;
+  border-bottom: 1px solid #ddd6ce;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4.5vw, 64px);
+}
+
+.colHeading {
+  margin: 0 0 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #85776a;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.navLink {
+  position: relative;
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #34312d;
+  text-decoration: none;
+  padding-bottom: 2px;
+}
+
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #34312d;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navLink:hover::after,
+.navLink:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.contactText {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #77716a;
+}
+
+.arrow {
+  display: inline-block;
+  font-size: 0.9em;
+  line-height: 1;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctaLink:hover .arrow,
+.ctaLink:focus-visible .arrow {
+  transform: translate(3px, -3px);
+}
+
+/* ---------- 03. Social media logos & official company logo ---------- */
+.brandBand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: clamp(28px, 4vh, 42px) 0 clamp(24px, 3.5vh, 36px);
+  border-bottom: 1px solid #ddd6ce;
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.socialIconLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  text-decoration: none;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.socialIconLink svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.socialIconLink:hover,
+.socialIconLink:focus-visible {
+  transform: translate3d(0, -3px, 0) scale(1.12);
+}
+
+.logoWrap {
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.logoVisible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.logoLink {
+  display: block;
+  line-height: 0;
+}
+
+.logoImage {
+  display: block;
+  width: clamp(280px, 28vw, 360px);
+  height: auto;
+  object-fit: contain;
+}
+
+/* ---------- 04. Compact bottom utility bar ---------- */
+.utilityBar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0 24px;
+  font-size: 13px;
+  color: #77716a;
+}
+
+.copyright {
+  margin: 0;
+}
+
+.legal {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.legalLink {
+  color: #77716a;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.legalLink:hover,
+.legalLink:focus-visible {
+  color: #34312d;
+}
+
+.backToTop {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font: 600 13px / 1 "Urbanist", "Poppins", system-ui, sans-serif;
+  color: #34312d;
+  cursor: pointer;
+}
+
+.backToTopArrow {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.backToTop:hover .backToTopArrow,
+.backToTop:focus-visible .backToTopArrow {
+  transform: translateY(-3px);
+}
+
+.footer a:focus-visible,
+.footer button:focus-visible {
+  outline: 2px solid #85776a;
+  outline-offset: 4px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 820px) {
+  .statementBand {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ctaGroup {
+    align-items: flex-start;
+  }
+
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .utilityBar {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 12px;
+  }
+
+  .backToTop {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .inner {
+    width: calc(100% - 36px);
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .logoImage {
+    width: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoWrap {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .ctaLink::after,
+  .navLink::after,
+  .arrow,
+  .socialIconLink,
+  .backToTopArrow {
+    transition: none;
+  }
+}

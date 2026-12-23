@@ -1,0 +1,186 @@
+.track {
+  position: relative;
+  height: 300vh;
+  background: #ffffff;
+  color: #141414;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+}
+
+/* Single massive headline element (~20vw) that sweeps right-to-left then transforms into upper-left heading */
+.headline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  font-family: "Exo 2", "Urbanist", "Poppins", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(110px, 20vw, 320px);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  word-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: left top;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.why {
+  color: #c62828;
+}
+
+.brand {
+  color: #141414;
+}
+
+.inner {
+  width: min(1180px, 100% - 64px);
+  margin: 0 auto;
+  padding: clamp(96px, 12vh, 136px) 0 clamp(48px, 6vh, 80px);
+}
+
+/* Invisible layout anchor matching the final upper-left heading size */
+.headingSlot {
+  height: clamp(30px, 3vw, 42px);
+  margin-bottom: clamp(44px, 6vh, 76px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.rowDivider {
+  width: 100%;
+  height: 1px;
+  margin: clamp(32px, 4.5vh, 54px) 0;
+  background: rgba(20, 20, 20, 0.14);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.feature {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  will-change: transform, opacity;
+}
+
+.number {
+  display: block;
+  margin-bottom: 14px;
+  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(20, 20, 20, 0.42);
+}
+
+.title {
+  margin: 0 0 10px;
+  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-size: clamp(20px, 1.8vw, 25px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #141414;
+}
+
+.description {
+  margin: 0;
+  max-width: 300px;
+  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-size: clamp(14px, 1.1vw, 16px);
+  font-weight: 400;
+  line-height: 1.55;
+  color: rgba(20, 20, 20, 0.64);
+}
+
+/* ---------- tablet ---------- */
+@media (max-width: 900px) {
+  .track {
+    height: 260vh;
+  }
+
+  .inner {
+    width: calc(100% - 48px);
+    padding-top: 96px;
+  }
+
+  .headingSlot {
+    height: 30px;
+    margin-bottom: 36px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 32px;
+  }
+
+  .rowDivider {
+    margin: 28px 0;
+  }
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 600px) {
+  .track {
+    height: 230vh;
+  }
+
+  .stage {
+    align-items: flex-start;
+  }
+
+  .headline {
+    font-size: clamp(72px, 22vw, 140px);
+  }
+
+  .inner {
+    width: calc(100% - 36px);
+    padding: 90px 0 36px;
+  }
+
+  .headingSlot {
+    height: 24px;
+    margin-bottom: 24px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+  }
+
+  .rowDivider {
+    margin: 20px 0;
+  }
+
+  .number {
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+
+  .title {
+    margin-bottom: 6px;
+    font-size: 16px;
+  }
+
+  .description {
+    font-size: 13px;
+    line-height: 1.42;
+  }
+}

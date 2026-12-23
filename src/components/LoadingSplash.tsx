@@ -1,8 +1,14 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
-export function LoadingSplash({
+export function LoadingSplash(props: { companyName: string; tagline: string }) {
+  const pathname = usePathname();
+  return pathname === "/" || pathname === "/freight-scroll" ? null : <Splash {...props} />;
+}
+
+function Splash({
   companyName,
   tagline,
 }: {
@@ -56,3 +62,6 @@ export function LoadingSplash({
     </div>
   );
 }
+
+
+

@@ -7,8 +7,8 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const data = getPublicData();
   return (
     <div className="flex min-h-screen flex-col">
-      <Header settings={data.settings} navItems={data.navigation} />
-      <main className="flex-1">{children}</main>
+      <Header navItems={data.navigation} />
+      <main className="flex-1 pt-[74px]">{children}</main>
       <Footer
         settings={data.settings}
         navItems={data.navigation}

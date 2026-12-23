@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @theme inline {
@@ -13,8 +15,8 @@
   --color-forest: #173a32;
   --color-forest-light: #204d43;
   --color-whatsapp: #1fa855;
-  --font-sans: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif;
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-serif: "Poppins", system-ui, -apple-system, sans-serif;
 }
 
 html {
@@ -24,13 +26,13 @@ html {
 body {
   background-color: var(--color-surface);
   color: var(--color-ink);
-  font-family: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
   letter-spacing: -0.02em;
 }
 
@@ -78,3 +80,4 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar-thumb:hover {
   background: #a8a295;
 }
+

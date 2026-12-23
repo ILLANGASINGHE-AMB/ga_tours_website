@@ -1,15 +1,7 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+﻿import type { Metadata } from "next";
 import "./globals.css";
 import { readDb } from "@/lib/store";
 import { LoadingSplash } from "@/components/LoadingSplash";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-poppins",
-  display: "swap",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = readDb();
@@ -42,7 +34,7 @@ export default function RootLayout({
 }>) {
   const db = readDb();
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en">
       <body className="min-h-screen flex flex-col bg-surface font-sans text-ink antialiased">
         <LoadingSplash companyName={db.settings.companyName} tagline={db.settings.tagline} />
         {children}
@@ -50,3 +42,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+

@@ -1,0 +1,294 @@
+.section {
+  position: relative;
+  width: 100%;
+  min-height: 90vh;
+  min-height: 90svh;
+  overflow: hidden;
+  background: #141916;
+  color: #ffffff;
+  display: flex;
+}
+
+/* Vertical mask reveal for the full-bleed photograph */
+.photoMask {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(10% 0 0 0);
+  transition: clip-path 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path;
+}
+
+.isRevealed .photoMask {
+  clip-path: inset(0% 0 0 0);
+}
+
+.photoParallax {
+  position: absolute;
+  inset: -6% 0;
+  will-change: transform;
+}
+
+.photo {
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+/* Subtle localized corner contrast only behind typography — center stays unobstructed */
+.cornerScrimTopLeft {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 58% 52% at 14% 18%,
+    rgba(8, 12, 10, 0.44) 0%,
+    rgba(8, 12, 10, 0.16) 52%,
+    rgba(8, 12, 10, 0) 100%
+  );
+}
+
+.cornerScrimBottomRight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 54% 48% at 88% 88%,
+    rgba(8, 12, 10, 0.56) 0%,
+    rgba(8, 12, 10, 0.24) 55%,
+    rgba(8, 12, 10, 0) 100%
+  );
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(56px, 8vh, 96px) clamp(24px, 5vw, 72px) clamp(48px, 7vh, 84px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(80px, 16vh, 180px);
+}
+
+/* ---------- upper-left typography ---------- */
+.topLeft {
+  align-self: flex-start;
+  text-align: left;
+}
+
+.eyebrow {
+  margin: 0 0 clamp(14px, 2vh, 22px);
+  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-size: clamp(11px, 0.9vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+.isRevealed .eyebrow {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.headline {
+  margin: 0;
+  font-family: "Exo 2", "Urbanist", "Poppins", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(64px, 11vw, 180px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.lineMask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.lineOne,
+.lineTwo {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.lineOne {
+  transition-delay: 0.2s;
+}
+
+.lineTwo {
+  transition-delay: 0.34s;
+}
+
+.isRevealed .lineOne,
+.isRevealed .lineTwo {
+  transform: translate3d(0, 0, 0);
+}
+
+/* ---------- lower-right brand story ---------- */
+.bottomRight {
+  align-self: flex-end;
+  max-width: 440px;
+  text-align: left;
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.48s,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.48s;
+  will-change: transform, opacity;
+}
+
+.isRevealed .bottomRight {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.statement {
+  margin: 0 0 14px;
+  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.supporting {
+  margin: 0 0 28px;
+  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  font-weight: 400;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.storyLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 6px 0;
+}
+
+.storyLink:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 6px;
+}
+
+.linkLine {
+  display: inline-block;
+  width: 68px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.72);
+  transform-origin: left center;
+  transition:
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease;
+}
+
+.linkArrow {
+  display: inline-block;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.storyLink:hover .linkLine,
+.storyLink:focus-visible .linkLine {
+  width: 96px;
+  background: #ffffff;
+}
+
+.storyLink:hover .linkArrow,
+.storyLink:focus-visible .linkArrow {
+  transform: translate(4px, -4px);
+}
+
+/* ---------- mobile portrait crop ---------- */
+@media (max-width: 640px) {
+  .section {
+    min-height: 88svh;
+  }
+
+  .photo {
+    object-position: 60% center;
+  }
+
+  .cornerScrimTopLeft {
+    background: linear-gradient(
+      to bottom,
+      rgba(8, 12, 10, 0.48) 0%,
+      rgba(8, 12, 10, 0.14) 36%,
+      rgba(8, 12, 10, 0) 56%
+    );
+  }
+
+  .cornerScrimBottomRight {
+    background: linear-gradient(
+      to top,
+      rgba(8, 12, 10, 0.62) 0%,
+      rgba(8, 12, 10, 0.24) 36%,
+      rgba(8, 12, 10, 0) 58%
+    );
+  }
+
+  .content {
+    padding: 44px 22px 40px;
+    gap: 110px;
+  }
+
+  .headline {
+    font-size: clamp(50px, 15.5vw, 76px);
+  }
+
+  .bottomRight {
+    align-self: stretch;
+    max-width: none;
+  }
+
+  .linkLine {
+    width: 52px;
+  }
+
+  .storyLink:hover .linkLine {
+    width: 72px;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .photoMask {
+    clip-path: none;
+    transition: none;
+  }
+
+  .eyebrow,
+  .lineOne,
+  .lineTwo,
+  .bottomRight {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .linkLine,
+  .linkArrow {
+    transition: none;
+  }
+}

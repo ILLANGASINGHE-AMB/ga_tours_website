@@ -14,7 +14,13 @@ const CATEGORIES: ("All" | GalleryCategory)[] = [
   "Company",
 ];
 
-export function GalleryGrid({ items }: { items: GalleryItem[] }) {
+export function GalleryGrid({
+  items,
+  showFilters = true,
+}: {
+  items: GalleryItem[];
+  showFilters?: boolean;
+}) {
   const [category, setCategory] = useState<"All" | GalleryCategory>("All");
   const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
 
@@ -24,23 +30,25 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap gap-2">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setCategory(cat)}
-            className={cn(
-              "rounded-full px-4 py-2 text-xs font-semibold transition",
-              category === cat
-                ? "bg-ink text-white"
-                : "border border-border-soft bg-white text-ink-muted hover:border-ink hover:text-ink"
-            )}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
+      {showFilters && (
+        <div className="mb-8 flex flex-wrap gap-2">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={cn(
+                "rounded-full px-4 py-2 text-xs font-semibold transition",
+                category === cat
+                  ? "bg-ink text-white"
+                  : "border border-border-soft bg-white text-ink-muted hover:border-ink hover:text-ink"
+              )}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item) => (

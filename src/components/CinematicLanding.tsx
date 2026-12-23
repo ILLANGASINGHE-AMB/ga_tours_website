@@ -1,0 +1,400 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { MapPin, ChevronRight, Heart, Minus, Plus, Compass } from "lucide-react";
+import { preload } from "react-dom";
+import type { NavigationItem } from "@/types/cms";
+import { destinations, destinationSlides as slides, heroImage } from "@/lib/destinations";
+import { Header } from "./Header";
+import { HeroStatsBar } from "./HeroStatsBar";
+import "./cinematic.css";
+
+const keyOf = (date: Date) => [date.getFullYear(), date.getMonth()+1, date.getDate()].map(n => String(n).padStart(2,"0")).join("-");
+const dateOf = (key: string) => new Date(key + "T12:00:00");
+const shortDate = (key: string) => key ? dateOf(key).toLocaleDateString("en-US", {month:"short",day:"numeric"}) : "Add date";
+const ease = (t: number) => t < .5 ? 4*t**3 : 1-(-2*t+2)**3/2;
+
+function Stepper({ label, value, min = 0, max = 20, change }: {
+  label: string; value: number; min?: number; max?: number; change: (n: number) => void;
+}) {
+  return <div className="ga-stepper">
+    <button type="button" aria-label={"Remove " + label} disabled={value <= min} onClick={() => change(value-1)}><Minus /></button>
+    <output aria-label={label}>{value}</output>
+    <button type="button" aria-label={"Add " + label} disabled={value >= max} onClick={() => change(value+1)}><Plus /></button>
+  </div>;
+}
+
+export function CinematicLanding({ siteLinks, afterHero, feedback, footer, children: siteContent }: {
+  siteLinks: NavigationItem[];
+  afterHero: ReactNode;
+  feedback?: ReactNode;
+  footer: ReactNode;
+  children: ReactNode;
+}) {
+  preload(heroImage(slides[0][3]), { as: "image", fetchPriority: "high" });
+  preload("/images/ga-cloud-bank.webp", { as: "image" });
+  const entries = destinations;
+  const [active, setActive] = useState(0);
+  const [titleIndex, setTitleIndex] = useState(0);
+  const [caption, setCaption] = useState(0);
+  const [solid, setSolid] = useState(false);
+  const [filter, setFilter] = useState<number | null>(null);
+  const [likes, setLikes] = useState<number[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [flying, setFlying] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [passengers, setPassengers] = useState(1);
+  const [prepared, setPrepared] = useState(false);
+  const detail = selected === null ? null : entries[selected];
+
+  const root = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLElement>(null);
+  const destinationGrid = useRef<HTMLElement>(null);
+  const cursor = useRef<HTMLDivElement>(null);
+  const mist = useRef<HTMLDivElement>(null);
+  const layers = useRef<(HTMLDivElement | null)[]>([]);
+  const photos = useRef<(HTMLImageElement | null)[]>([]);
+  const current = useRef(0);
+  const last = useRef(0);
+  const wipe = useRef<{from:number; to:number; start:number; started:boolean; captionShown:boolean} | null>(null);
+  const pending = useRef<number | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const mainPhoto = useRef<HTMLDivElement>(null);
+  const flight = useRef<HTMLDivElement>(null);
+  const origin = useRef<DOMRect | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const crumb = useRef<HTMLButtonElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  function go(index: number) {
+    if (wipe.current) { pending.current = index; return; }
+    if (current.current === index) return;
+    wipe.current = { from:current.current, to:index, start:performance.now(), started:false, captionShown:false };
+    current.current = index;
+    setActive(index);
+    setCaption(-1);
+  }
+
+  useEffect(() => {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+    let scrollDirty = true;
+    let navSolid = false;
+    last.current = performance.now();
+    const params = new URLSearchParams(location.search);
+    root.current?.classList.toggle("ga-record", params.has("rec"));
+    function queueScroll() {
+      scrollDirty = true;
+    }
+    function applyScroll() {
+      const nextSolid = scrollY > innerHeight * .3;
+      if (nextSolid !== navSolid) {
+        navSolid = nextSolid;
+        setSolid(nextSolid);
+      }
+      const distance = reduced.matches ? 0 : Math.min(scrollY, innerHeight);
+      hero.current?.style.setProperty("--scroll", distance + "px");
+      hero.current?.style.setProperty("--progress", String(distance/innerHeight));
+    }
+    function move(event: PointerEvent) {
+      if (event.pointerType === "touch") return;
+      x = event.clientX/innerWidth-.5;
+      y = event.clientY/innerHeight-.5;
+      if (!cursor.current) return;
+      cursor.current.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0)`;
+      cursor.current.classList.add("is-visible");
+      cursor.current.classList.toggle("is-hover", !!(event.target as Element).closest("a,button"));
+    }
+    const press = () => cursor.current?.classList.add("is-pressed");
+    const release = () => cursor.current?.classList.remove("is-pressed");
+    const leave = () => cursor.current?.classList.remove("is-visible","is-pressed");
+    function animate(now: number) {
+      if (scrollDirty) {
+        scrollDirty = false;
+        applyScroll();
+      }
+      const job = wipe.current;
+      if (job) {
+        const t = reduced.matches ? 1 : Math.min(1, Math.max(0, (now-job.start)/1250));
+        const p = ease(t);
+        const incoming = layers.current[job.to]!;
+        const outgoing = layers.current[job.from]!;
+        incoming.style.maskImage = `linear-gradient(to left,#000 ${p*135-35}%,#0009 ${p*135-17.5}%,transparent ${p*135}%)`;
+        if (!job.started) {
+          incoming.style.visibility = "visible";
+          incoming.style.zIndex = "2";
+          outgoing.style.zIndex = "1";
+          job.started = true;
+        }
+        photos.current[job.to]!.style.transform = `translateX(${2*(1-p)}%) scale(${1.12-.08*p})`;
+        photos.current[job.from]!.style.transform = `translateX(${-2*p}%) scale(${1.04+.05*p})`;
+        if (mist.current) {
+          mist.current.style.left = (117.5-135*p) + "%";
+          mist.current.style.opacity = String(.95*Math.sin(Math.PI*t));
+        }
+        if (t >= .52 && !job.captionShown) {
+          job.captionShown = true;
+          setTitleIndex(job.to);
+          setCaption(job.to);
+        }
+        if (t === 1) {
+          outgoing.style.visibility = "hidden";
+          last.current = job.start;
+          wipe.current = null;
+          const next = pending.current;
+          pending.current = null;
+          if (next !== null) go(next);
+        }
+      } else if (!reduced.matches && !document.hidden && !panel.current && scrollY < innerHeight*.86) {
+        const age = (now-last.current)/1000;
+        const picture = photos.current[current.current];
+        if (picture) picture.style.transform = `translate(${x*1.2}%,${y}%) scale(${1.04+.0035*Math.min(age,12)})`;
+        if (age >= 5.2) go((current.current+1)%slides.length);
+      }
+      frame = requestAnimationFrame(animate);
+    }
+    frame = requestAnimationFrame(animate);
+    window.addEventListener("scroll", queueScroll, { passive:true });
+    window.addEventListener("resize", queueScroll);
+    reduced.addEventListener("change", queueScroll);
+    window.addEventListener("pointermove",move);
+    window.addEventListener("pointerdown",press);
+    window.addEventListener("pointerup",release);
+    window.addEventListener("pointercancel",leave);
+    document.documentElement.addEventListener("pointerleave",leave);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer.current);
+      window.removeEventListener("scroll", queueScroll);
+      window.removeEventListener("resize", queueScroll);
+      reduced.removeEventListener("change", queueScroll);
+      window.removeEventListener("pointermove",move);
+      window.removeEventListener("pointerdown",press);
+      window.removeEventListener("pointerup",release);
+      window.removeEventListener("pointercancel",leave);
+      document.documentElement.removeEventListener("pointerleave",leave);
+    };
+  }, []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(items => {
+      items.forEach(({target,isIntersecting}) => {
+        if (!isIntersecting) return;
+        target.classList.add("is-revealed");
+        observer.unobserve(target);
+      });
+    }, { threshold:.08 });
+    destinationGrid.current?.querySelectorAll(".ga-card").forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [filter]);
+
+  useEffect(() => {
+    if (selected === null || !panel.current) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panel.current.scrollTop = 0;
+    crumb.current?.focus({preventScroll:true});
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [selected]);
+
+  useEffect(() => {
+    if (selected === null || !origin.current || !flight.current || !mainPhoto.current) return;
+    const position = (rect: DOMRect, radius: string) => ({
+      top:rect.top+"px", left:rect.left+"px", width:rect.width+"px", height:rect.height+"px", borderRadius:radius,
+    });
+    const animation = flight.current.animate([
+      position(origin.current,"12px"), position(mainPhoto.current.getBoundingClientRect(),"10px"),
+    ], { duration:900, easing:"cubic-bezier(.65,0,.35,1)", fill:"both" });
+    origin.current = null;
+    animation.onfinish = () => setFlying(false);
+    return () => animation.cancel();
+  }, [selected]);
+
+  function showDestinations(next: number | null) {
+    setFilter(next);
+    destinationGrid.current?.scrollIntoView({behavior:"smooth"});
+  }
+  function openDetail(id: number, button: HTMLButtonElement) {
+    if (closing) return;
+    if (!detail) trigger.current = button;
+    const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    origin.current = motion ? button.getBoundingClientRect() : null;
+    setFlying(motion);
+    setSelected(id);
+    setPhotoIndex(0);
+    setPassengers(1);
+    setPrepared(false);
+  }
+  function closeDetail(after?: () => void) {
+    if (!detail || closing) return;
+    setClosing(true);
+    setFlying(false);
+    timer.current = setTimeout(() => {
+      setSelected(null);
+      setClosing(false);
+      last.current = performance.now();
+      requestAnimationFrame(() => {
+        if (after) after();
+        else trigger.current?.focus({preventScroll:true});
+      });
+    }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 550);
+  }
+  function browseDestinations() {
+    const action = () => showDestinations(null);
+    if (detail) closeDetail(action);
+    else action();
+  }
+  const displayPickup = "2026-12-22";
+  const defaultReturn = dateOf(displayPickup);
+  defaultReturn.setDate(defaultReturn.getDate()+5);
+  const displayReturn = keyOf(defaultReturn);
+
+  function heart(id: number) {
+    return <button type="button" className="ga-heart" aria-label={"Save " + entries[id].name}
+      aria-pressed={likes.includes(id)} onClick={() => setLikes(items => items.includes(id) ? items.filter(item => item !== id) : [...items,id])}><Heart /></button>;
+  }
+  function card(entry: typeof entries[number], index: number, similar = false) {
+    return <article key={entry.id} className={"ga-card" + (similar ? " is-revealed" : "")}
+      style={{"--i":index%4,"--small-i":index%2} as CSSProperties}>
+      <button type="button" className="ga-card-link" aria-label={"View " + entry.name} onClick={event => openDetail(entry.id,event.currentTarget)}>
+        <img src={entry.image} alt="" loading="lazy" />
+        <span className="ga-price">Explore</span>
+        <span className="ga-card-copy"><strong>{entry.name}</strong>
+          <span className="ga-location"><MapPin />{entry.area}</span>
+        </span>
+      </button>{heart(entry.id)}
+    </article>;
+  }
+
+
+  const gallery = detail ? [
+    { src: detail.image, label: "Destination overview", crop: "" },
+    { src: detail.image, label: "Closer view", crop: "is-close" },
+    { src: detail.image, label: "Scenic detail", crop: "is-front" },
+  ] : [];
+  const activePhoto = gallery[photoIndex];
+
+  return <><div className="ga-cinematic" ref={root} onKeyDown={event => {
+    if (event.key !== "Escape") return;
+    closeDetail();
+  }}>
+    <div className="ga-cursor" ref={cursor} aria-hidden="true" />
+    <Header navItems={siteLinks} solid={solid || !!detail}
+      onHome={() => {
+        if (detail) closeDetail();
+        else window.scrollTo({top:0,behavior:"smooth"});
+      }}
+      onDestinations={browseDestinations}
+      onBook={() => {
+        if (detail) document.getElementById("ga-booking")?.scrollIntoView({behavior:"smooth",block:"center"});
+        else destinationGrid.current?.scrollIntoView({behavior:"smooth"});
+      }}
+    />
+
+    <div inert={!!detail}>
+      <section className="ga-hero" ref={hero} aria-label="Sri Lankan destinations">
+        <div className="ga-cinema">
+          <div className="ga-slides">{slides.map(([title,,,slug,position],index) =>
+            <div key={title} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
+              <img className="ga-slide-photo" src={heroImage(slug)} alt="" style={{objectPosition:"center "+position}}
+                ref={node => { photos.current[index] = node; }} fetchPriority={index === 0 ? "high" : "low"} />
+              <div className="ga-tint" />
+            </div>)}</div>
+          <div className="ga-hero-titles">{slides.map(([title],index) =>
+              <h1 key={title} className={"ga-title ga-title-"+index} aria-label={title} aria-hidden={titleIndex !== index}>{(index === 1 ? ["HILL COUNTRY","ESCAPES"] : index === 2 ? ["EXPLORE","THE COAST"] : [title]).map((line,lineIndex) =>
+                <span className="ga-title-line" key={line}>{line.split(" ").map((word,wordIndex) =>
+                  <span className="ga-word-mask" key={wordIndex}><span style={{"--word":wordIndex+2*lineIndex} as CSSProperties}>{word}</span></span>)}</span>)}</h1>)}
+          </div>
+          <div className="ga-mist" ref={mist} aria-hidden="true" />
+          <div className="ga-clouds" aria-hidden="true">
+            <div className="ga-cloud-top"><div className="ga-cloud-texture" /></div>
+            <div className="ga-cloud-bank">
+              <div className="ga-cloud-back"><div className="ga-cloud-texture" /></div>
+              <div className="ga-cloud-front"><div className="ga-cloud-texture" /></div>
+            </div>
+          </div>
+          <div className="ga-hero-fade" />
+        </div>
+        <div className="ga-rail-wrap"><div className="ga-rail" style={{"--above":2-active} as CSSProperties}>
+          <span className={"ga-connector" + (caption >= 0 ? " is-shown" : "")} aria-hidden="true" />
+          {caption >= 0 && <div className="ga-caption" key={caption}><div><h2>{slides[caption][1]}</h2><p>{slides[caption][2]}</p></div></div>}
+          {[2,1,0].map((index,order) => <button type="button" key={index}
+            className={"ga-thumb" + (active === index ? " is-active" : "")} style={{"--order":order} as CSSProperties}
+            aria-label={slides[index][1]} aria-pressed={active === index} onClick={() => go(index)}>
+            <img src={heroImage(slides[index][3])} alt="" />
+          </button>)}
+        </div></div>
+
+        <HeroStatsBar />
+      </section>
+    </div>
+
+    {detail && <>
+      <div className={"ga-detail" + (closing ? " is-closing" : "")} ref={panel} role="region" aria-labelledby="ga-destination-name">
+        <div className="ga-detail-inner">
+          <div className="ga-breadcrumb">
+            <button type="button" onClick={() => closeDetail()} ref={crumb}>Home</button><ChevronRight />
+            <button type="button" onClick={() => closeDetail(() => showDestinations(null))}>Destinations</button><ChevronRight />
+            <span>Destination Details</span><ChevronRight /><span>{detail.name}</span>
+          </div>
+          <div className="ga-detail-columns">
+            <div>
+              <div className={"ga-main-photo" + (flying ? " is-flying" : "")} ref={mainPhoto}>
+                <img src={activePhoto.src} className={activePhoto.crop} alt={detail.name + " Â· " + activePhoto.label} />{heart(detail.id)}
+              </div>
+              <div className="ga-gallery ga-reveal">{gallery.map(({src,label,crop},index) =>
+                <button type="button" key={label} aria-label={"Show " + label.toLowerCase()} aria-pressed={photoIndex === index} onClick={() => setPhotoIndex(index)}><img src={src} className={crop} alt="" /></button>)}</div>
+            </div>
+            <div className="ga-detail-copy" key={detail.id}>
+              <div className="ga-reveal"><h1 id="ga-destination-name">{detail.name}</h1><p className="ga-provider"><MapPin size={16} />{detail.area}, Sri Lanka</p></div>
+              <div className="ga-about ga-reveal"><h2>About the Destination</h2><p>{detail.description}</p></div>
+              <div className="ga-booking ga-reveal" id="ga-booking">
+                <strong className="ga-quote">Plan Your Trip</strong>
+                <div className="ga-trip-dates">
+                  <div><small>Travel Date</small><strong>{shortDate(displayPickup)}</strong></div>
+                  <div><small>Return Date</small><strong>{shortDate(displayReturn)}</strong></div>
+                </div>
+                <div className="ga-booking-passengers"><span>Passengers</span>
+                  <Stepper label="passengers" value={passengers} min={1} change={n => {setPassengers(n);setPrepared(false);}} />
+                </div>
+                <button type="button" className={"ga-request" + (prepared ? " is-prepared" : "")} onClick={() => setPrepared(true)}>{prepared ? "Request Prepared âœ“" : "Request Trip"}</button>
+              </div>
+              <div className="ga-reviews ga-reveal">
+                <div><strong>Nearby Attractions</strong><p>{detail.nearby.join(" Â· ")}</p></div>
+              </div>
+              <div className="ga-specs ga-reveal"><h2>Travel Highlights</h2>
+                <div className="ga-spec-grid">{detail.highlights.map(highlight =>
+                  <div key={highlight}><Compass /><span><strong>{highlight}</strong></span></div>)}
+                </div>
+              </div>
+            </div>
+          </div>
+          <section className="ga-similar ga-reveal">
+            <div className="ga-section-heading"><h2>More Destinations</h2></div>
+            <div className="ga-grid">{entries.filter(entry => entry.id !== detail.id)
+              .slice(0,4).map((entry,index) => card(entry,index,true))}</div>
+          </section>
+        </div>
+      </div>
+      {flying && <div className="ga-flight" ref={flight} aria-hidden="true"><img src={detail.image} alt="" /></div>}
+    </>}
+  </div>
+  <div className="isolate" inert={!!detail}>
+    <main>
+      {afterHero}
+      <div className="ga-cinematic ga-destinations-wrap">
+        <section className="ga-fleet" ref={destinationGrid} id="destinations">
+          <div className="ga-section-heading"><h2>Explore Sri Lanka</h2><button type="button" className="ga-outline" onClick={() => showDestinations(null)}>View All</button></div>
+          <div className="ga-grid">{entries.filter(entry => filter === null || entry.id === filter).map((entry,index) => card(entry,index))}</div>
+        </section>
+      </div>
+      {feedback}
+      {siteContent}
+    </main>
+    {footer}
+  </div></>;
+}
+

@@ -1,0 +1,46 @@
+.feedback {
+  background: #e2dedd;
+  color: #1d1a1c;
+  font-family: "Urbanist", Arial, sans-serif;
+  padding: clamp(65px, 10vw, 156px) clamp(20px, 6vw, 80px);
+}
+.feedbackInner { width: 100%; max-width: 1120px; margin: 0 auto; }
+.feedbackHeader {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: end;
+  gap: 2rem;
+  margin-bottom: clamp(32px, 6vw, 84px);
+}
+.feedbackHeader h2 {
+  margin: 0;
+  font: 800 clamp(44px, 7.3vw, 108px) /.87 "Urbanist", Arial, sans-serif;
+  letter-spacing: -.075em;
+  text-transform: uppercase;
+}
+.feedbackHeader h2 span { color: #5c5156; }
+.feedbackHeader p { margin: 0 0 1.25rem; max-width: 360px; font-size: clamp(17px, 1.7vw, 24px); line-height: 1.45; }
+.feedbackHeader .sampleLabel { color: #5c5156; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.testimonial {
+  display: grid;
+  grid-template-columns: minmax(175px, 1fr) 2.4fr;
+  gap: clamp(16px, 4vw, 50px);
+  align-items: start;
+  margin: 0;
+  padding: clamp(22px, 4vw, 44px) 0;
+  border-top: 1px solid rgba(29,26,28,.24);
+}
+.testimonial:last-child { border-bottom: 1px solid rgba(29,26,28,.24); }
+.testimonial figcaption { display: grid; gap: .3rem; font-size: 16px; }
+.testimonial figcaption span { color: #5c5156; }
+.testimonial blockquote { margin: 0; font-size: clamp(21px, 2.25vw, 31px); line-height: 1.25; letter-spacing: -.025em; }
+
+.feedbackLink { display: inline-flex; align-items: center; gap: .45rem; margin-top: 14px; font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.feedbackLink svg { width: 15px; height: 15px; }
+.feedbackLink:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+@media (max-width: 640px) {
+  .feedbackHeader, .testimonial { grid-template-columns: minmax(0, 1fr); }
+  .feedbackHeader { gap: 1.35rem; }
+  .testimonial { gap: .8rem; }
+}
