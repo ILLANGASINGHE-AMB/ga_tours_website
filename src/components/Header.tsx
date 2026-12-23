@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -56,7 +56,15 @@ export function Header({ navItems, solid = true, onHome, onDestinations, onBook 
       menuTrigger.current?.focus();
     }}>
       <div className="ga-nav-start">
-        <Link className="ga-wordmark" href="/" onClick={event => follow(event, onHome)}>GA Tours</Link>
+        <Link className="ga-wordmark" href="/" onClick={event => follow(event, onHome)}>
+          <img
+            src="/images/ga-tours-logo-header.png"
+            alt="GA Tours"
+            width={512}
+            height={194}
+            className="ga-wordmark-logo"
+          />
+        </Link>
         <span className="ga-nav-divider" />
         <div className="ga-nav-services">
           <button type="button" aria-expanded={menu === "services"} onClick={event => openMenu("services", event)}>

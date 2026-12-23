@@ -20,7 +20,9 @@
 .ga-nav-centre > * { position: relative; }
 .ga-nav-centre > *::after { content: ""; position: absolute; inset: auto 0 -5px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
 .ga-nav-centre > *:hover::after { transform: scaleX(1); transform-origin: left; }
-.ga-wordmark { font-size: 26px; font-weight: 300; white-space: nowrap; }
+.ga-wordmark { display: inline-flex; align-items: center; flex: none; line-height: 0; }
+.ga-wordmark-logo { display: block; height: 44px; width: auto; object-fit: contain; }
+.ga-nav:not(.is-solid) .ga-wordmark-logo { filter: drop-shadow(0 1px 4px rgba(0,0,0,.28)); }
 .ga-nav-divider { height: 42px; width: 1px; margin-inline: 28px; background: currentColor; opacity: .45; }
 .ga-nav-services { position: relative; font-size: 12.5px; }
 .ga-nav-services > button { display: flex; align-items: center; gap: 4px; }
@@ -41,6 +43,7 @@
 @keyframes nav-drop { from { opacity: 0; transform: translateY(-8px); } }
 @media (max-width:1000px) { .ga-nav-centre,.ga-nav-book { display: none; } }
 @media (max-width:640px) {
+  .ga-wordmark-logo { height: 36px; }
   .ga-nav-divider,.ga-nav-services { display: none; }
   .ga-nav-end { gap: 13px; }
 }
