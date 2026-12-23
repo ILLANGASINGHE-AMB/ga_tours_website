@@ -66,12 +66,31 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Global scroll-triggered section reveal & subtle content pop-up (animation only) */
+@keyframes gaFadeUpPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ga-hero-enter {
+  animation: gaFadeUpPop 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ga-hero-enter-delay {
+  animation: gaFadeUpPop 0.8s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
 .ga-reveal-section {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 28px, 0);
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
@@ -82,10 +101,10 @@ h1, h2, h3, h4, h5, h6 {
 
 .ga-reveal-pop {
   opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.96);
+  transform: translate3d(0, 26px, 0) scale(0.94);
   transition:
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.64s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.64s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
@@ -95,10 +114,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ga-hero-enter,
+  .ga-hero-enter-delay,
   .ga-reveal-section,
   .ga-reveal-pop {
     opacity: 1 !important;
     transform: none !important;
+    animation: none !important;
     transition: none !important;
   }
 }

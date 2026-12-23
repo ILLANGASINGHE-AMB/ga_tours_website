@@ -34,127 +34,149 @@ export function ScrollRevealObserver() {
 
     if (prefersReduced || typeof IntersectionObserver === "undefined") return;
 
-    const observedElements: Element[] = [];
-    const timers: number[] = [];
+    const observedElements = new Set<Element>();
 
-    const setupReveals = () => {
-      const main = document.querySelector("main") || document.body;
-      const sections = Array.from(main.querySelectorAll("section"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const target = entry.target as HTMLElement;
+          target.classList.add("ga-in-view");
+          io.unobserve(target);
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -48px 0px",
+      }
+    );
 
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const target = entry.target as HTMLElement;
-            target.classList.add("ga-in-view");
-            io.unobserve(target);
-          });
-        },
-        {
-          threshold: 0.08,
-          rootMargin: "0px 0px -36px 0px",
-        }
-      );
+    const registerSection = (section: Element, isFirstVisibleHero: boolean) => {
+      const htmlSection = section as HTMLElement;
+      if (htmlSection.dataset.gaRevealInit === "1") return;
+      if (section.matches(SKIP_SECTION_SELECTOR)) return;
+      if (section.closest(SKIP_SECTION_SELECTOR)) return;
+      if (hasStickyOrFreightContext(section)) return;
+      if (
+        section.className &&
+        typeof section.className === "string" &&
+        /track/i.test(section.className)
+      ) {
+        return;
+      }
 
+      htmlSection.dataset.gaRevealInit = "1";
       const vh = window.innerHeight || 800;
+      const rect = section.getBoundingClientRect();
 
-      sections.forEach((section) => {
-        if (section.matches(SKIP_SECTION_SELECTOR)) return;
-        if (section.closest(SKIP_SECTION_SELECTOR)) return;
-        if (hasStickyOrFreightContext(section)) return;
-        // Skip scroll-track sections (e.g. FreightScroll with tall multi-viewport tracks)
-        if (section.className && typeof section.className === "string" && /track/i.test(section.className)) {
-          return;
-        }
-
-        // Apply section appearing animation
-        if (!section.classList.contains("ga-reveal-section")) {
-          section.classList.add("ga-reveal-section");
-        }
-
-        const rect = section.getBoundingClientRect();
-        if (rect.top < vh * 0.92) {
-          // Immediately animate above-the-fold sections in without waiting for scroll
-          requestAnimationFrame(() => section.classList.add("ga-in-view"));
+      // Leave the first above-the-fold hero section's own keyframes untouched
+      if (!isFirstVisibleHero) {
+        htmlSection.classList.add("ga-reveal-section");
+        if (rect.top < vh * 0.9) {
+          requestAnimationFrame(() => htmlSection.classList.add("ga-in-view"));
         } else {
-          io.observe(section);
-          observedElements.push(section);
-        }
-
-        // Apply subtle staggered pop-up animation to content items inside the section
-        const popCandidates = Array.from(
-          section.querySelectorAll(
-            "article, blockquote, figure, form, .rounded-2xl, .rounded-3xl"
-          )
-        ).filter((el) => {
-          if (el.matches(SKIP_SECTION_SELECTOR)) return false;
-          if (el.closest(SKIP_SECTION_SELECTOR)) return false;
-          // Avoid nesting pop-up inside another pop-up card
-          const parentPop = el.parentElement?.closest(".ga-reveal-pop");
-          if (parentPop && section.contains(parentPop)) return false;
-          // Skip tiny decorative wrappers or images inside cards
-          const box = el.getBoundingClientRect();
-          return box.height >= 28 && box.width >= 60;
-        });
-
-        popCandidates.forEach((el, idx) => {
-          const htmlEl = el as HTMLElement;
-          if (!htmlEl.classList.contains("ga-reveal-pop")) {
-            htmlEl.classList.add("ga-reveal-pop");
-          }
-          const delay = Math.min(idx % 6, 5) * 70;
-          htmlEl.style.transitionDelay = `${delay}ms`;
-
-          const elRect = htmlEl.getBoundingClientRect();
-          if (elRect.top < vh * 0.94) {
-            requestAnimationFrame(() => htmlEl.classList.add("ga-in-view"));
-          } else {
-            io.observe(htmlEl);
-            observedElements.push(htmlEl);
-          }
-        });
-      });
-
-      // Also gently reveal footer
-      const footer = document.querySelector("footer");
-      if (footer && !footer.classList.contains("ga-reveal-section")) {
-        footer.classList.add("ga-reveal-section");
-        if (footer.getBoundingClientRect().top < vh * 0.98) {
-          requestAnimationFrame(() => footer.classList.add("ga-in-view"));
-        } else {
-          io.observe(footer);
-          observedElements.push(footer);
+          io.observe(htmlSection);
+          observedElements.add(htmlSection);
         }
       }
 
-      // Safety fallback: ensure elements never stay hidden if user jumps rapidly
-      const fallback = () => {
-        const currentVh = window.innerHeight || 800;
-        observedElements.forEach((el) => {
-          if (el.classList.contains("ga-in-view")) return;
-          if (el.getBoundingClientRect().top < currentVh * 1.05) {
-            el.classList.add("ga-in-view");
-          }
-        });
-      };
+      // Apply subtle staggered pop-up animation to content items inside the section
+      const popCandidates = Array.from(
+        section.querySelectorAll(
+          "article, blockquote, figure, form, .rounded-2xl, .rounded-3xl"
+        )
+      ).filter((el) => {
+        const htmlEl = el as HTMLElement;
+        if (htmlEl.dataset.gaPopInit === "1") return false;
+        if (el.matches(SKIP_SECTION_SELECTOR)) return false;
+        if (el.closest(SKIP_SECTION_SELECTOR)) return false;
+        // Skip elements that already use explicit hero keyframe entrance
+        if (
+          el.classList.contains("ga-hero-enter") ||
+          el.classList.contains("ga-hero-enter-delay")
+        ) {
+          return false;
+        }
+        // Avoid nesting pop-up inside another pop-up card
+        const parentPop = el.parentElement?.closest(".ga-reveal-pop");
+        if (parentPop && section.contains(parentPop)) return false;
+        const box = el.getBoundingClientRect();
+        return box.height >= 28 && box.width >= 60;
+      });
 
-      window.addEventListener("scroll", fallback, { passive: true });
+      popCandidates.forEach((el, idx) => {
+        const htmlEl = el as HTMLElement;
+        htmlEl.dataset.gaPopInit = "1";
+        htmlEl.classList.add("ga-reveal-pop");
+        const delay = Math.min(idx % 6, 5) * 75;
+        htmlEl.style.transitionDelay = `${delay}ms`;
 
-      return () => {
-        window.removeEventListener("scroll", fallback);
-        io.disconnect();
-      };
+        const elRect = htmlEl.getBoundingClientRect();
+        if (elRect.top < vh * 0.9) {
+          requestAnimationFrame(() => htmlEl.classList.add("ga-in-view"));
+        } else {
+          io.observe(htmlEl);
+          observedElements.add(htmlEl);
+        }
+      });
     };
 
-    let cleanupInner: (() => void) | undefined;
-    const t = window.setTimeout(() => {
-      cleanupInner = setupReveals();
-    }, 60);
-    timers.push(t);
+    const scan = () => {
+      const main = document.querySelector("main") || document.body;
+      const sections = Array.from(main.querySelectorAll("section"));
+
+      sections.forEach((section, index) => {
+        const hasHeroChild = Boolean(
+          section.querySelector(".ga-hero-enter, .ga-hero-enter-delay")
+        );
+        registerSection(section, index === 0 && hasHeroChild);
+      });
+
+      // Gently reveal footer
+      const footer = document.querySelector("footer");
+      if (footer && (footer as HTMLElement).dataset.gaRevealInit !== "1") {
+        (footer as HTMLElement).dataset.gaRevealInit = "1";
+        footer.classList.add("ga-reveal-section");
+        const vh = window.innerHeight || 800;
+        if (footer.getBoundingClientRect().top < vh * 0.96) {
+          requestAnimationFrame(() => footer.classList.add("ga-in-view"));
+        } else {
+          io.observe(footer);
+          observedElements.add(footer);
+        }
+      }
+    };
+
+    // Initial pass + delayed pass for streamed Next.js dynamic routes
+    scan();
+    const t1 = window.setTimeout(scan, 80);
+    const t2 = window.setTimeout(scan, 300);
+
+    // Watch DOM changes so client-side navigation into force-dynamic service pages always gets registered
+    const targetRoot = document.querySelector("main") || document.body;
+    const mo = new MutationObserver(() => scan());
+    mo.observe(targetRoot, { childList: true, subtree: true });
+
+    // Safety fallback on scroll so nothing ever stays invisible
+    const onScrollFallback = () => {
+      const vh = window.innerHeight || 800;
+      observedElements.forEach((el) => {
+        if (el.classList.contains("ga-in-view")) return;
+        if (el.getBoundingClientRect().top < vh * 0.95) {
+          el.classList.add("ga-in-view");
+          io.unobserve(el);
+        }
+      });
+    };
+
+    window.addEventListener("scroll", onScrollFallback, { passive: true });
 
     return () => {
-      timers.forEach((id) => window.clearTimeout(id));
-      cleanupInner?.();
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      mo.disconnect();
+      io.disconnect();
+      window.removeEventListener("scroll", onScrollFallback);
     };
   }, [pathname]);
 

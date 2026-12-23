@@ -66,7 +66,7 @@ export function VehicleDetailView({
         </Link>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 ga-hero-enter">
             <div className="overflow-hidden rounded-3xl border border-border-soft bg-surface-alt shadow-sm">
               <img
                 src={vehicle.image}
@@ -88,7 +88,7 @@ export function VehicleDetailView({
             )}
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 ga-hero-enter-delay">
             <span className="inline-block rounded-full bg-accent-soft px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-accent-dark">
               {vehicle.categoryLabel}
             </span>

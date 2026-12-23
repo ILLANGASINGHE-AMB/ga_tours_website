@@ -28,7 +28,7 @@ export default function RentACarPage() {
       {/* Hero Banner */}
       <section className="bg-ink text-white">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
-          <div>
+          <div className="ga-hero-enter">
             <span className="inline-block rounded-full border border-accent/40 bg-accent/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
               {service.badge}
             </span>
@@ -47,7 +47,7 @@ export default function RentACarPage() {
               ))}
             </ul>
           </div>
-          <div className="overflow-hidden rounded-3xl shadow-2xl">
+          <div className="overflow-hidden rounded-3xl shadow-2xl ga-hero-enter-delay">
             <img
               src={service.image}
               alt="Suzuki Wagon R Rent a Car"
