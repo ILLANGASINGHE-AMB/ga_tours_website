@@ -450,6 +450,7 @@
 }
 
 .serviceRow {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 280px) 1fr;
   gap: clamp(20px, 4vw, 48px);
@@ -457,6 +458,12 @@
   padding: clamp(30px, 4vw, 46px) 0;
   color: inherit;
   text-decoration: none;
+}
+
+.serviceAction::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .serviceRow:focus-visible {

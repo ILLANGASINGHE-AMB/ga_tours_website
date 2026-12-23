@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { readDbCached } from "@/lib/store";
@@ -58,7 +58,13 @@ export async function generateMetadata(): Promise<Metadata> {
     homeSeo?.description ||
     "GA Tours offers affordable car rental Sri Lanka, self-drive & chauffeur-driven vehicle hire, airport transfers, van rental, private tours, and luxury wedding & event transportation islandwide.";
   const { images } = await getSiteContent();
-  const ogImage = homeSeo?.ogImage || resolveSiteImage(images, "shareImage");
+  const rawOg = homeSeo?.ogImage;
+  const ogImage =
+    !rawOg ||
+    rawOg === "/images/hero-sri-lanka.jpg" ||
+    rawOg === "/images/home-hero/full-fleet.webp"
+      ? resolveSiteImage(images, "shareImage")
+      : rawOg;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -94,9 +100,11 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [
         {
           url: ogImage,
-          width: 1920,
-          height: 1080,
-          alt: "GA Tours car rental, tourism van, and luxury wedding vehicle fleet in Sri Lanka",
+          secureUrl: `${SITE_URL}${ogImage.startsWith("/") ? ogImage : `/${ogImage}`}`,
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: "GA Tours and Rent a Car — Car rental, tourism van, and luxury wedding vehicle fleet in Sri Lanka",
         },
       ],
       type: "website",

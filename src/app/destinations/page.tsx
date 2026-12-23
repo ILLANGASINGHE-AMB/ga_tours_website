@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/destinations" },
-    openGraph: { title, description, url: "/destinations", type: "website" },
+    openGraph: { title, description, url: "/destinations", type: "website", images: ["/images/og-preview.jpg"] },
   };
 }
 

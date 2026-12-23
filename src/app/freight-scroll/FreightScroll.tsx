@@ -355,21 +355,21 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
             <ol className={styles.serviceRows}>
               {content.serviceRows.map((service) => (
                 <li key={service.href}>
-                  <Link href={service.href} className={styles.serviceRow}>
+                  <div className={styles.serviceRow}>
                     <div className={styles.serviceLeft}>
                       <span className={styles.serviceTitle}>{service.title}</span>
                       <span className={styles.serviceSubtitle}>{service.subtitle}</span>
                     </div>
                     <div className={styles.serviceRight}>
                       <p className={styles.serviceDesc}>{service.description}</p>
-                      <span className={styles.serviceAction}>
+                      <Link href={service.href} className={styles.serviceAction}>
                         {service.cta}
                         <span className={styles.serviceArrow} aria-hidden="true">
                           ↗
                         </span>
-                      </span>
+                      </Link>
                     </div>
-                  </Link>
+                  </div>
                 </li>
               ))}
             </ol>

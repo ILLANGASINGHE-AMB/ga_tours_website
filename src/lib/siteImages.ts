@@ -100,7 +100,7 @@ export const SITE_IMAGES: SiteImageDef[] = [
   img("headerLogo", G_LOGO, "Header logo", "/images/ga-tours-logo-header.png", "Top navigation bar on every page.", "aspect-[8/3]"),
   img("footerLogo", G_LOGO, "Footer logo", "/images/ga-tours-logo.png", "Large logo at the bottom of every page, and in structured data for Google.", "aspect-[2/1]"),
   img("adminLogo", G_LOGO, "Admin panel logo", "/images/ga-tours-logo.png", "Admin sign-in screen and sidebar.", "aspect-[2/1]"),
-  img("shareImage", G_LOGO, "Link-sharing picture", "/images/home-hero/full-fleet.webp", "Shown when the site is shared on WhatsApp, Facebook, Google… (used when the home page SEO has no picture of its own).", "aspect-video"),
+  img("shareImage", G_LOGO, "Link-sharing picture", "/images/og-preview.jpg", "Shown when the site is shared on WhatsApp, Facebook, Google… (used when the home page SEO has no picture of its own).", "aspect-video"),
 
   img("trainPoster", G_STORY, "Train poster picture", "/images/sri-lanka-train-poster.webp", "Shown while the train video loads, and for visitors who save data.", "aspect-video"),
   vid("trainVideoHd", G_STORY, "Train video (computer)", "/videos/sri-lanka-train-aerial.mp4", "Full-quality video on computers."),

@@ -620,7 +620,7 @@ export function createSeedDatabase(): Database {
         description:
           "Affordable car rental Sri Lanka, self-drive & chauffeur-driven vehicle hire, CMB airport transfers, Toyota HiAce van rental, private tours, and luxury wedding car hire islandwide.",
         canonicalUrl: "https://www.gatoursandrentacar.com/",
-        ogImage: "/images/home-hero/full-fleet.webp",
+        ogImage: "/images/og-preview.jpg",
         indexable: true,
       },
       {
@@ -656,7 +656,7 @@ export function createSeedDatabase(): Database {
         description:
           "Explore our complete Sri Lanka vehicle hire fleet: Suzuki Wagon R, Toyota Aqua, Toyota HiAce van rental, Mercedes-Benz sedan & Toyota Prado for tours, rentals & events.",
         canonicalUrl: "https://www.gatoursandrentacar.com/our-fleet",
-        ogImage: "/images/home-hero/full-fleet.webp",
+        ogImage: "/images/og-preview.jpg",
         indexable: true,
       },
       {
@@ -701,7 +701,7 @@ export function createSeedDatabase(): Database {
         description:
           "Book a rental car, airport pickup, private driver tour, van hire, or wedding car quotation in Sri Lanka via WhatsApp, phone, or email.",
         canonicalUrl: "https://www.gatoursandrentacar.com/contact",
-        ogImage: "/images/home-hero/full-fleet.webp",
+        ogImage: "/images/og-preview.jpg",
         indexable: true,
       },
     ],
