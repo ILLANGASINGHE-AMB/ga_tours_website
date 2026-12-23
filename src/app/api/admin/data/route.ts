@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { readDb, writeDb, addActivity } from "@/lib/store";
+import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import type { Database } from "@/types/cms";
 import { z } from "zod";
 import { assetPath } from "@/lib/siteConfig";
@@ -96,6 +97,7 @@ export async function PATCH(request: Request) {
     }
 
     const db = await readDb();
+    const beforeMedia = collectMediaNames(db);
     (db as unknown as Record<string, unknown>)[body.section] = value;
     addActivity(
       db,
@@ -105,6 +107,7 @@ export async function PATCH(request: Request) {
       body.summary || `Updated ${body.section} content in Admin Panel.`
     );
     await writeDb(db);
+    await cleanupRemovedUploads(beforeMedia, db);
 
     const { users: _users, ...safeDb } = db;
     void _users;

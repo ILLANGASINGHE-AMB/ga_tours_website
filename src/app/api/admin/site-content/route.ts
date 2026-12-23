@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { addActivity, readDb, writeDb } from "@/lib/store";
+import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import { PREVIEW_COOKIE } from "@/lib/siteConfig";
 import { siteContentSchema } from "@/lib/siteContent";
 
@@ -25,9 +26,11 @@ export async function PUT(request: Request) {
   }
 
   const db = await readDb();
+  const beforeMedia = collectMediaNames(db);
   db.siteContent.draft = parsed.data as typeof db.siteContent.published;
   addActivity(db, session.name, "Draft Saved", "Site Content", "Saved unpublished page-content draft.");
   await writeDb(db);
+  await cleanupRemovedUploads(beforeMedia, db);
   return NextResponse.json({ siteContent: db.siteContent });
 }
 
@@ -38,6 +41,7 @@ export async function POST(request: Request) {
 
   const { action } = (await request.json().catch(() => ({}))) as { action?: string };
   const db = await readDb();
+  const beforeMedia = collectMediaNames(db);
   const state = db.siteContent;
 
   switch (action) {
@@ -71,5 +75,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   }
   await writeDb(db);
+  await cleanupRemovedUploads(beforeMedia, db);
   return NextResponse.json({ siteContent: state });
 }

@@ -55,3 +55,91 @@ export function readUpload(name: string): Buffer | null {
   const file = path.join(UPLOADS_DIR, name);
   return fs.existsSync(file) ? fs.readFileSync(file) : null;
 }
+
+/** Extract the managed upload filename from a Supabase Storage public URL or local /api/media/ URL. */
+export function extractMediaName(url: string): string | null {
+  if (typeof url !== "string") return null;
+  const trimmed = url.trim();
+  const supaPrefix = USE_SUPABASE ? `${supabaseUrl()}/storage/v1/object/public/${MEDIA_BUCKET}/` : null;
+  let candidate: string | null = null;
+  if (supaPrefix && trimmed.startsWith(supaPrefix)) {
+    candidate = trimmed.slice(supaPrefix.length).split("?")[0];
+  } else if (trimmed.startsWith("/api/media/")) {
+    candidate = trimmed.slice("/api/media/".length).split("?")[0];
+  }
+  return candidate && MEDIA_NAME_RE.test(candidate) ? candidate : null;
+}
+
+/** Recursively collect every managed upload filename referenced anywhere inside a database snapshot. */
+export function collectMediaNames(value: unknown, out = new Set<string>()): Set<string> {
+  if (typeof value === "string") {
+    const name = extractMediaName(value);
+    if (name) out.add(name);
+    return out;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectMediaNames(item, out);
+    return out;
+  }
+  if (value && typeof value === "object") {
+    for (const v of Object.values(value)) collectMediaNames(v, out);
+  }
+  return out;
+}
+
+/**
+ * Permanently delete managed upload files from Supabase Storage (or local uploads/ in dev).
+ * Never throws so a storage hiccup cannot roll back or block an admin database save.
+ */
+export async function deleteUploads(names: Iterable<string>): Promise<string[]> {
+  const valid = [...new Set([...names].filter((n) => MEDIA_NAME_RE.test(n)))];
+  if (valid.length === 0) return [];
+
+  if (USE_SUPABASE) {
+    const deleted: string[] = [];
+    for (let i = 0; i < valid.length; i += 100) {
+      const prefixes = valid.slice(i, i + 100);
+      try {
+        const res = await fetch(`${supabaseUrl()}/storage/v1/object/${MEDIA_BUCKET}`, {
+          method: "DELETE",
+          headers: supabaseHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ prefixes }),
+          cache: "no-store",
+        });
+        if (!res.ok) {
+          console.error(`Supabase storage delete failed (${res.status}) for`, prefixes);
+          continue;
+        }
+        deleted.push(...prefixes);
+      } catch (err) {
+        console.error("Supabase storage delete error:", err);
+      }
+    }
+    return deleted;
+  }
+
+  if (IS_SERVERLESS) return [];
+
+  const deleted: string[] = [];
+  for (const name of valid) {
+    const file = path.join(UPLOADS_DIR, name);
+    try {
+      if (fs.existsSync(file)) {
+        fs.unlinkSync(file);
+        deleted.push(name);
+      }
+    } catch (err) {
+      console.error(`Local upload delete error for ${name}:`, err);
+    }
+  }
+  return deleted;
+}
+
+/** Delete any managed upload filenames that existed in `before` and are no longer referenced anywhere in `after`. */
+export async function cleanupRemovedUploads(before: Set<string>, afterValue: unknown): Promise<string[]> {
+  if (before.size === 0) return [];
+  const after = collectMediaNames(afterValue);
+  const removed = [...before].filter((name) => !after.has(name));
+  if (removed.length === 0) return [];
+  return deleteUploads(removed);
+}
