@@ -1,0 +1,311 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #0c1112;
+  color: #ffffff;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.leaving {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+/* ---------- Ambient background synced to current destination ---------- */
+.bgLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bgImage {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  filter: blur(22px) saturate(0.85) brightness(0.42);
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 0.45s ease, transform 2.2s ease;
+}
+
+.bgActive {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.bgScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(22, 34, 33, 0.38) 0%, rgba(10, 14, 15, 0.86) 72%, rgba(7, 10, 11, 0.96) 100%);
+}
+
+/* Delicate concentric rings evoking the atmospheric halo in the reference */
+.ambientRings {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(74vmin, 620px);
+  height: min(74vmin, 620px);
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 42px rgba(255, 255, 255, 0.015),
+    inset 0 0 0 43px rgba(255, 255, 255, 0.055),
+    0 0 0 38px rgba(255, 255, 255, 0.01),
+    0 0 0 39px rgba(184, 138, 59, 0.09);
+  pointer-events: none;
+  animation: ringsPulse 2.4s ease-out both;
+}
+
+@keyframes ringsPulse {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.skipBtn {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 3;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 17, 18, 0.45);
+  color: rgba(255, 255, 255, 0.8);
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.skipBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+/* ---------- Centered wordmark ---------- */
+.center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  padding: 0 20px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: clamp(11px, 1.3vw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.48em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  padding-left: 0.48em; /* optical center for wide tracking */
+  animation: fadeSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.wordmarkWrap {
+  margin: 0;
+  line-height: 0.94;
+  animation: wordmarkIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.wordmark {
+  display: inline-block;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  font-size: clamp(50px, 14.5vw, 210px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.48));
+  transition: background-image 0.35s ease;
+}
+
+.caption {
+  margin-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  font-size: clamp(10px, 1.05vw, 12px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  animation: fadeSlideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.counter {
+  font-weight: 700;
+  color: #d7ad5c;
+  letter-spacing: 0.14em;
+}
+
+.placeName {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.region {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- Bottom CTA tagline with small logo ---------- */
+.footer {
+  position: absolute;
+  bottom: clamp(28px, 5vh, 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(460px, calc(100% - 40px));
+  animation: fadeSlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+}
+
+.progressTrack {
+  width: 180px;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #b88a3b, #f0c975);
+  transform-origin: left center;
+  animation: fillProgress 2s linear forwards;
+}
+
+@keyframes fillProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.brandRow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 9px 18px 9px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+}
+
+.logoBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #ffffff;
+  padding: 4px 10px;
+  flex-shrink: 0;
+}
+
+.logoImg {
+  height: 20px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.startText {
+  font-size: clamp(11.5px, 1.1vw, 13.5px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+}
+
+.startText strong {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes wordmarkIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .brandRow {
+    gap: 9px;
+    padding: 8px 14px 8px 9px;
+  }
+
+  .logoImg {
+    height: 17px;
+  }
+
+  .caption {
+    gap: 6px 8px;
+    letter-spacing: 0.14em;
+  }
+}
