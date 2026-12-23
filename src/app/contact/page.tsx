@@ -110,6 +110,8 @@ export default function ContactPage() {
               src={settings.mapEmbedUrl}
               className="h-[340px] w-full border-0"
               loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
             />
           </div>
         )}
