@@ -676,6 +676,8 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
 
   .ga-mobile-hero-wrap {
     display: block;
+    min-height: 100vh;
+    min-height: 100svh;
   }
 
   /* Mobile section spacing, touch targets & tactile feedback */
