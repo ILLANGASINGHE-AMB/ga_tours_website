@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ChevronDown, Globe2, Menu, UserRound } from "lucide-react";
+import { ChevronDown, Menu, UserRound } from "lucide-react";
 import type { NavigationItem } from "@/types/cms";
 import "./site-navigation.css";
 
@@ -12,7 +12,7 @@ const services = [
   { label: "Wedding & Events", href: "/wedding-and-events" },
 ];
 
-type MenuName = "services" | "language" | "navigation";
+type MenuName = "services" | "navigation";
 
 export function Header({ navItems, solid = true, onHome, onDestinations, onBook }: {
   navItems: NavigationItem[];
@@ -65,7 +65,11 @@ export function Header({ navItems, solid = true, onHome, onDestinations, onBook 
             className="ga-wordmark-logo"
           />
         </Link>
-        <span className="ga-nav-divider" />
+      </div>
+      <nav className="ga-nav-centre" aria-label="Main navigation">
+        <Link href="/" onClick={event => follow(event, onHome)}>Home</Link>
+        <Link href="/about-us" onClick={event => follow(event)}>About</Link>
+        <Link href="/#destinations" onClick={event => follow(event, onDestinations)}>Destinations</Link>
         <div className="ga-nav-services">
           <button type="button" aria-expanded={menu === "services"} onClick={event => openMenu("services", event)}>
             Services <ChevronDown />
@@ -74,19 +78,13 @@ export function Header({ navItems, solid = true, onHome, onDestinations, onBook 
             {services.map(({ label, href }) => <Link key={href} href={href} onClick={event => follow(event)}>{label}</Link>)}
           </div>}
         </div>
-      </div>
-      <nav className="ga-nav-centre" aria-label="Main navigation">
-        <Link href="/our-fleet" onClick={event => follow(event)}>Our Fleet</Link>
-        <Link href="/#destinations" onClick={event => follow(event, onDestinations)}>Destinations</Link>
-        <Link href="/contact-us" onClick={event => follow(event)}>Contact Us</Link>
+        <Link href="/gallery" onClick={event => follow(event)}>Gallery</Link>
+        <Link href="/contact-us" onClick={event => follow(event)}>Contact</Link>
       </nav>
       <div className="ga-nav-end">
         <Link href="/?book=journey" className="ga-nav-book" onClick={event => follow(event, onBook)}>Book a Journey</Link>
-        <button type="button" className="ga-globe" aria-label="Language" aria-expanded={menu === "language"}
-          onClick={event => openMenu("language", event)}><Globe2 /></button>
         <button type="button" className="ga-profile" aria-label="Navigation menu" aria-expanded={menu === "navigation"}
           onClick={event => openMenu("navigation", event)}><Menu /><span><UserRound /></span></button>
-        {menu === "language" && <div className="ga-nav-menu ga-nav-right">English · Sri Lanka</div>}
         {menu === "navigation" && <div className="ga-nav-menu ga-nav-right">
           <Link href="/#destinations" onClick={event => follow(event, onDestinations)}>Destinations</Link>
           {links.map(item => <Link key={item.id} href={item.href}

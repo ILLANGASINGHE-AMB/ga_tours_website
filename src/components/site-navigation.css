@@ -16,19 +16,17 @@
 .ga-nav.is-solid { background: rgba(247,217,198,.86); color: var(--ink); border-color: rgba(29,26,28,.08); backdrop-filter: blur(14px); }
 .ga-nav-start,.ga-nav-centre,.ga-nav-end { display: flex; align-items: center; }
 .ga-nav-end { position: relative; gap: 20px; }
-.ga-nav-centre { position: absolute; left: 50%; transform: translateX(-50%); gap: 44px; font-size: 14.5px; white-space: nowrap; }
-.ga-nav-centre > * { position: relative; }
-.ga-nav-centre > *::after { content: ""; position: absolute; inset: auto 0 -5px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
-.ga-nav-centre > *:hover::after { transform: scaleX(1); transform-origin: left; }
+.ga-nav-centre { position: absolute; left: 50%; transform: translateX(-50%); gap: clamp(18px, 2.2vw, 32px); font-size: 14.5px; white-space: nowrap; }
+.ga-nav-centre > a, .ga-nav-services > button { position: relative; }
+.ga-nav-centre > a::after, .ga-nav-services > button::after { content: ""; position: absolute; inset: auto 0 -5px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
+.ga-nav-centre > a:hover::after, .ga-nav-services > button:hover::after, .ga-nav-services > button[aria-expanded="true"]::after { transform: scaleX(1); transform-origin: left; }
 .ga-wordmark { display: inline-flex; align-items: center; flex: none; line-height: 0; }
 .ga-wordmark-logo { display: block; height: 44px; width: auto; object-fit: contain; }
 .ga-nav:not(.is-solid) .ga-wordmark-logo { filter: drop-shadow(0 1px 4px rgba(0,0,0,.28)); }
-.ga-nav-divider { height: 42px; width: 1px; margin-inline: 28px; background: currentColor; opacity: .45; }
-.ga-nav-services { position: relative; font-size: 12.5px; }
-.ga-nav-services > button { display: flex; align-items: center; gap: 4px; }
-.ga-nav-services > button svg { width: 11px; }
+.ga-nav-services { position: relative; }
+.ga-nav-services > button { display: flex; align-items: center; gap: 4px; font: inherit; white-space: nowrap; }
+.ga-nav-services > button svg { width: 12px; height: 12px; }
 .ga-nav-book { font-size: 14px; white-space: nowrap; }
-.ga-globe svg { width: 19px; height: 19px; }
 .ga-profile { display: flex; align-items: center; gap: 8px; border: 1.5px solid currentColor; border-radius: 9px; padding: 5px 6px 5px 8px; }
 .ga-profile > svg { width: 15px; height: 15px; }
 .ga-profile span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #5c5156; }
@@ -41,10 +39,9 @@
 .ga-nav-right { left: auto; right: 0; }
 
 @keyframes nav-drop { from { opacity: 0; transform: translateY(-8px); } }
-@media (max-width:1000px) { .ga-nav-centre,.ga-nav-book { display: none; } }
+@media (max-width:1080px) { .ga-nav-centre,.ga-nav-book { display: none; } }
 @media (max-width:640px) {
   .ga-wordmark-logo { height: 36px; }
-  .ga-nav-divider,.ga-nav-services { display: none; }
   .ga-nav-end { gap: 13px; }
 }
 @media (prefers-reduced-motion:reduce) { .ga-nav, .ga-nav * { transition-duration: .001ms !important; animation-duration: .001ms !important; } }
