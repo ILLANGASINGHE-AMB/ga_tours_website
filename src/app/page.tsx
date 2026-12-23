@@ -82,7 +82,8 @@ export default async function HomePage() {
   }
 
   return <CinematicLanding
-    siteLinks={navigation}
+    nav={content.nav}
+    heroData={content.hero}
     services={services.map((s) => ({ label: s.shortTitle || s.title, href: s.href }))}
     destinations={content.destinations}
     exploreHeading={content.home.exploreHeading}
@@ -96,7 +97,7 @@ export default async function HomePage() {
     ) : null}
     footer={<>
       <Footer settings={settings} navItems={navigation} services={services} />
-      <FloatingWhatsApp phone={settings.whatsappDefault} companyName={settings.companyName} />
+      <FloatingWhatsApp phone={settings.whatsappDefault} companyName={settings.companyName} label={content.hero.whatsappLabel} />
     </>}
   >
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />

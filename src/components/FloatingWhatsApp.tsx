@@ -4,9 +4,11 @@ import { buildWhatsAppUrl } from "@/lib/utils";
 export function FloatingWhatsApp({
   phone,
   companyName,
+  label = "WhatsApp",
 }: {
   phone: string;
   companyName: string;
+  label?: string;
 }) {
   const href = buildWhatsAppUrl(
     phone,
@@ -22,7 +24,7 @@ export function FloatingWhatsApp({
       className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-whatsapp p-2.5 sm:px-4 sm:py-3 text-sm font-semibold text-white shadow-lg shadow-whatsapp/25 transition duration-200 hover:scale-105 hover:brightness-105"
     >
       <MessageCircle className="h-5 w-5" />
-      <span className="hidden sm:inline">WhatsApp</span>
+      <span className="hidden sm:inline">{label}</span>
     </a>
   );
 }

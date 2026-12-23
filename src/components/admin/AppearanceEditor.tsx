@@ -6,6 +6,7 @@ import type { SiteConfig, SiteConfigState, ThemeColors } from "@/types/cms";
 import { DEFAULT_SITE_CONFIG } from "@/lib/siteConfig";
 import { cn } from "@/lib/utils";
 import { useAdminUi } from "@/components/admin/AdminUi";
+import { ImageField } from "@/components/admin/shared";
 
 const COLOR_LABELS: Record<keyof ThemeColors, string> = {
   ink: "Text (main)",
@@ -184,21 +185,24 @@ export function AppearanceEditor() {
           <label className="text-xs font-semibold">Small top text<input className={input} value={form.splash.eyebrow} onChange={(e) => update((d) => { d.splash.eyebrow = e.target.value; })} /></label>
           <label className="text-xs font-semibold">Big word<input className={input} value={form.splash.wordmark} onChange={(e) => update((d) => { d.splash.wordmark = e.target.value; })} /></label>
           <label className="text-xs font-semibold">Bottom text<input className={input} value={form.splash.footerPrefix} onChange={(e) => update((d) => { d.splash.footerPrefix = e.target.value; })} /></label>
-          <label className="text-xs font-semibold">Logo path<input className={input} value={form.splash.logo} onChange={(e) => update((d) => { d.splash.logo = e.target.value; })} /></label>
+        </div>
+        <div className="mt-3 max-w-md">
+          <ImageField label="Logo" aspect="aspect-square" value={form.splash.logo} onChange={(v) => update((d) => { d.splash.logo = v; })} />
         </div>
         <h3 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wide">Photo slides ({form.splash.slides.length}/8)</h3>
         <div className="space-y-2">
           {form.splash.slides.map((s, i) => (
-            <div key={i} className="grid items-center gap-2 sm:grid-cols-[48px_2fr_1fr_1fr_auto]">
-              <img src={s.src} alt="" className="h-10 w-12 rounded object-cover bg-surface-alt" />
-              <input className={input} placeholder="/images/…" value={s.src} onChange={(e) => update((d) => { d.splash.slides[i].src = e.target.value; })} />
+            <div key={i} className="space-y-3 rounded-xl border border-border-soft p-3">
+              <ImageField label={`Photo ${i + 1}`} value={s.src} onChange={(v) => update((d) => { d.splash.slides[i].src = v; })} />
+              <div className="grid items-center gap-2 sm:grid-cols-[1fr_1fr_auto]">
               <input className={input} placeholder="Place name" value={s.name} onChange={(e) => update((d) => { d.splash.slides[i].name = e.target.value; })} />
               <input className={input} placeholder="Region" value={s.region} onChange={(e) => update((d) => { d.splash.slides[i].region = e.target.value; })} />
               <button disabled={form.splash.slides.length <= 1} onClick={async () => { if (await confirmDelete({ title: "Delete this slide?", message: s.name ? `"${s.name}" will be removed from the loading screen.` : undefined })) update((d) => { d.splash.slides.splice(i, 1); }); }} className="p-2 text-red-600 disabled:opacity-30" aria-label="Remove slide"><Trash2 className="h-4 w-4" /></button>
+              </div>
             </div>
           ))}
         </div>
-        <button disabled={form.splash.slides.length >= 8} onClick={() => update((d) => { d.splash.slides.push({ src: "/images/", name: "", region: "" }); })} className="mt-3 inline-flex items-center gap-1 text-xs font-bold"><Plus className="h-3.5 w-3.5" /> Add slide</button>
+        <button disabled={form.splash.slides.length >= 8} onClick={() => update((d) => { d.splash.slides.push({ src: "/images/hero-sri-lanka.jpg", name: "", region: "" }); })} className="mt-3 inline-flex items-center gap-1 text-xs font-bold"><Plus className="h-3.5 w-3.5" /> Add slide</button>
         <p className="mt-3 text-[11px] text-ink-muted">Splash shows once per browser session. Open the site in a new private window to see it again.</p>
       </section>
 
@@ -206,10 +210,10 @@ export function AppearanceEditor() {
       <section className={card}>
         <h2 className="mb-4 font-semibold">Branding</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-xs font-semibold">Logo path<input className={input} value={form.branding.logo} onChange={(e) => update((d) => { d.branding.logo = e.target.value; })} /></label>
-          <label className="text-xs font-semibold">Favicon path<input className={input} value={form.branding.favicon} onChange={(e) => update((d) => { d.branding.favicon = e.target.value; })} /></label>
+          <ImageField label="Logo" aspect="aspect-square" value={form.branding.logo} onChange={(v) => update((d) => { d.branding.logo = v; })} />
+          <ImageField label="Favicon (browser tab icon)" aspect="aspect-square" value={form.branding.favicon} onChange={(v) => update((d) => { d.branding.favicon = v; })} />
         </div>
-        <p className="mt-3 text-[11px] text-ink-muted">Image upload arrives with the Media Library step. For now, enter a path to a file in /public (e.g. /images/ga-tours-logo.png).</p>
+        <p className="mt-3 text-[11px] text-ink-muted">Use a square PNG for the favicon. Photos upload from your phone or computer (JPG, PNG or WebP).</p>
       </section>
     </div>
   );

@@ -4,12 +4,54 @@ import { GALLERY_COLLECTIONS } from "@/lib/galleryCollections";
 import { assetPath } from "@/lib/siteConfig";
 import type {
   FreightContent,
+  HomeHeroContent,
+  NavContent,
   ServiceContent,
   SiteContent,
   SiteContentState,
   SiteSettings,
   WhyContent,
 } from "@/types/cms";
+
+export const DEFAULT_NAV: NavContent = {
+  main: [
+    { label: "Home", href: "/", dropdown: false },
+    { label: "Services", href: "/", dropdown: true },
+    { label: "Our Fleet", href: "/our-fleet", dropdown: false },
+    { label: "Destinations", href: "/destinations", dropdown: false },
+    { label: "Gallery", href: "/gallery", dropdown: false },
+    { label: "About", href: "/about", dropdown: false },
+    { label: "Contact", href: "/contact", dropdown: false },
+  ],
+  menu: [
+    { label: "Destinations", href: "/destinations" },
+    { label: "Home", href: "/" },
+    { label: "Rent a Car", href: "/rent-a-car" },
+    { label: "Tourism", href: "/tourism" },
+    { label: "Wedding & Events", href: "/wedding-and-events" },
+    { label: "Our Fleet", href: "/our-fleet" },
+    { label: "Gallery", href: "/gallery" },
+    { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
+  ],
+};
+
+export const DEFAULT_HERO: HomeHeroContent = {
+  slides: [
+    { lines: ["OUR PREMIUM", "FLEET"], subtitle: "Every Journey Covered", description: "Experience comfort, style, and reliability across Sri Lanka with our complete fleet at GA Tours.", image: "/images/home-hero/full-fleet.webp", position: "62%" },
+    { lines: ["DISCOVER", "SRI LANKA"], subtitle: "Curated Island Tours", description: "Explore ancient landmarks, lush mountains, and unforgettable coastal destinations with GA Tours.", image: "/images/home-hero/tourism.webp", position: "60%" },
+    { lines: ["WEDDINGS", "& EVENTS"], subtitle: "Arrive in Elegance", description: "Elevate your wedding or VIP occasion with our chauffeur-driven Mercedes-Benz and Land Cruiser Prado.", image: "/images/home-hero/weddings-events.webp", position: "60%" },
+    { lines: ["PREMIUM", "CAR RENTALS"], subtitle: "Flexible Rent a Car", description: "Enjoy smooth, fuel-efficient city rides and island getaways with flexible daily or weekly rentals.", image: "/images/home-hero/rent-a-car.webp", position: "60%" },
+  ],
+  stats: [
+    { target: 50, decimals: 0, useGrouping: false, suffix: "+", caption: "Vehicles in Our Fleet" },
+    { target: 4.9, decimals: 1, useGrouping: false, suffix: "/5", caption: "Customer Rating" },
+    { target: 1000, decimals: 0, useGrouping: true, suffix: "+", caption: "Happy Customers" },
+    { target: 10, decimals: 0, useGrouping: false, suffix: "+", caption: "Years of Experience" },
+  ],
+  inquireLabel: "Inquire Now",
+  whatsappLabel: "WhatsApp",
+};
 
 export const DEFAULT_FREIGHT: FreightContent = {
   eyebrow: "The GA Tours Experience",
@@ -121,6 +163,8 @@ export function createDefaultSiteContent(
     freight: structuredClone(DEFAULT_FREIGHT),
     marquee: [...DEFAULT_MARQUEE],
     why: structuredClone(DEFAULT_WHY),
+    hero: structuredClone(DEFAULT_HERO),
+    nav: structuredClone(DEFAULT_NAV),
     aboutPage: {
       eyebrow: "Our Story",
       headline: settings.aboutHeadline,
@@ -230,6 +274,50 @@ export const siteContentSchema = z.object({
     .min(1)
     .max(12)
     .refine((v) => new Set(v.map((x) => x.slug)).size === v.length, "Duplicate collection."),
+  nav: z.object({
+    main: z
+      .array(
+        z.object({
+          label: t(30).min(1),
+          href: z.string().regex(/^(\/|https:\/\/)/).max(200),
+          dropdown: z.boolean(),
+        })
+      )
+      .min(2)
+      .max(8)
+      .refine((v) => v.filter((x) => x.dropdown).length <= 1, "Only one dropdown is allowed."),
+    menu: z
+      .array(z.object({ label: t(30).min(1), href: z.string().regex(/^(\/|https:\/\/)/).max(200) }))
+      .max(14),
+  }),
+  hero: z.object({
+    slides: z
+      .array(
+        z.object({
+          lines: list(30, 3).min(1),
+          subtitle: t(60),
+          description: t(300),
+          image: assetPath,
+          position: z.string().regex(/^\d{1,3}%$/),
+        })
+      )
+      .min(1)
+      .max(8),
+    stats: z
+      .array(
+        z.object({
+          target: z.number().min(0).max(1_000_000_000),
+          decimals: z.number().int().min(0).max(2),
+          useGrouping: z.boolean(),
+          suffix: t(8),
+          caption: t(40).min(1),
+        })
+      )
+      .min(2)
+      .max(6),
+    inquireLabel: t(30).min(1),
+    whatsappLabel: t(20).min(1),
+  }),
   marquee: list(40, 20).min(3),
   why: z.object({
     headingAccent: t(30),

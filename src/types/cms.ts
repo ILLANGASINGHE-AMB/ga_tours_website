@@ -325,6 +325,8 @@ export interface SiteContent {
   freight: FreightContent;
   marquee: string[];
   why: WhyContent;
+  hero: HomeHeroContent;
+  nav: NavContent;
 }
 
 export interface SiteContentState {
@@ -348,6 +350,43 @@ export interface FreightServiceRow {
 }
 
 /** All the text in the scroll-story section on the home page (the train video itself is fixed). */
+export interface HeroSlideContent {
+  /** Big title, one entry per line */
+  lines: string[];
+  subtitle: string;
+  description: string;
+  image: string;
+  /** Vertical focus of the photo, e.g. "60%" */
+  position: string;
+}
+
+export interface HeroStatContent {
+  target: number;
+  decimals: number;
+  useGrouping: boolean;
+  suffix: string;
+  caption: string;
+}
+
+export interface NavLinkContent {
+  label: string;
+  href: string;
+}
+
+export interface NavContent {
+  /** Links across the top bar. A link marked dropdown opens the Services list instead of going to a page. */
+  main: (NavLinkContent & { dropdown: boolean })[];
+  /** Links in the round menu button on the right. */
+  menu: NavLinkContent[];
+}
+
+export interface HomeHeroContent {
+  slides: HeroSlideContent[];
+  stats: HeroStatContent[];
+  inquireLabel: string;
+  whatsappLabel: string;
+}
+
 export interface FreightContent {
   eyebrow: string;
   headlineLines: string[];

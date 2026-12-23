@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ChevronDown, Menu, UserRound } from "lucide-react";
-import type { NavigationItem } from "@/types/cms";
+import type { NavContent } from "@/types/cms";
 import "./site-navigation.css";
 
 const DEFAULT_SERVICES = [
@@ -23,9 +23,10 @@ function normalizeHref(href: string) {
 
 type MenuName = "services" | "navigation";
 
-export function Header({ navItems, services = DEFAULT_SERVICES, solid = true, onHome }: {
-  navItems: NavigationItem[];
+export function Header({ nav, services = DEFAULT_SERVICES, inquireLabel = "Inquire Now", solid = true, onHome }: {
+  nav: NavContent;
   services?: { label: string; href: string }[];
+  inquireLabel?: string;
   solid?: boolean;
   onHome?: () => void;
 }) {
@@ -33,7 +34,6 @@ export function Header({ navItems, services = DEFAULT_SERVICES, solid = true, on
   const [scrolled, setScrolled] = useState(false);
   const header = useRef<HTMLElement>(null);
   const menuTrigger = useRef<HTMLButtonElement | null>(null);
-  const links = navItems.filter(item => item.location === "header" && item.visible);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -83,30 +83,27 @@ export function Header({ navItems, services = DEFAULT_SERVICES, solid = true, on
         </Link>
       </div>
       <nav className="ga-nav-centre" aria-label="Main navigation">
-        <Link href="/" onClick={event => follow(event, onHome)}>Home</Link>
-        <div className="ga-nav-services">
-          <button type="button" aria-expanded={menu === "services"} onClick={event => openMenu("services", event)}>
-            Services <ChevronDown />
-          </button>
-          {menu === "services" && <div className="ga-nav-menu">
-            {services.map(({ label, href }) => <Link key={href} href={href} onClick={event => follow(event)}>{label}</Link>)}
-          </div>}
-        </div>
-        <Link href="/our-fleet" onClick={event => follow(event)}>Our Fleet</Link>
-        <Link href="/destinations" onClick={event => follow(event)}>Destinations</Link>
-        <Link href="/gallery" onClick={event => follow(event)}>Gallery</Link>
-        <Link href="/about" onClick={event => follow(event)}>About</Link>
-        <Link href="/contact" onClick={event => follow(event)}>Contact</Link>
+        {nav.main.map((item, index) => {
+          if (item.dropdown) return <div className="ga-nav-services" key={index}>
+            <button type="button" aria-expanded={menu === "services"} onClick={event => openMenu("services", event)}>
+              {item.label} <ChevronDown />
+            </button>
+            {menu === "services" && <div className="ga-nav-menu">
+              {services.map(({ label, href }) => <Link key={href} href={href} onClick={event => follow(event)}>{label}</Link>)}
+            </div>}
+          </div>;
+          const href = normalizeHref(item.href);
+          return <Link key={index} href={href} onClick={event => follow(event, href === "/" ? onHome : undefined)}>{item.label}</Link>;
+        })}
       </nav>
       <div className="ga-nav-end">
-        <Link href="/contact" className="ga-nav-book" onClick={event => follow(event)}>Inquire Now</Link>
+        <Link href="/contact" className="ga-nav-book" onClick={event => follow(event)}>{inquireLabel}</Link>
         <button type="button" className="ga-profile" aria-label="Navigation menu" aria-expanded={menu === "navigation"}
           onClick={event => openMenu("navigation", event)}><Menu /><span><UserRound /></span></button>
         {menu === "navigation" && <div className="ga-nav-menu ga-nav-right">
-          <Link href="/destinations" onClick={event => follow(event)}>Destinations</Link>
-          {links.map(item => {
+          {nav.menu.map((item, index) => {
             const href = normalizeHref(item.href);
-            return <Link key={item.id} href={href}
+            return <Link key={index} href={href}
               onClick={event => follow(event, href === "/" ? onHome : undefined)}>{item.label}</Link>;
           })}
         </div>}
