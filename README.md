@@ -15,9 +15,7 @@ A clean, mobile-first Next.js website and built-in CMS Admin Panel for **GA Tour
 
 ### Built-in CMS & Admin Panel (`/admin`)
 - Protected with server-side HTTP-only signed session cookies (`noindex, nofollow`).
-- **Demo login credentials**:
-  - Email: `admin@gatours.lk`
-  - Password: `GATours@2026`
+- **Login:** the first account is created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (see "Deploying on Vercel with Supabase" below). Only when running locally without Supabase and without those variables, a throwaway starter account (`admin@gatours.lk` / `GATours@2026`) is created. It is rejected on the live site.
 - **Modules**:
   - **Dashboard** — Live computed metrics from stored database records + recent activity log.
   - **Fleet** — Edit descriptions, pricing, featured/active flags, and archive/restore vehicles.

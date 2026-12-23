@@ -61,7 +61,7 @@ export function AdminClient() {
   const { notify, confirmDelete } = useAdminUi();
 
   // Login state
-  const [email, setEmail] = useState("admin@gatours.lk");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginBusy, setLoginBusy] = useState(false);
@@ -184,9 +184,7 @@ export function AdminClient() {
               <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
               Protected Admin Area
             </p>
-            <p className="mt-1 text-amber-900/80">
-              Demo credentials: <strong>admin@gatours.lk</strong> / <strong>GATours@2026</strong>
-            </p>
+            <p className="mt-1 text-amber-900/80">Sign in with your administrator account.</p>
           </div>
 
           {loginError && (
