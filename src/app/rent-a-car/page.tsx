@@ -76,8 +76,8 @@ export default function RentACarPage() {
 
       {/* Requirements + Booking Form */}
       <section className="bg-surface-alt py-16 lg:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-4 space-y-6">
+        <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-6 md:grid-cols-2">
             <div className="rounded-3xl border border-border-soft bg-white p-6">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent-dark">
                 <ShieldCheck className="h-5 w-5" />
@@ -109,7 +109,7 @@ export default function RentACarPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-8">
+          <div>
             <BookingWizard
               service="rent-a-car"
               vehicles={data.vehicles}

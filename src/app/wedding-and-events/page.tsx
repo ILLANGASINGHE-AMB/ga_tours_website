@@ -88,7 +88,7 @@ export default function WeddingAndEventsPage() {
       </section>
 
       <section className="bg-surface-alt py-16 lg:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <BookingWizard
             service="wedding-and-events"
             vehicles={data.vehicles}
