@@ -299,6 +299,7 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
         <div className="ga-cinema">
           <div className="ga-slides">{slides.map(([title,,,slug,position],index) =>
             <div key={title} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
+              <img className="ga-slide-ambient" src={heroImage(slug)} alt="" aria-hidden="true" />
               <img className="ga-slide-photo" src={heroImage(slug)} alt="" style={{objectPosition:"center "+position}}
                 ref={node => { photos.current[index] = node; }} fetchPriority={index === 0 ? "high" : "low"} />
               <div className="ga-tint" />

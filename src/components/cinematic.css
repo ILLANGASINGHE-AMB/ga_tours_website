@@ -45,6 +45,7 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
 .ga-slide { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
 .ga-slide:first-child { visibility: visible; }
 .ga-slide-photo { position: absolute; inset: -3%; width: 106%; height: 106%; max-width: none; object-fit: cover; transform: scale(1.04); }
+.ga-slide-ambient { display: none; }
 .ga-tint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(84,64,74,.42), rgba(84,64,74,.08) 26%, transparent 46%); }
 .ga-hero-titles { position: absolute; z-index: 9; inset: 0; pointer-events: none; transform: translateY(calc(.42 * var(--scroll))); }
 .ga-title[aria-hidden=true] { visibility: hidden; }
@@ -444,12 +445,35 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
     min-height: 640px;
     max-height: 980px;
   }
+  /* Blurred ambient fill behind the uncropped whole photograph on portrait */
+  .ga-slide-ambient {
+    display: block;
+    position: absolute;
+    inset: -8%;
+    width: 116%;
+    height: 116%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    filter: blur(22px) brightness(0.76) saturate(1.08);
+    pointer-events: none;
+  }
+  /* Show the ENTIRE destination photograph clearly with zero cropping */
   .ga-slide-photo {
-    inset: 0;
+    position: absolute;
+    top: calc(74px + 12vh);
+    bottom: auto;
+    left: 0;
+    right: 0;
     width: 100%;
-    height: 100%;
-    transform: scale(1);
+    height: auto;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
     object-position: center center !important;
+    transform: none !important;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
   }
   .ga-hero-fade {
     height: 58%;
@@ -478,11 +502,11 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
   }
   /* Center all 3 destination thumbnails horizontally so none ever crop off the edge */
   .ga-rail {
-    --large: 82px;
-    --small: 54px;
+    --large: 78px;
+    --small: 50px;
     --gap: 14px;
     top: auto;
-    bottom: clamp(192px, 26vh, 236px);
+    bottom: clamp(232px, 31vh, 272px);
     left: 50%;
     width: auto;
     max-width: calc(100% - 32px);
@@ -524,7 +548,7 @@ html:has(.ga-cinematic) { background: #f7d9c6; }
     line-height: 1.4;
   }
   .ga-stats-bar {
-    bottom: clamp(24px, 4vh, 40px);
+    bottom: clamp(76px, 10.5vh, 96px);
     width: calc(100% - 32px);
     min-height: auto;
     padding: 14px 8px;
