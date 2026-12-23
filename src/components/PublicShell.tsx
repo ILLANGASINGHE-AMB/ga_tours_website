@@ -25,7 +25,7 @@ export async function PublicShell({
   children: React.ReactNode;
   theme?: PageTheme;
 }) {
-  const data = getPublicData();
+  const data = await getPublicData();
   const content = await getSiteContent();
   return (
     <div className="flex min-h-screen flex-col" data-sl-theme={theme}>

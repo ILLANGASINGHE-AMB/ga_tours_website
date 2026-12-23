@@ -3,6 +3,7 @@ import { MIME_BY_EXT, readUpload } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
+/** Local-development photos only. With Supabase, photos are served straight from Supabase Storage. */
 export async function GET(_req: Request, ctx: { params: Promise<{ name: string }> }) {
   const { name } = await ctx.params;
   const data = readUpload(name);

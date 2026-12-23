@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { readDb } from "@/lib/store";
+import { readDbCached } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function robots(): MetadataRoute.Robots {
-  const db = readDb();
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const db = await readDbCached();
   const disallow = db.settings.robotsDisallowPaths?.length
     ? db.settings.robotsDisallowPaths
     : ["/admin", "/api/"];

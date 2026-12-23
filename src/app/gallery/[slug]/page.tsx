@@ -36,7 +36,7 @@ export default async function GalleryCollectionPage({ params }: PageProps) {
   const collection = getGalleryCollection(slug, moments);
   if (!collection) notFound();
 
-  const { gallery } = getPublicData();
+  const { gallery } = await getPublicData();
   const photos = getCollectionPhotos(collection, gallery);
 
   return (

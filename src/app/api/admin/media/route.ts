@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     if (files.length === 0) return NextResponse.json({ error: "No files received." }, { status: 400 });
     if (files.length > 10) return NextResponse.json({ error: "Max 10 files at a time." }, { status: 400 });
     const urls = [];
-    for (const f of files) urls.push(saveUpload(Buffer.from(await f.arrayBuffer())));
+    for (const f of files) urls.push(await saveUpload(Buffer.from(await f.arrayBuffer())));
     return NextResponse.json({ urls });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Upload failed." }, { status: 400 });

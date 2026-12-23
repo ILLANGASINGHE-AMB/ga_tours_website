@@ -1,19 +1,34 @@
-import { hashPassword } from "@/lib/auth";
+import { hashPassword } from "@/lib/password";
 import type { Database } from "@/types/cms";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 import { createDefaultSiteContentState } from "@/lib/siteContent";
 
+/**
+ * The first admin account comes from ADMIN_EMAIL / ADMIN_PASSWORD. Production refuses to start without
+ * them, so a well-known default password can never reach a live site.
+ */
+function firstAdmin() {
+  const email = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD || "";
+  if (email && password.length >= 10) return { email, password };
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 10 characters) before the first start.");
+  }
+  return { email: "admin@gatours.lk", password: "GATours@2026" }; // local development only
+}
+
 export function createSeedDatabase(): Database {
   const now = new Date().toISOString();
+  const admin = firstAdmin();
 
   const db: Database = {
     users: [
       {
         id: "user-admin-1",
-        email: "admin@gatours.lk",
+        email: admin.email,
         name: "GA Tours Administrator",
         role: "Super Admin",
-        passwordHash: hashPassword("GATours@2026"),
+        passwordHash: hashPassword(admin.password),
       },
     ],
     settings: {

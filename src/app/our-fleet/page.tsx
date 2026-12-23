@@ -5,8 +5,8 @@ import { getPublicData } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const data = getPublicData();
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getPublicData();
   const seo = data.seo.find((s) => s.path === "/our-fleet");
   return {
     title: seo?.title || "Our Fleet | GA Tours",
@@ -14,8 +14,8 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function OurFleetPage() {
-  const data = getPublicData();
+export default async function OurFleetPage() {
+  const data = await getPublicData();
   return (
     <PublicShell theme="our-fleet">
       <FleetExplorer vehicles={data.vehicles} />

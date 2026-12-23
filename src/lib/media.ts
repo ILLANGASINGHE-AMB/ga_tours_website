@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-import { UPLOADS_DIR } from "@/lib/store";
+import { IS_SERVERLESS, MEDIA_BUCKET, StorageNotConfiguredError, USE_SUPABASE, supabaseHeaders, supabaseUrl } from "@/lib/backend";
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 export const MEDIA_NAME_RE = /^[a-f0-9]{16}\.(jpg|png|webp)$/;
@@ -12,6 +12,8 @@ export const MIME_BY_EXT: Record<string, string> = {
   webp: "image/webp",
 };
 
+const UPLOADS_DIR = path.join(process.cwd(), "uploads");
+
 /** Detect the real format from file bytes; never trust the client-supplied type or name. */
 export function sniffImageExt(buf: Buffer): "jpg" | "png" | "webp" | null {
   if (buf.length > 12 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpg";
@@ -20,16 +22,34 @@ export function sniffImageExt(buf: Buffer): "jpg" | "png" | "webp" | null {
   return null;
 }
 
-export function saveUpload(buf: Buffer): string {
+/**
+ * Store an uploaded image and return the address the site should use for it.
+ * Supabase Storage: a public https address. Local development: /api/media/<name>.
+ */
+export async function saveUpload(buf: Buffer): Promise<string> {
   const ext = sniffImageExt(buf);
   if (!ext) throw new Error("Only JPG, PNG or WebP images are allowed.");
   if (buf.length > MAX_UPLOAD_BYTES) throw new Error("Image is larger than 8 MB.");
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
   const name = `${crypto.randomBytes(8).toString("hex")}.${ext}`;
+
+  if (USE_SUPABASE) {
+    const res = await fetch(`${supabaseUrl()}/storage/v1/object/${MEDIA_BUCKET}/${name}`, {
+      method: "POST",
+      headers: supabaseHeaders({ "Content-Type": MIME_BY_EXT[ext], "x-upsert": "false", "Cache-Control": "max-age=31536000" }),
+      body: new Uint8Array(buf),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Photo upload failed (${res.status}).`);
+    return `${supabaseUrl()}/storage/v1/object/public/${MEDIA_BUCKET}/${name}`;
+  }
+  if (IS_SERVERLESS) throw new StorageNotConfiguredError();
+
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
   fs.writeFileSync(path.join(UPLOADS_DIR, name), buf);
   return `/api/media/${name}`;
 }
 
+/** Local-development files only. Supabase photos are served directly from Supabase. */
 export function readUpload(name: string): Buffer | null {
   if (!MEDIA_NAME_RE.test(name)) return null;
   const file = path.join(UPLOADS_DIR, name);

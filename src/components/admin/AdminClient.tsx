@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { useAdminUi } from "@/components/admin/AdminUi";
+import { ChangePasswordButton } from "@/components/admin/ChangePassword";
 import { FleetEditor } from "@/components/admin/FleetEditor";
 import { ContentEditor } from "@/components/admin/ContentEditor";
 import { AppearanceEditor } from "@/components/admin/AppearanceEditor";
@@ -385,6 +386,7 @@ export function AdminClient() {
               <ExternalLink className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
               View Public Site
             </Link>
+            <ChangePasswordButton />
             <button
               type="button"
               onClick={handleLogout}

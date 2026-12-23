@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getPublishedContent } from "@/lib/content";
-import { readDb } from "@/lib/store";
+import { readDbCached } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const db = readDb();
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const db = await readDbCached();
   const baseUrl = "https://gatours.lk";
 
   const staticEntries: MetadataRoute.Sitemap = db.seo
@@ -30,14 +30,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  const destinationEntries: MetadataRoute.Sitemap = getPublishedContent().destinations.map((d) => ({
+  const destinationEntries: MetadataRoute.Sitemap = (await getPublishedContent()).destinations.map((d) => ({
     url: `${baseUrl}/destinations/${d.slug}`,
     lastModified: new Date(),
     changeFrequency: "monthly",
     priority: 0.7,
   }));
 
-  const serviceEntries: MetadataRoute.Sitemap = getPublishedContent().services
+  const serviceEntries: MetadataRoute.Sitemap = (await getPublishedContent()).services
     .filter((s) => s.href.startsWith("/services/"))
     .map((s) => ({ url: `${baseUrl}${s.href}`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 }));
 

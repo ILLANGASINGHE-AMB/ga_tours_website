@@ -9,7 +9,7 @@ const unauthorized = () => NextResponse.json({ error: "Unauthorized" }, { status
 
 export async function GET() {
   if (!(await getAdminSession())) return unauthorized();
-  return NextResponse.json({ siteConfig: readDb().siteConfig });
+  return NextResponse.json({ siteConfig: (await readDb()).siteConfig });
 }
 
 /** Save the draft. Nothing the public sees changes until "publish". */
@@ -26,10 +26,10 @@ export async function PUT(request: Request) {
     );
   }
 
-  const db = readDb();
+  const db = await readDb();
   db.siteConfig.draft = parsed.data;
   addActivity(db, session.name, "Draft Saved", "Appearance", "Saved unpublished appearance draft.");
-  writeDb(db);
+  await writeDb(db);
   return NextResponse.json({ siteConfig: db.siteConfig });
 }
 
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   if (!session) return unauthorized();
 
   const { action } = (await request.json().catch(() => ({}))) as { action?: string };
-  const db = readDb();
+  const db = await readDb();
   const state = db.siteConfig;
   const res = NextResponse.json({ siteConfig: state });
 
@@ -71,6 +71,6 @@ export async function POST(request: Request) {
     default:
       return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   }
-  writeDb(db);
+  await writeDb(db);
   return NextResponse.json({ siteConfig: state });
 }

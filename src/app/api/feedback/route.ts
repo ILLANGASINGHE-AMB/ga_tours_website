@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readDb, writeDb, addActivity } from "@/lib/store";
 import { generateId } from "@/lib/utils";
+import { clientIp, recordFailure, retryAfter } from "@/lib/rateLimit";
 import type { ServiceSlug } from "@/types/cms";
 
 export async function POST(request: Request) {
@@ -13,6 +14,13 @@ export async function POST(request: Request) {
       message?: string;
       consentGiven?: boolean;
     };
+
+    // At most 5 reviews per visitor every 15 minutes, to keep spam out of the moderation queue.
+    const ip = clientIp(request);
+    if ((await retryAfter("feedback", ip)) > 0) {
+      return NextResponse.json({ error: "Please wait a little before sending another review." }, { status: 429 });
+    }
+    await recordFailure("feedback", ip, 5);
 
     if (!body.customerName?.trim() || !body.message?.trim()) {
       return NextResponse.json(
@@ -27,7 +35,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const db = readDb();
+    if (body.customerName.length > 80 || (body.location || "").length > 80 || body.message.length > 1500) {
+      return NextResponse.json({ error: "Your name, location or message is too long." }, { status: 400 });
+    }
+    const serviceOk = ["rent-a-car", "tourism", "wedding-and-events"].includes(body.service || "rent-a-car");
+    if (!serviceOk) {
+      return NextResponse.json({ error: "Unknown service." }, { status: 400 });
+    }
+
+    const db = await readDb();
     const item = {
       id: generateId("test"),
       customerName: body.customerName.trim(),
@@ -49,7 +65,7 @@ export async function POST(request: Request) {
       item.customerName,
       `Submitted a ${item.rating}-star review (pending admin moderation).`
     );
-    writeDb(db);
+    await writeDb(db);
 
     return NextResponse.json(
       {

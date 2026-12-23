@@ -1,0 +1,122 @@
+import fs from "fs";
+import path from "path";
+
+/**
+ * Where the site's data lives.
+ *
+ * - Supabase (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY set): a Postgres table `site_data` holding one
+ *   JSON document per key. Used on Vercel.
+ * - Local file (data/db.json): used when you run the site on your own computer without Supabase.
+ *
+ * The service-role key is a server-only secret. It is only ever read here, on the server.
+ */
+
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+
+export const USE_SUPABASE = Boolean(SUPABASE_URL && SERVICE_KEY);
+export const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+export const MEDIA_BUCKET = process.env.SUPABASE_MEDIA_BUCKET || "media";
+export const MAIN_KEY = "main";
+
+const TABLE = "site_data";
+
+export function supabaseHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  return { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, ...extra };
+}
+
+export function supabaseUrl(): string {
+  return SUPABASE_URL;
+}
+
+export class StorageNotConfiguredError extends Error {
+  constructor() {
+    super(
+      "Cloud storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the Vercel project settings."
+    );
+  }
+}
+
+/* ---------- Local file backend (development) ---------- */
+
+const DATA_DIR = path.join(process.cwd(), "data");
+const DB_PATH = path.join(DATA_DIR, "db.json");
+const memory = new Map<string, unknown>();
+
+function fileGet<T>(key: string): T | null {
+  if (key === MAIN_KEY) {
+    if (!fs.existsSync(DB_PATH)) return null;
+    return JSON.parse(fs.readFileSync(DB_PATH, "utf8")) as T;
+  }
+  return (memory.get(key) as T | undefined) ?? null;
+}
+
+function fileSet(key: string, value: unknown) {
+  if (key !== MAIN_KEY) {
+    memory.set(key, value);
+    return;
+  }
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tmp = `${DB_PATH}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(value, null, 2), "utf8");
+  fs.renameSync(tmp, DB_PATH);
+}
+
+/* ---------- Public API ---------- */
+
+export async function kvGet<T>(key: string): Promise<T | null> {
+  if (USE_SUPABASE) {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/${TABLE}?key=eq.${encodeURIComponent(key)}&select=value`,
+      { headers: supabaseHeaders(), cache: "no-store" }
+    );
+    if (!res.ok) throw new Error(`Database read failed (${res.status}).`);
+    const rows = (await res.json()) as { value: T }[];
+    return rows[0]?.value ?? null;
+  }
+  if (IS_SERVERLESS) return (memory.get(key) as T | undefined) ?? null;
+  return fileGet<T>(key);
+}
+
+async function supabaseWrite(key: string, value: unknown, ifMissing: boolean) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?on_conflict=key`, {
+    method: "POST",
+    headers: supabaseHeaders({
+      "Content-Type": "application/json",
+      Prefer: `resolution=${ifMissing ? "ignore" : "merge"}-duplicates,return=minimal`,
+    }),
+    body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Database write failed (${res.status}).`);
+}
+
+export async function kvSet(key: string, value: unknown): Promise<void> {
+  if (USE_SUPABASE) return supabaseWrite(key, value, false);
+  if (IS_SERVERLESS) {
+    // Rate-limit counters may live in memory; real content must not silently vanish.
+    if (key === MAIN_KEY) throw new StorageNotConfiguredError();
+    memory.set(key, value);
+    return;
+  }
+  fileSet(key, value);
+}
+
+/** Write only if the key does not exist yet (safe against two first-time visitors racing). */
+export async function kvInsertIfMissing(key: string, value: unknown): Promise<void> {
+  if (USE_SUPABASE) return supabaseWrite(key, value, true);
+  if (IS_SERVERLESS) throw new StorageNotConfiguredError();
+  if (fileGet(key) === null) fileSet(key, value);
+}
+
+export async function kvDelete(key: string): Promise<void> {
+  if (USE_SUPABASE) {
+    await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?key=eq.${encodeURIComponent(key)}`, {
+      method: "DELETE",
+      headers: supabaseHeaders(),
+      cache: "no-store",
+    });
+    return;
+  }
+  memory.delete(key);
+}

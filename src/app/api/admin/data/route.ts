@@ -46,7 +46,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const db = readDb();
+  const db = await readDb();
   const { users: _users, ...safeDb } = db;
   void _users;
   return NextResponse.json({
@@ -95,7 +95,7 @@ export async function PATCH(request: Request) {
       value = parsed.data;
     }
 
-    const db = readDb();
+    const db = await readDb();
     (db as unknown as Record<string, unknown>)[body.section] = value;
     addActivity(
       db,
@@ -104,7 +104,7 @@ export async function PATCH(request: Request) {
       body.section,
       body.summary || `Updated ${body.section} content in Admin Panel.`
     );
-    writeDb(db);
+    await writeDb(db);
 
     const { users: _users, ...safeDb } = db;
     void _users;

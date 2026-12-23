@@ -3,8 +3,8 @@ import { getPublicData } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function TermsPage() {
-  const { settings } = getPublicData();
+export default async function TermsPage() {
+  const { settings } = await getPublicData();
   return (
     <PublicShell theme="legal">
       <section className="ga-sl-hero py-14 text-ink">
