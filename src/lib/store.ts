@@ -1,41 +1,71 @@
 import fs from "fs";
 import path from "path";
+import os from "os";
 import { createSeedDatabase } from "@/lib/seed";
 import type { Database, ServiceSlug } from "@/types/cms";
 import { generateId } from "@/lib/utils";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DATA_DIR, "db.json");
-export const PRIVATE_DOCS_DIR = path.join(process.cwd(), "storage", "private-documents");
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const BASE_WRITABLE_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), "ga-tours")
+  : process.cwd();
 
-function ensureDirs() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(PRIVATE_DOCS_DIR)) {
-    fs.mkdirSync(PRIVATE_DOCS_DIR, { recursive: true });
+const DATA_DIR = path.join(BASE_WRITABLE_DIR, "data");
+const DB_PATH = path.join(DATA_DIR, "db.json");
+export const PRIVATE_DOCS_DIR = path.join(
+  BASE_WRITABLE_DIR,
+  "storage",
+  "private-documents"
+);
+
+// In-memory fallback so Server Component rendering never crashes on read-only hosts
+let memoryDb: Database | null = null;
+
+function ensureDirs(): boolean {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(PRIVATE_DOCS_DIR)) {
+      fs.mkdirSync(PRIVATE_DOCS_DIR, { recursive: true });
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 
 export function readDb(): Database {
-  ensureDirs();
-  if (!fs.existsSync(DB_PATH)) {
-    const seed = createSeedDatabase();
-    writeDb(seed);
-    return seed;
+  if (fs.existsSync(DB_PATH)) {
+    try {
+      const raw = fs.readFileSync(DB_PATH, "utf8");
+      const parsed = JSON.parse(raw) as Database;
+      memoryDb = parsed;
+      return parsed;
+    } catch {
+      // Fall through to memory/seed
+    }
   }
+
+  if (memoryDb) {
+    return memoryDb;
+  }
+
+  const seed = createSeedDatabase();
+  memoryDb = seed;
   try {
-    const raw = fs.readFileSync(DB_PATH, "utf8");
-    return JSON.parse(raw) as Database;
-  } catch {
-    const seed = createSeedDatabase();
     writeDb(seed);
-    return seed;
+  } catch {
+    // Ignore write failures on read-only filesystems; keep serving in-memory seed
   }
+  return seed;
 }
 
 export function writeDb(db: Database): void {
-  ensureDirs();
+  memoryDb = db;
+  if (!ensureDirs()) return;
   const tmpPath = `${DB_PATH}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), "utf8");
   fs.renameSync(tmpPath, DB_PATH);
