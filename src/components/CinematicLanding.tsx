@@ -364,19 +364,16 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
               <h1 key={slide.title} className={"ga-title ga-title-"+index} aria-label={slide.title} aria-hidden={titleIndex !== index}>{slide.lines.map((line,lineIndex) =>
                 <span className="ga-title-line" key={line}>{line.split(" ").map((word,wordIndex) =>
                   <span className="ga-word-mask" key={wordIndex}><span style={{"--word":wordIndex+2*lineIndex} as CSSProperties}>{word}</span></span>)}</span>)}</h1>)}
+            {caption >= 0 && (
+              <div className="ga-caption" key={caption}>
+                <h2>{slides[caption].subtitle}</h2>
+                <p>{slides[caption].description}</p>
+              </div>
+            )}
           </div>
           <div className="ga-mist" ref={mist} aria-hidden="true" />
           <div className="ga-hero-fade" />
         </div>
-        <div className="ga-rail-wrap"><div className="ga-rail" style={{"--above":slides.length-1-active} as CSSProperties}>
-          <span className={"ga-connector" + (caption >= 0 ? " is-shown" : "")} aria-hidden="true" />
-          {caption >= 0 && <div className="ga-caption" key={caption}><div><h2>{slides[caption].subtitle}</h2><p>{slides[caption].description}</p></div></div>}
-          {[3,2,1,0].map((index,order) => <button type="button" key={index}
-            className={"ga-thumb" + (active === index ? " is-active" : "")} style={{"--order":order} as CSSProperties}
-            aria-label={slides[index].subtitle} aria-pressed={active === index} onClick={() => go(index)}>
-            <img src={slides[index].image} alt="" />
-          </button>)}
-        </div></div>
 
         <HeroStatsBar />
       </section>
