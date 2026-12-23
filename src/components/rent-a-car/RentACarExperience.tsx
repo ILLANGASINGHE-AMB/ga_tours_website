@@ -174,11 +174,19 @@ export function RentACarExperience({
   const story3Reveal = useRevealOnScroll<HTMLElement>();
 
   useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("vehicle");
+    if (param) {
+      const idx = vehicles.findIndex((v) => v.id === param || v.slug === param);
+      if (idx >= 0) {
+        setActiveIndex(idx);
+        setSelectedVehicleId(vehicles[idx].id);
+      }
+    }
     return () => {
       if (exitTimer.current) clearTimeout(exitTimer.current);
       if (enterTimer.current) clearTimeout(enterTimer.current);
     };
-  }, []);
+  }, [vehicles]);
 
   const activeVehicle = vehicles[activeIndex] || vehicles[0];
   const calcVehicle =

@@ -152,11 +152,19 @@ export function WeddingEventsExperience({
   const [openFaqId, setOpenFaqId] = useState<string | null>(faqs[0]?.id || null);
 
   useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("vehicle");
+    if (param) {
+      const idx = vehicles.findIndex((v) => v.id === param || v.slug === param);
+      if (idx >= 0) {
+        setActiveIndex(idx);
+        setVehicleId(vehicles[idx].id);
+      }
+    }
     return () => {
       if (exitTimer.current) clearTimeout(exitTimer.current);
       if (enterTimer.current) clearTimeout(enterTimer.current);
     };
-  }, []);
+  }, [vehicles]);
 
   const activeVehicle = vehicles[activeIndex] || vehicles[0];
   const selectedQuoteVehicle = useMemo(

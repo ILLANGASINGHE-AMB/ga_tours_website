@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
-import { FleetAccordion } from "@/components/FleetAccordion";
 import { FleetExplorer } from "@/components/FleetExplorer";
 import { getPublicData } from "@/lib/store";
 
@@ -19,20 +18,7 @@ export default function OurFleetPage() {
   const data = getPublicData();
   return (
     <PublicShell theme="our-fleet">
-      <section className="ga-sl-hero py-16 text-ink">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
-          <h1 className="font-serif text-4xl font-normal sm:text-5xl text-ink">
-            Our Vehicles
-          </h1>
-          <p className="mt-4 max-w-2xl text-base text-ink-muted">
-            Filter and explore every vehicle available for self-drive rentals, private tourism transport, and wedding & special event hire.
-          </p>
-        </div>
-      </section>
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <FleetAccordion vehicles={data.vehicles} />
-        <FleetExplorer vehicles={data.vehicles} />
-      </section>
+      <FleetExplorer vehicles={data.vehicles} />
     </PublicShell>
   );
 }
