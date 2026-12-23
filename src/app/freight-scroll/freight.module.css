@@ -642,3 +642,16 @@
     gap: 20px;
   }
 }
+
+@media (max-width: 767px) {
+  .topCloudFade {
+    top: 0;
+    height: 14vh;
+    background: linear-gradient(
+      to bottom,
+      #faf6f0 0%,
+      rgba(250, 246, 240, 0.82) 28%,
+      rgba(250, 246, 240, 0) 100%
+    );
+  }
+}

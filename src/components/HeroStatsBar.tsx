@@ -19,7 +19,13 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
-export function HeroStatsBar({ items = HERO_STATS }: { items?: readonly HeroStatItem[] }) {
+export function HeroStatsBar({
+  items = HERO_STATS,
+  className,
+}: {
+  items?: readonly HeroStatItem[];
+  className?: string;
+}) {
   const containerRef = useRef<HTMLElement>(null);
   const startedRef = useRef(false);
   const [visible, setVisible] = useState(false);
@@ -84,7 +90,7 @@ export function HeroStatsBar({ items = HERO_STATS }: { items?: readonly HeroStat
   return (
     <section
       ref={containerRef}
-      className={`ga-stats-bar${visible ? " is-visible" : ""}`}
+      className={`ga-stats-bar${visible ? " is-visible" : ""}${className ? ` ${className}` : ""}`}
       aria-label="GA Tours highlights and achievements"
     >
       {items.map((item, index) => (
