@@ -117,7 +117,7 @@ export function AboutGaTours() {
             From discovering Sri Lanka to everyday travel and life&apos;s special occasions, we
             make every journey feel personal.
           </p>
-          <Link href="/about-us" className={styles.storyLink}>
+          <Link href="/about" className={styles.storyLink}>
             <span>Our Story</span>
             <span className={styles.linkLine} aria-hidden="true" />
             <span className={styles.linkArrow} aria-hidden="true">

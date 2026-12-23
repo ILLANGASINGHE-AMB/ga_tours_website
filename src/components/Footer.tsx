@@ -8,6 +8,7 @@ import { buildWhatsAppUrl } from "@/lib/utils";
 import styles from "./Footer.module.css";
 
 const EXPLORE_LINKS = [
+  { label: "Destinations", href: "/destinations" },
   { label: "Tourism", href: "/tourism" },
   { label: "Rent a Car", href: "/rent-a-car" },
   { label: "Weddings & Events", href: "/wedding-and-events" },
@@ -15,10 +16,10 @@ const EXPLORE_LINKS = [
 ] as const;
 
 const COMPANY_LINKS = [
-  { label: "About Us", href: "/about-us" },
+  { label: "About Us", href: "/about" },
   { label: "Gallery", href: "/gallery" },
   { label: "Feedback", href: "/feedback" },
-  { label: "Contact Us", href: "/contact-us" },
+  { label: "Contact Us", href: "/contact" },
 ] as const;
 
 function FacebookIcon() {
@@ -162,7 +163,7 @@ export function Footer({
           </div>
 
           <div className={styles.ctaGroup}>
-            <Link href="/contact-us" className={styles.ctaLink}>
+            <Link href="/contact" className={styles.ctaLink}>
               <span>Get in touch</span>
               <span className={styles.arrow} aria-hidden="true">
                 ↗

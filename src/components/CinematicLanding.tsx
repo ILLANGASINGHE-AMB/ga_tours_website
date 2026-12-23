@@ -242,11 +242,6 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
       });
     }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 550);
   }
-  function browseDestinations() {
-    const action = () => showDestinations(null);
-    if (detail) closeDetail(action);
-    else action();
-  }
   const displayPickup = "2026-12-22";
   const defaultReturn = dateOf(displayPickup);
   defaultReturn.setDate(defaultReturn.getDate()+5);
@@ -286,11 +281,6 @@ export function CinematicLanding({ siteLinks, afterHero, feedback, footer, child
       onHome={() => {
         if (detail) closeDetail();
         else window.scrollTo({top:0,behavior:"smooth"});
-      }}
-      onDestinations={browseDestinations}
-      onBook={() => {
-        if (detail) document.getElementById("ga-booking")?.scrollIntoView({behavior:"smooth",block:"center"});
-        else destinationGrid.current?.scrollIntoView({behavior:"smooth"});
       }}
     />
 
