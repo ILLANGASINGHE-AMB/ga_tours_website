@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { VehicleCard } from "@/components/VehicleCard";
-import { BookingWizard } from "@/components/BookingWizard";
+import { InquiryCta } from "@/components/InquiryCta";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { getPublicData } from "@/lib/store";
 
@@ -110,10 +110,9 @@ export default function RentACarPage() {
           </div>
 
           <div>
-            <BookingWizard
-              service="rent-a-car"
-              vehicles={data.vehicles}
-              whatsappFallback={data.settings.whatsappRentACar}
+            <InquiryCta
+              whatsapp={data.settings.whatsappRentACar || data.settings.whatsappDefault}
+              subject="renting a car"
             />
           </div>
         </div>

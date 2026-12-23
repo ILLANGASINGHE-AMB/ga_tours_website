@@ -4,6 +4,7 @@ import os from "os";
 import { createSeedDatabase } from "@/lib/seed";
 import type { Database, ServiceSlug } from "@/types/cms";
 import { generateId } from "@/lib/utils";
+import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 
 const IS_SERVERLESS = Boolean(
   process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
@@ -14,11 +15,7 @@ const BASE_WRITABLE_DIR = IS_SERVERLESS
 
 const DATA_DIR = path.join(BASE_WRITABLE_DIR, "data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
-export const PRIVATE_DOCS_DIR = path.join(
-  BASE_WRITABLE_DIR,
-  "storage",
-  "private-documents"
-);
+export const UPLOADS_DIR = path.join(BASE_WRITABLE_DIR, "uploads");
 
 // In-memory fallback so Server Component rendering never crashes on read-only hosts
 let memoryDb: Database | null = null;
@@ -27,9 +24,6 @@ function ensureDirs(): boolean {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    if (!fs.existsSync(PRIVATE_DOCS_DIR)) {
-      fs.mkdirSync(PRIVATE_DOCS_DIR, { recursive: true });
     }
     return true;
   } catch {
@@ -42,6 +36,8 @@ export function readDb(): Database {
     try {
       const raw = fs.readFileSync(DB_PATH, "utf8");
       const parsed = JSON.parse(raw) as Database;
+      // Migrate databases created before siteConfig existed
+      if (!parsed.siteConfig) parsed.siteConfig = createDefaultSiteConfigState();
       memoryDb = parsed;
       return parsed;
     } catch {
@@ -89,14 +85,6 @@ export function addActivity(
   if (db.activityLogs.length > 100) {
     db.activityLogs = db.activityLogs.slice(0, 100);
   }
-}
-
-export function generateBookingReference(db: Database, service: ServiceSlug): string {
-  const prefix =
-    service === "rent-a-car" ? "VR" : service === "tourism" ? "TR" : "EV";
-  const year = new Date().getFullYear();
-  const count = db.bookings.length + 1;
-  return `${prefix}-${year}-${String(count).padStart(3, "0")}`;
 }
 
 export function getPublicData() {

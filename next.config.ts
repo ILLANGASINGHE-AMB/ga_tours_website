@@ -1,6 +1,9 @@
 ﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{ source: "/book", destination: "/contact", permanent: true }];
+  },
   async headers() {
     return [{
       source: "/images/ga-cloud-bank.webp",

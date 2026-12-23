@@ -5,7 +5,7 @@ import { formatServiceName } from "@/lib/utils";
 
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const detailHref = `/${vehicle.service}/${vehicle.slug}`;
-  const bookHref = `${detailHref}#booking-form`;
+  const bookHref = `${detailHref}#inquire`;
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border-soft bg-white shadow-[0_2px_12px_rgba(18,22,28,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(18,22,28,0.08)]">
@@ -74,7 +74,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             href={bookHref}
             className="flex-1 rounded-full bg-ink px-4 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-forest"
           >
-            {vehicle.service === "wedding-and-events" ? "Request Quote" : "Book Vehicle"}
+            {vehicle.service === "wedding-and-events" ? "Request Quote" : "Inquire"}
           </Link>
           <Link
             href={detailHref}

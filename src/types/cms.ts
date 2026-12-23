@@ -1,13 +1,5 @@
 export type ServiceSlug = "rent-a-car" | "tourism" | "wedding-and-events";
 
-export type BookingStatus =
-  | "New"
-  | "Contacted"
-  | "Quotation Sent"
-  | "Confirmed"
-  | "Completed"
-  | "Cancelled";
-
 export type GalleryCategory =
   | "Vehicles"
   | "Tourism"
@@ -179,70 +171,6 @@ export interface SiteSettings {
   termsAndConditions: string;
 }
 
-export interface BookingDocument {
-  id: string;
-  label: "NIC Front" | "NIC Back" | "Passport / Other";
-  originalName: string;
-  storedName: string;
-  mimeType: string;
-  sizeBytes: number;
-  uploadedAt: string;
-}
-
-export interface BookingNote {
-  id: string;
-  author: string;
-  content: string;
-  createdAt: string;
-}
-
-export interface Booking {
-  id: string;
-  reference: string;
-  service: ServiceSlug;
-  vehicleId?: string;
-  vehicleName: string;
-  status: BookingStatus;
-  customerName: string;
-  customerPhone: string;
-  customerEmail: string;
-  customerAddress?: string;
-  nicOrPassport?: string;
-  // Rent a car fields
-  pickupDate?: string;
-  pickupTime?: string;
-  returnDate?: string;
-  returnTime?: string;
-  pickupLocation?: string;
-  returnLocation?: string;
-  // Tourism fields
-  passengerCount?: string;
-  destination?: string;
-  tripType?: string;
-  // Wedding & Events fields
-  eventType?: string;
-  eventLocation?: string;
-  duration?: string;
-  // Common
-  notes?: string;
-  documentConsent?: boolean;
-  documents: BookingDocument[];
-  internalNotes: BookingNote[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ContactMessage {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  subject: string;
-  message: string;
-  status: "Unread" | "Read" | "Replied";
-  createdAt: string;
-}
-
 export interface ActivityLog {
   id: string;
   actor: string;
@@ -273,7 +201,57 @@ export interface Database {
   testimonials: Testimonial[];
   gallery: GalleryItem[];
   seo: SeoEntry[];
-  bookings: Booking[];
-  contactMessages: ContactMessage[];
   activityLogs: ActivityLog[];
+  siteConfig: SiteConfigState;
+}
+
+/* ---------- Site appearance config (draft / publish) ---------- */
+
+export interface ThemeColors {
+  ink: string;
+  inkMuted: string;
+  surface: string;
+  surfaceCard: string;
+  surfaceAlt: string;
+  borderSoft: string;
+  accent: string;
+  accentDark: string;
+  accentSoft: string;
+  forest: string;
+  forestLight: string;
+  whatsapp: string;
+}
+
+export interface SplashSlide {
+  src: string;
+  name: string;
+  region: string;
+}
+
+export interface SplashConfig {
+  enabled: boolean;
+  durationMs: number;
+  eyebrow: string;
+  wordmark: string;
+  footerPrefix: string;
+  logo: string;
+  slides: SplashSlide[];
+}
+
+export interface BrandingConfig {
+  logo: string;
+  favicon: string;
+}
+
+export interface SiteConfig {
+  theme: ThemeColors;
+  splash: SplashConfig;
+  branding: BrandingConfig;
+}
+
+export interface SiteConfigState {
+  published: SiteConfig;
+  draft: SiteConfig | null;
+  previous: SiteConfig | null;
+  publishedAt: string;
 }

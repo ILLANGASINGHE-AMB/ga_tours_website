@@ -18,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
 
   const seenUrls = new Set(staticEntries.map((entry) => entry.url));
-  for (const path of ["/destinations", "/book"]) {
+  for (const path of ["/destinations"]) {
     const url = `${baseUrl}${path}`;
     if (!seenUrls.has(url)) {
       staticEntries.push({

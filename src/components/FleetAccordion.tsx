@@ -90,13 +90,13 @@ export function FleetAccordion({ vehicles }: { vehicles: Vehicle[] }) {
 
                 <div className={styles.actions}>
                   <Link
-                    href={`${detailHref}#booking-form`}
+                    href={`${detailHref}#inquire`}
                     onClick={(e) => e.stopPropagation()}
                     className={styles.primaryBtn}
                   >
                     {vehicle.service === "wedding-and-events"
                       ? "Request Quote"
-                      : "Book Vehicle"}
+                      : "Inquire"}
                   </Link>
                   <Link
                     href={detailHref}
