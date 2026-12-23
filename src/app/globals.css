@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Gilda+Display&family=Public+Sans:wght@400;500;600;700&family=Urbanist:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #1d1a1c;
-  --color-ink-muted: #5c5156;
+  --color-ink: #141516;
+  --color-ink-muted: #525152;
   --color-surface: #fdf0e7;
   --color-surface-card: #ffffff;
   --color-surface-alt: #fbe7da;
@@ -14,8 +14,8 @@
   --color-forest: #9d5533;
   --color-forest-light: #b56842;
   --color-whatsapp: #1fa855;
-  --font-sans: "Urbanist", system-ui, -apple-system, sans-serif;
-  --font-serif: "Gilda Display", "Urbanist", Georgia, serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Exo 2", system-ui, -apple-system, sans-serif;
 }
 
 html {
@@ -26,20 +26,59 @@ html {
 body {
   background: linear-gradient(180deg, #f7d9c6 0px, #fbe7da 280px, #fdf0e7 100%);
   color: var(--color-ink);
-  font-family: "Urbanist", system-ui, -apple-system, sans-serif;
+  font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: "Urbanist", system-ui, -apple-system, sans-serif;
-  letter-spacing: -0.02em;
+  font-family: "Exo 2", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.01em;
 }
 
 .font-serif {
-  font-family: "Gilda Display", "Urbanist", Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.025em;
+  font-family: "Exo 2", system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Match exact Services section fonts & scale (Exo 2 + Public Sans) on all inner pages */
+.ga-inner-page {
+  font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ga-inner-page h1 {
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(30px, 4vw, 54px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.ga-inner-page h2 {
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(22px, 2.3vw, 32px);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.ga-inner-page h3 {
+  font-family: "Public Sans", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.ga-inner-page .font-serif {
+  font-family: "Exo 2", system-ui, sans-serif;
 }
 
 /* Subtle custom loading bar animation */

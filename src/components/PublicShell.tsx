@@ -8,7 +8,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <Header navItems={data.navigation} />
-      <main className="flex-1 pt-[74px]">{children}</main>
+      <main className="ga-inner-page flex-1 pt-[74px]">{children}</main>
       <Footer
         settings={data.settings}
         navItems={data.navigation}
