@@ -318,7 +318,7 @@
   width: 100%;
   background: linear-gradient(90deg, #b88a3b, #f0c975);
   transform-origin: left center;
-  animation: fillProgress 8s linear forwards;
+  animation: fillProgress 5s linear forwards;
 }
 
 @keyframes fillProgress {

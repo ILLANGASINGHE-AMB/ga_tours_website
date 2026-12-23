@@ -33,10 +33,10 @@ const SLIDES: readonly SplashSlide[] = [
   },
 ];
 
-const SLIDE_INTERVAL_MS = 2000; // 2 seconds per photo
-const DURATION_MS = SLIDE_INTERVAL_MS * SLIDES.length; // 8 seconds total
+const DURATION_MS = 5000; // 5 seconds total
+const SLIDE_INTERVAL_MS = DURATION_MS / SLIDES.length; // 1.25 seconds per photo
 const FADE_MS = 750;
-const STORAGE_KEY = "ga_tours_home_splash_v11";
+const STORAGE_KEY = "ga_tours_home_splash_v12";
 
 export function LoadingSplash({
   companyName,
