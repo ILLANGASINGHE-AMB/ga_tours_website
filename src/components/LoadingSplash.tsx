@@ -36,7 +36,7 @@ const SLIDES: readonly SplashSlide[] = [
 const SLIDE_INTERVAL_MS = 2000; // 2 seconds per photo
 const DURATION_MS = SLIDE_INTERVAL_MS * SLIDES.length; // 8 seconds total
 const FADE_MS = 750;
-const STORAGE_KEY = "ga_tours_home_splash_v9";
+const STORAGE_KEY = "ga_tours_home_splash_v10";
 
 export function LoadingSplash({
   companyName,
@@ -146,12 +146,18 @@ export function LoadingSplash({
         <p className={styles.eyebrow}>WELCOME TO</p>
 
         <h1 className={styles.wordmarkWrap} aria-label="SRI LANKA">
+          {/* Outer liquid-glass border drawn behind so internal font shapes can never appear */}
+          <span className={styles.wordmarkStroke} aria-hidden="true">
+            SRI LANKA
+          </span>
+          {/* Primary photo-clipped letters sitting cleanly on top */}
           <span
             className={styles.wordmark}
             style={{ backgroundImage: `url("${current.src}")` }}
           >
             SRI LANKA
           </span>
+          {/* Subtle top-to-bottom liquid glass reflection & animated sheen */}
           <span className={styles.wordmarkGlass} aria-hidden="true">
             SRI LANKA
           </span>

@@ -144,10 +144,31 @@
   animation: wordmarkIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Outer-only glass border rendered BEHIND the filled letters so internal font vector paths are completely invisible */
+.wordmarkStroke {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
+  font-size: clamp(50px, 14.5vw, 210px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 0.94;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.48))
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.18));
+}
+
 .wordmark {
   position: relative;
+  z-index: 1;
   display: inline-block;
-  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
   font-size: clamp(50px, 14.5vw, 210px);
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -160,16 +181,15 @@
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.48))
-    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.25));
   transition: background-image 0.45s ease;
 }
 
-/* Liquid glass rim: ultra-fine luminous border + subtle frosted inner tint */
+/* Pure frosted glass tint overlay (zero stroke so no internal overlaps appear) */
 .wordmarkGlass {
   position: absolute;
   inset: 0;
-  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  z-index: 2;
+  font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
   font-size: clamp(50px, 14.5vw, 210px);
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -177,26 +197,25 @@
   white-space: nowrap;
   line-height: 0.94;
   color: transparent;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.08);
-  -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.58);
+  -webkit-text-fill-color: transparent;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.42) 0%,
-    rgba(255, 255, 255, 0.06) 44%,
-    rgba(255, 255, 255, 0.02) 56%,
-    rgba(255, 255, 255, 0.22) 100%
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(255, 255, 255, 0.01) 55%,
+    rgba(255, 255, 255, 0.2) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   pointer-events: none;
-  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.16));
 }
 
 /* Animated liquid specular sheen gliding across the letters */
 .wordmarkSheen {
   position: absolute;
   inset: 0;
-  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  z-index: 3;
+  font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
   font-size: clamp(50px, 14.5vw, 210px);
   font-weight: 800;
   letter-spacing: -0.025em;
