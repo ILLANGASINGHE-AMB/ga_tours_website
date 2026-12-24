@@ -38,7 +38,7 @@ export default async function DestinationDetailPage({
   return (
     <PublicShell theme="destinations">
       <section className="ga-sl-hero py-12 text-ink">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <Link
             href="/destinations"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/75 transition hover:text-ink"
@@ -58,7 +58,7 @@ export default async function DestinationDetailPage({
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 ga-hero-enter">
             <div className="overflow-hidden rounded-3xl border border-border-soft bg-white shadow-sm">
               {entry.heroImage || entry.image ? (
                 <img
@@ -74,7 +74,7 @@ export default async function DestinationDetailPage({
             </div>
           </div>
 
-          <div className="lg:col-span-6 flex flex-col justify-between gap-8">
+          <div className="lg:col-span-6 flex flex-col justify-between gap-8 ga-hero-enter-delay">
             <div className="space-y-6">
               <div>
                 <h2 className="font-serif text-2xl font-semibold text-ink">
