@@ -165,12 +165,6 @@ export function RentACarExperience({
   const enterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTransitioning = phase !== "idle";
 
-  // Stable IDs for the first three vehicles (route Reserve Vehicle -> Estimate Transport)
-  const estimatorVehicleIds = useMemo(
-    () => new Set(vehicles.slice(0, 3).map((v) => v.id)),
-    [vehicles]
-  );
-
   // Calculator & Reservation shared state
   const defaultPickup = useMemo(() => addDaysIso(todayIso(), 1), []);
   const [selectedVehicleId, setSelectedVehicleId] = useState(
@@ -185,11 +179,10 @@ export function RentACarExperience({
   // FAQ accordion state
   const [openFaqId, setOpenFaqId] = useState<string | null>("req-eligibility");
 
-  const estimatorRef = useRef<HTMLElement>(null);
+  const bookingSectionRef = useRef<HTMLElement>(null);
   const pickupInputRef = useRef<HTMLInputElement>(null);
   const returnInputRef = useRef<HTMLInputElement>(null);
   const durationInputRef = useRef<HTMLInputElement>(null);
-  const reservationRef = useRef<HTMLElement>(null);
   const statsReveal = useRevealOnScroll<HTMLElement>();
   const story1Reveal = useRevealOnScroll<HTMLElement>();
   const story2Reveal = useRevealOnScroll<HTMLElement>();
@@ -307,11 +300,14 @@ export function RentACarExperience({
     }
   }
 
-  function scrollToEstimator(vehicleId: string) {
-    setSelectedVehicleId(vehicleId);
-    const idx = vehicles.findIndex((v) => v.id === vehicleId);
-    if (idx >= 0 && !isTransitioning) setActiveIndex(idx);
-    estimatorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  function reserveVehicle(vehicleId?: string) {
+    const targetId = vehicleId || activeVehicle?.id;
+    if (targetId) {
+      setSelectedVehicleId(targetId);
+      const idx = vehicles.findIndex((v) => v.id === targetId);
+      if (idx >= 0 && !isTransitioning) setActiveIndex(idx);
+    }
+    bookingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
     setTimeout(() => {
       const targetInput = !pickupDate
@@ -321,24 +317,6 @@ export function RentACarExperience({
           : durationInputRef.current;
       targetInput?.focus({ preventScroll: true });
     }, 450);
-  }
-
-  function scrollToReservation(vehicleId?: string) {
-    if (vehicleId) {
-      setSelectedVehicleId(vehicleId);
-      const idx = vehicles.findIndex((v) => v.id === vehicleId);
-      if (idx >= 0 && !isTransitioning) setActiveIndex(idx);
-    }
-    reservationRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function reserveVehicle(vehicleId?: string) {
-    const targetId = vehicleId || activeVehicle?.id;
-    if (targetId && estimatorVehicleIds.has(targetId)) {
-      scrollToEstimator(targetId);
-      return;
-    }
-    scrollToReservation(targetId);
   }
 
   // Combine verified rental requirements + FAQs into one clean text accordion
@@ -815,198 +793,15 @@ export function RentACarExperience({
       })}
 
       {/* ==================================================================
-          06. INTERACTIVE RENTAL PRICE CALCULATOR (ESTIMATE TRANSPORT)
+          06. SINGLE-SECTION RENT VEHICLE & RESERVATION FLOW (NO SCROLLING)
           ================================================================== */}
       <section
         id="estimate-transport"
-        ref={estimatorRef}
-        className={styles.calcSection}
-        aria-labelledby="calc-heading"
-      >
-        <div className={styles.container}>
-          <h2 id="calc-heading" className={styles.sectionDisplay}>
-            {lines(t.calcHeading)}
-          </h2>
-
-          <div className={styles.calcCard}>
-            <div className={styles.calcLeft}>
-              <div>
-                <h3 className={styles.catalogueTitle}>
-                  {calcVehicle?.name}
-                </h3>
-                <p className="mt-1 text-sm text-neutral-600">
-                  {calcVehicle?.specs.color} / {calcVehicle?.specs.transmission} /{" "}
-                  {calcVehicle?.specs.fuelType}
-                </p>
-              </div>
-
-              <div className={styles.calcPhotoWrap}>
-                <img
-                  key={calcVehicle?.id}
-                  src={cutoutMap[calcVehicle?.id]}
-                  alt={calcVehicle?.name}
-                  className={styles.calcPhoto}
-                  loading="lazy"
-                />
-              </div>
-
-              <div className="flex items-baseline justify-between border-t border-neutral-200 pt-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                  {t.calcDailyRateLabel}
-                </span>
-                <span className="font-serif text-xl font-extrabold text-neutral-900">
-                  {dailyRate === null ? (
-                    t.noPriceLabel
-                  ) : (
-                    <>
-                      {t.calcCurrency} {dailyRate.toLocaleString("en-US")}{" "}
-                      <span className={styles.priceUnit}>{t.perDayLabel}</span>
-                    </>
-                  )}
-                </span>
-              </div>
-            </div>
-
-            <div className={styles.calcRight}>
-              <div>
-                <span className={styles.fieldLabel}>{t.calcSelectLabel}</span>
-                <div className={styles.calcSelectorRow}>
-                  {vehicles.map((v) => {
-                    const active = v.id === calcVehicle?.id;
-                    return (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => setSelectedVehicleId(v.id)}
-                        className={`${styles.calcVehicleOption} ${
-                          active ? styles.calcVehicleOptionActive : ""
-                        }`}
-                      >
-                        <span
-                          className={styles.swatch}
-                          style={{
-                            backgroundColor:
-                              swatchFor(v.specs.color, v.specs.swatch),
-                          }}
-                          aria-hidden="true"
-                        />
-                        <span>
-                          <strong className="block text-xs font-bold text-neutral-900">
-                            {v.shortName}
-                          </strong>
-                          <span className="block text-[11px] text-neutral-500">
-                            {v.specs.color}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className={styles.calcDatesRow}>
-                <div>
-                  <label htmlFor="calc-pickup" className={styles.fieldLabel}>
-                    {t.calcPickupLabel}
-                  </label>
-                  <input
-                    ref={pickupInputRef}
-                    id="calc-pickup"
-                    type="date"
-                    value={pickupDate}
-                    min={todayIso()}
-                    onChange={(e) => handlePickupChange(e.target.value)}
-                    className={styles.input}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="calc-return" className={styles.fieldLabel}>
-                    {t.calcReturnLabel}
-                  </label>
-                  <input
-                    ref={returnInputRef}
-                    id="calc-return"
-                    type="date"
-                    value={returnDate}
-                    min={pickupDate || todayIso()}
-                    onChange={(e) => handleReturnChange(e.target.value)}
-                    className={styles.input}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className={styles.sliderHeader}>
-                  <label htmlFor="calc-days" className={styles.fieldLabel}>
-                    {t.calcDurationLabel}
-                  </label>
-                  <span className={styles.sliderDays}>
-                    {days} {days === 1 ? t.calcDayWord : t.calcDaysWord}
-                  </span>
-                </div>
-                <input
-                  ref={durationInputRef}
-                  id="calc-days"
-                  type="range"
-                  min={1}
-                  max={30}
-                  value={days}
-                  onChange={(e) => handleSliderChange(Number(e.target.value))}
-                  className={styles.rangeSlider}
-                />
-                <div className={styles.sliderTicks}>
-                  <span>{t.calcTick1}</span>
-                  <span>{t.calcTick2}</span>
-                  <span>{t.calcTick3}</span>
-                  <span>{t.calcTick4}</span>
-                </div>
-              </div>
-
-              <div className={styles.totalBox}>
-                <div className={styles.totalTop}>
-                  <span className="text-xs font-bold uppercase tracking-wider text-neutral-600">
-                    {t.calcTotalLabel}
-                  </span>
-                  <span className={styles.totalAmount}>
-                    {dailyRate === null
-                      ? t.noPriceLabel
-                      : `${t.calcCurrency} ${animatedTotal.toLocaleString("en-US")}`}
-                  </span>
-                </div>
-                <p className={styles.totalNote}>
-                  {dailyRate === null ? (
-                    t.calcNoPriceNote
-                  ) : (
-                    <>
-                      {t.calcCurrency} {dailyRate.toLocaleString("en-US")} × {days}{" "}
-                      {days === 1 ? t.calcDayWord : t.calcDaysWord}. {t.calcNote}
-                    </>
-                  )}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => scrollToReservation(calcVehicle?.id)}
-                className={`${styles.primaryBtn} w-full`}
-              >
-                {t.calcContinueLabel}
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ==================================================================
-          07. GUIDED RESERVATION EXPERIENCE
-          ================================================================== */}
-      <section
-        id="rent-reservation"
-        ref={reservationRef}
+        ref={bookingSectionRef}
         className={styles.reservationSection}
         aria-labelledby="reservation-heading"
       >
+        <span id="rent-reservation" className={styles.sectionAnchor} aria-hidden="true" />
         <div className={styles.container}>
           <h2 id="reservation-heading" className={styles.sectionDisplay}>
             {t.reserveHeading}
@@ -1020,6 +815,7 @@ export function RentACarExperience({
               returnDate,
               days,
               dailyRate,
+              animatedTotal,
               cutoutMap,
             }}
             onSelectVehicle={(id) => {
@@ -1027,6 +823,12 @@ export function RentACarExperience({
               const idx = vehicles.findIndex((v) => v.id === id);
               if (idx >= 0) setActiveIndex(idx);
             }}
+            onPickupChange={handlePickupChange}
+            onReturnChange={handleReturnChange}
+            onDaysChange={handleSliderChange}
+            pickupInputRef={pickupInputRef}
+            returnInputRef={returnInputRef}
+            durationInputRef={durationInputRef}
             whatsappFallback={effectiveWhatsapp}
             content={t}
           />

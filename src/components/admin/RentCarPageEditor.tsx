@@ -19,7 +19,7 @@ const SUB_TABS: { id: SubTab; label: string; hint: string }[] = [
   { id: "hero", label: "Hero & Showroom", hint: "Top showroom buttons and the expandable details panel" },
   { id: "fleet", label: "Highlights & Fleet", hint: "Numbers strip, fleet heading, story sections" },
   { id: "calc", label: "Price Calculator", hint: "Estimate section" },
-  { id: "reserve", label: "Reservation Form", hint: "The 5-step reservation form" },
+  { id: "reserve", label: "Reservation Form", hint: "The 3-step reservation form" },
   { id: "message", label: "WhatsApp Message", hint: "Wording of the message customers send" },
   { id: "faq", label: "Requirements & FAQs", hint: "Rental requirements and FAQs" },
   { id: "detail", label: "Vehicle Page", hint: "Wording on each /rent-a-car/<vehicle> page" },

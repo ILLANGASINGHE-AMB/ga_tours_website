@@ -447,22 +447,22 @@
   "m": true
  },
  "uploadFrontLabel": {
-  "v": "NIC / Passport Front",
+  "v": "NIC Front (PNG/JPEG) *",
   "l": "Front upload label",
   "t": "reserve",
-  "g": "Step 4 · ID documents"
+  "g": "Step 2 · Driver details & NIC"
  },
  "uploadBackLabel": {
-  "v": "NIC / Driving License Back",
+  "v": "NIC Back (PNG/JPEG) *",
   "l": "Back upload label",
   "t": "reserve",
-  "g": "Step 4 · ID documents"
+  "g": "Step 2 · Driver details & NIC"
  },
  "uploadHint": {
-  "v": "JPG, PNG or PDF / max 5 MB",
+  "v": "PNG or JPEG only / max 5 MB",
   "l": "Upload hint",
   "t": "reserve",
-  "g": "Step 4 · ID documents"
+  "g": "Step 2 · Driver details & NIC"
  },
  "uploadTapLabel": {
   "v": "Tap to upload file",

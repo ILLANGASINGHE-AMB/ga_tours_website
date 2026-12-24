@@ -215,6 +215,36 @@ export interface TourismCard {
   order: number;
 }
 
+export interface CustomerRecord {
+  id: string;
+  reference: string;
+  service: ServiceSlug;
+  vehicleId: string;
+  vehicleName: string;
+  customerName: string;
+  nicNumber: string;
+  phone: string;
+  address: string;
+  email: string;
+  pickupDate: string;
+  returnDate: string;
+  pickupTime: string;
+  pickupLocation: string;
+  specialNotes: string;
+  estimatedTotal: string;
+  nicFrontPath: string;
+  nicBackPath: string;
+  nicExpiresAt: string;
+  createdAt: string;
+}
+
+export interface RentalDocSettings {
+  /** Expiration duration for NIC photos / WhatsApp signed links, in hours (1–8760). */
+  nicExpiryHours: number;
+  /** When true, expired NIC files are deleted from storage; when false, admin can still download after link expiry. */
+  autoDeleteExpired: boolean;
+}
+
 export interface Database {
   users: AdminUser[];
   settings: SiteSettings;
@@ -233,6 +263,8 @@ export interface Database {
   gallery: GalleryItem[];
   seo: SeoEntry[];
   activityLogs: ActivityLog[];
+  customerRecords?: CustomerRecord[];
+  rentalDocSettings?: RentalDocSettings;
   siteConfig: SiteConfigState;
   siteContent: SiteContentState;
 }

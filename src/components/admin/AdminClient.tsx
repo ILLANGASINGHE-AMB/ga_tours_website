@@ -12,6 +12,7 @@ import {
   MapPin,
   Info,
   Image as ImageIcon,
+  IdCard,
   MessageSquareHeart,
   Settings,
   Palette,
@@ -39,6 +40,7 @@ import { mergeEventsPage } from "@/lib/eventsPage";
 import { DestinationsEditor } from "@/components/admin/DestinationsEditor";
 import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { AboutEditor } from "@/components/admin/AboutEditor";
+import { CustomerDetailsPanel } from "@/components/admin/CustomerDetailsPanel";
 import { ContentEditor } from "@/components/admin/ContentEditor";
 import { AppearanceEditor } from "@/components/admin/AppearanceEditor";
 import type {
@@ -65,6 +67,7 @@ type Tab =
   | "appearance"
   | "content"
   | "gallery"
+  | "customers"
   | "feedback"
   | "seo";
 
@@ -74,6 +77,7 @@ export function AdminClient() {
   const [adminName, setAdminName] = useState("");
   const [data, setData] = useState<AdminData | null>(null);
   const [tab, setTab] = useState<Tab>("dashboard");
+  const [customerCount, setCustomerCount] = useState<number | undefined>(undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const [barHidden, setBarHidden] = useState(false);
   const { notify } = useAdminUi();
@@ -101,6 +105,14 @@ export function AdminClient() {
       setAuthed(true);
       setAdminName(json.session.name);
       setData(json.data);
+      fetch("/api/admin/customers", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((c: { records?: unknown[] } | null) => {
+          if (c && Array.isArray(c.records)) {
+            setCustomerCount(c.records.length || undefined);
+          }
+        })
+        .catch(() => {});
     } finally {
       setLoading(false);
     }
@@ -310,6 +322,7 @@ export function AdminClient() {
     {
       title: "Customers",
       items: [
+        { id: "customers", label: "Customer Details", icon: IdCard, hint: "NIC verification photos, service, vehicle & expiry", count: customerCount },
         { id: "feedback", label: "Feedback", icon: MessageSquareHeart, hint: "Approve or reject reviews", count: pendingFeedback },
       ],
     },
@@ -757,6 +770,13 @@ export function AdminClient() {
             items={data.gallery}
             onChange={(gallery) => setData({ ...data, gallery })}
             onSave={(gallery, summary) => saveSection("gallery", gallery, summary || "Gallery saved and live.")}
+          />
+        )}
+
+        {/* CUSTOMER DETAILS */}
+        {tab === "customers" && (
+          <CustomerDetailsPanel
+            onCountChange={(count) => setCustomerCount(count || undefined)}
           />
         )}
 

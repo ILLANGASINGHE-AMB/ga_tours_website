@@ -160,11 +160,12 @@ export function middleware(request: NextRequest) {
   if (pathname.startsWith("/api/")) {
     const isAdminApi = pathname.startsWith("/api/admin/");
     const isFeedbackApi = pathname === "/api/feedback";
+    const isRentalDocsUploadApi = pathname === "/api/rental-documents";
     const isPublicApi = pathname === "/api/public";
     const isMutation = !["GET", "HEAD", "OPTIONS"].includes(request.method);
 
-    // Block cross-site mutations to admin & feedback endpoints
-    if ((isAdminApi || isFeedbackApi) && isMutation && !isSameOriginMutation(request)) {
+    // Block cross-site mutations to admin, feedback & rental document upload endpoints
+    if ((isAdminApi || isFeedbackApi || isRentalDocsUploadApi) && isMutation && !isSameOriginMutation(request)) {
       return NextResponse.json(
         { error: "Cross-site request blocked." },
         { status: 403, headers: { "Cache-Control": "no-store" } }
@@ -180,6 +181,9 @@ export function middleware(request: NextRequest) {
       if (!check.allowed) return tooManyResponse(check);
     } else if (isFeedbackApi && request.method === "POST") {
       const check = edgeRateCheck("edge_feedback", ip, 6, 15 * 60 * 1000);
+      if (!check.allowed) return tooManyResponse(check);
+    } else if (isRentalDocsUploadApi && request.method === "POST") {
+      const check = edgeRateCheck("edge_rental_docs", ip, 12, 15 * 60 * 1000);
       if (!check.allowed) return tooManyResponse(check);
     } else if (isPublicApi) {
       const check = edgeRateCheck("edge_public", ip, 60, 60 * 1000);
