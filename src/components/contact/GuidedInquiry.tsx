@@ -12,14 +12,14 @@ import {
   Phone,
   RotateCcw,
 } from "lucide-react";
-import type { Vehicle } from "@/types/cms";
+import type { ServiceContent, Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import {
-  SERVICE_LABELS,
   buildFormattedInquiryMessage,
   buildStepRegistry,
   clearServiceBranchAnswers,
   getFlowStepIds,
+  getServiceDisplayLabel,
   type ContactMethod,
   type InquiryAnswers,
   type IllustrationKey,
@@ -41,17 +41,22 @@ function isEmailValid(email: string): boolean {
 
 export function GuidedInquiry({
   vehicles,
+  services = [],
   whatsappNumber = "+393934991100",
   headingAs = "h1",
 }: {
   vehicles: Vehicle[];
+  services?: ServiceContent[];
   whatsappNumber?: string;
   headingAs?: "h1" | "h2";
 }) {
   const HeadingTag = headingAs;
-  const registry = useMemo(() => buildStepRegistry(vehicles), [vehicles]);
 
   const [answers, setAnswers] = useState<InquiryAnswers>({});
+  const registry = useMemo(
+    () => buildStepRegistry(vehicles, services, answers.service),
+    [vehicles, services, answers.service]
+  );
   const [stepId, setStepId] = useState<StepId>("service");
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
@@ -82,7 +87,7 @@ export function GuidedInquiry({
     cancelAutoAdvance();
     autoAdvanceTimer.current = setTimeout(() => {
       autoAdvanceTimer.current = null;
-      const activeIds = getFlowStepIds(nextService ?? answers.service);
+      const activeIds = getFlowStepIds(nextService ?? answers.service, vehicles);
       if (returnToReview && stepId !== "service") {
         setReturnToReview(false);
         goToStep("review", "forward");
@@ -95,7 +100,10 @@ export function GuidedInquiry({
     }, 180);
   }
 
-  const stepIds = useMemo(() => getFlowStepIds(answers.service), [answers.service]);
+  const stepIds = useMemo(
+    () => getFlowStepIds(answers.service, vehicles),
+    [answers.service, vehicles]
+  );
   const currentIndex = Math.max(0, stepIds.indexOf(stepId));
   const currentStep = registry[stepId];
 
@@ -227,7 +235,7 @@ export function GuidedInquiry({
       return;
     }
 
-    const activeIds = getFlowStepIds(answers.service);
+    const activeIds = getFlowStepIds(answers.service, vehicles);
     if (returnToReview && stepId !== "service") {
       setReturnToReview(false);
       goToStep("review", "forward");
@@ -282,11 +290,17 @@ export function GuidedInquiry({
       if (stepKey === "rentalDateMode" && value !== "Choose a date") {
         next.rentalExactDate = "";
       }
+      if (stepKey === "customDateMode" && value !== "Choose a date") {
+        next.customExactDate = "";
+      }
       if (stepKey === "rentalPickup" && value !== "Another location") {
         next.rentalPickupOther = "";
       }
       if (stepKey === "eventLocation" && value !== "Another location") {
         next.eventLocationOther = "";
+      }
+      if (stepKey === "customLocation" && value !== "Another location") {
+        next.customLocationOther = "";
       }
       if (stepKey === "generalTopic" && value !== "Something else") {
         next.generalDetails = "";
@@ -297,8 +311,10 @@ export function GuidedInquiry({
     const needsFollowupInput =
       (stepKey === "tourismDateMode" && value === "Choose a date") ||
       (stepKey === "rentalDateMode" && value === "Choose a date") ||
+      (stepKey === "customDateMode" && value === "Choose a date") ||
       (stepKey === "rentalPickup" && value === "Another location") ||
       (stepKey === "eventLocation" && value === "Another location") ||
+      (stepKey === "customLocation" && value === "Another location") ||
       (stepKey === "generalTopic" && value === "Something else");
 
     if (!needsFollowupInput) {
@@ -324,10 +340,13 @@ export function GuidedInquiry({
       return;
     }
 
+    const selectedServiceObj = services.find((s) => s.slug === answers.service);
+    const serviceLabel = getServiceDisplayLabel(answers.service, services);
+    const targetWhatsapp = selectedServiceObj?.whatsappNumber || whatsappNumber;
     const subject = answers.service
-      ? `Guided Inquiry — ${SERVICE_LABELS[answers.service]}`
+      ? `Guided Inquiry — ${serviceLabel}`
       : "General Inquiry";
-    const message = buildFormattedInquiryMessage(answers, registry);
+    const message = buildFormattedInquiryMessage(answers, registry, vehicles);
     const fullMessage = [
       `Hello GA Tours,`,
       ``,
@@ -344,7 +363,7 @@ export function GuidedInquiry({
 
     setSubmitting(true);
     try {
-      setWhatsappUrl(buildWhatsAppUrl(whatsappNumber, fullMessage));
+      setWhatsappUrl(buildWhatsAppUrl(targetWhatsapp, fullMessage));
       setSubmitted(true);
     } finally {
       setSubmitting(false);

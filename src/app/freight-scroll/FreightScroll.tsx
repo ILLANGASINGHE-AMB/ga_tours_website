@@ -68,18 +68,27 @@ export default function FreightScroll({
 
     let end = 1;
     let knee = 0.8;
+    let stableWidth = window.innerWidth;
+    let stableVh = window.innerHeight || 800;
 
     const measure = () => {
-      const vh = window.innerHeight || 800;
       const last = content.lastElementChild as HTMLElement | null;
       if (!last) return;
       const bottom = last.offsetTop + last.offsetHeight;
-      end = Math.max(vh, bottom + vh * 0.25);
+      end = Math.max(stableVh, bottom + stableVh * 0.25);
       knee = Math.min(0.95, Math.max(0.05, bottom / end));
-      const nextHeight = `${Math.round(end + vh * 0.35)}px`;
+      const nextHeight = `${Math.round(end + stableVh * 0.35)}px`;
       if (track.style.height !== nextHeight) {
         track.style.height = nextHeight;
       }
+    };
+
+    const handleResize = () => {
+      // Ignore height-only resizes (mobile virtual keyboard / address bar) so sections below never jump
+      if (Math.abs(window.innerWidth - stableWidth) <= 1) return;
+      stableWidth = window.innerWidth;
+      stableVh = window.innerHeight || 800;
+      measure();
     };
 
     const toClip = (p: number) =>
@@ -99,7 +108,7 @@ export default function FreightScroll({
 
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(content);
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", handleResize);
     if (document.fonts) {
       document.fonts.ready.then(measure);
     }
@@ -227,7 +236,7 @@ export default function FreightScroll({
       loadObserver.disconnect();
       activeObserver.disconnect();
       resizeObserver.disconnect();
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", scheduleTick);
       clip.removeEventListener("loadedmetadata", onMediaReady);
       clip.removeEventListener("loadeddata", onMediaReady);

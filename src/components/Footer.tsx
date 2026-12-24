@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Lock } from "lucide-react";
 import type { NavigationItem, ServiceContent, SiteSettings } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { useSiteImage } from "@/components/SiteImagesProvider";
@@ -97,10 +98,12 @@ function WhatsAppIcon() {
 
 export function Footer({
   settings,
+  adminHref,
 }: {
   settings: SiteSettings;
   navItems?: NavigationItem[];
   services?: ServiceContent[];
+  adminHref?: string;
 }) {
   const img = useSiteImage();
   const logoRef = useRef<HTMLDivElement>(null);
@@ -267,6 +270,16 @@ export function Footer({
             <span>
               © {new Date().getFullYear()} {settings.companyName}. All rights reserved.
             </span>
+            {adminHref && (
+              <Link
+                href={adminHref}
+                className={styles.adminLink}
+                aria-label="Admin login"
+                title="Admin Panel"
+              >
+                <Lock size={13} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            )}
           </p>
 
           <div className={styles.legal}>

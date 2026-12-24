@@ -60,7 +60,32 @@ export function FloatingWhatsApp({
   facebookUrl?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [inputFocusedMobile, setInputFocusedMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Hide floating button smoothly on mobile while typing in a form field so it never blocks inputs or Continue buttons
+  useEffect(() => {
+    const isEditable = (el: EventTarget | null) => {
+      if (!(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+    };
+    const updateFocus = () => {
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      const focused = mobile && isEditable(document.activeElement);
+      setInputFocusedMobile(focused);
+      if (focused) setOpen(false);
+    };
+    const onFocusOut = () => {
+      window.setTimeout(updateFocus, 60);
+    };
+    document.addEventListener("focusin", updateFocus);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      document.removeEventListener("focusin", updateFocus);
+      document.removeEventListener("focusout", onFocusOut);
+    };
+  }, []);
 
   const waHref = buildWhatsAppUrl(
     phone,
@@ -91,8 +116,11 @@ export function FloatingWhatsApp({
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] right-[max(14px,env(safe-area-inset-right))] sm:bottom-5 sm:right-5 z-40 flex flex-col items-center gap-2.5"
+      className={`fixed bottom-[max(14px,env(safe-area-inset-bottom))] right-[max(14px,env(safe-area-inset-right))] sm:bottom-5 sm:right-5 z-40 flex flex-col items-center gap-2.5 transition-all duration-200 ${
+        inputFocusedMobile ? "opacity-0 translate-y-3 pointer-events-none" : "opacity-100 translate-y-0"
+      }`}
       aria-label="Quick contact actions"
+      aria-hidden={inputFocusedMobile || undefined}
     >
       {/* Expands upward on click/tap for both mobile and desktop */}
       <div

@@ -11,6 +11,7 @@ import { WhyGaToursScroll } from "@/components/WhyGaToursScroll";
 import { getPublicData } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
 import { resolveSiteImage } from "@/lib/siteImages";
+import { getAdminSecretPath } from "@/lib/adminPath";
 
 export const dynamic = "force-dynamic";
 
@@ -119,7 +120,7 @@ export default async function HomePage() {
       case "gallery-preview":
         return content.moments.length < 1 ? null : <MomentsGallery key={id} collections={content.moments} heading={content.home.momentsHeading} subheading={content.home.momentsSubheading} />;
       case "contact":
-        return <GuidedInquiry key={id} vehicles={vehicles} whatsappNumber={settings.whatsappDefault} headingAs="h2" />;
+        return <GuidedInquiry key={id} vehicles={vehicles} services={services} whatsappNumber={settings.whatsappDefault} headingAs="h2" />;
       default:
         return null;
     }
@@ -141,7 +142,7 @@ export default async function HomePage() {
       </>
     ) : null}
     footer={<>
-      <Footer settings={settings} navItems={navigation} services={services} />
+      <Footer settings={settings} navItems={navigation} services={services} adminHref={getAdminSecretPath()} />
       <FloatingWhatsApp
         phone={settings.whatsappDefault}
         companyName={settings.companyName}

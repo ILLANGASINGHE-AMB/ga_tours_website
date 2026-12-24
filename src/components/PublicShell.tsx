@@ -1,5 +1,6 @@
 import { getPublicData } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
+import { getAdminSecretPath } from "@/lib/adminPath";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
@@ -37,6 +38,7 @@ export async function PublicShell({
         settings={data.settings}
         navItems={data.navigation}
         services={content.services}
+        adminHref={getAdminSecretPath()}
       />
       <FloatingWhatsApp
         phone={data.settings.whatsappDefault}

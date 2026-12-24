@@ -23,11 +23,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const { vehicles, settings } = await getPublicData();
+  const { vehicles, services, settings } = await getPublicData();
 
   return (
     <PublicShell theme="contact">
-      <GuidedInquiry vehicles={vehicles} whatsappNumber={settings.whatsappDefault} />
+      <GuidedInquiry
+        vehicles={vehicles}
+        services={services}
+        whatsappNumber={settings.whatsappDefault}
+      />
     </PublicShell>
   );
 }

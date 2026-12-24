@@ -1,10 +1,7 @@
-import type { Vehicle } from "@/types/cms";
+import type { ServiceContent, Vehicle } from "@/types/cms";
+import { formatServiceName } from "@/lib/utils";
 
-export type ServiceIntent =
-  | "tourism"
-  | "rent-a-car"
-  | "wedding-and-events"
-  | "general";
+export type ServiceIntent = string;
 
 export type ContactMethod = "WhatsApp" | "Phone call" | "Email";
 
@@ -33,6 +30,8 @@ export interface InquiryOption {
 
 export interface InquiryAnswers {
   service?: ServiceIntent;
+  // Shared per-service vehicle selection (strictly filtered to vehicles of the chosen service)
+  selectedVehicle?: string;
   // Tourism
   tourismDestination?: string;
   tourismPassengers?: string;
@@ -40,7 +39,6 @@ export interface InquiryAnswers {
   tourismExactDate?: string;
   tourismExperience?: string;
   // Rent a car
-  rentalVehicleType?: string;
   rentalTravelMode?: string;
   rentalDuration?: string;
   rentalDateMode?: string;
@@ -49,11 +47,15 @@ export interface InquiryAnswers {
   rentalPickupOther?: string;
   // Weddings & Events
   eventType?: string;
-  eventService?: string;
   eventDateMode?: string;
   eventExactDate?: string;
   eventLocation?: string;
   eventLocationOther?: string;
+  // Custom services added in Admin Panel
+  customDateMode?: string;
+  customExactDate?: string;
+  customLocation?: string;
+  customLocationOther?: string;
   // General
   generalTopic?: string;
   generalDetails?: string;
@@ -67,19 +69,20 @@ export interface InquiryAnswers {
 
 export type StepId =
   | "service"
+  | "service-vehicle"
   | "tourism-destination"
   | "tourism-passengers"
   | "tourism-dates"
   | "tourism-experience"
-  | "rental-vehicle"
   | "rental-mode"
   | "rental-duration"
   | "rental-dates"
   | "rental-pickup"
   | "event-type"
-  | "event-service"
   | "event-date"
   | "event-location"
+  | "custom-dates"
+  | "custom-location"
   | "general-topic"
   | "customer-name"
   | "customer-contact"
@@ -187,26 +190,24 @@ export const ILLUSTRATION_META: Record<
   },
 };
 
-export const SERVICE_LABELS: Record<ServiceIntent, string> = {
-  tourism: "Tourism & Island Tours",
-  "rent-a-car": "Rent a Vehicle",
-  "wedding-and-events": "Weddings & Events",
-  general: "General Inquiry",
-};
+export function getServiceDisplayLabel(
+  slug: ServiceIntent | undefined,
+  services: ServiceContent[] = []
+): string {
+  if (!slug) return "General Inquiry";
+  if (slug === "general") return "General Inquiry";
+  const found = services.find((s) => s.slug === slug);
+  if (found?.title) return found.title;
+  return formatServiceName(slug);
+}
 
-const VEHICLE_ILLUSTRATION_MAP: Record<string, IllustrationKey> = {
-  "Compact car": "vehicle-compact",
-  Sedan: "vehicle-sedan",
-  SUV: "vehicle-suv",
-  Van: "service",
-  "Luxury vehicle": "vehicle-luxury",
-  "Help me choose": "service",
-};
-
-function getVehicleIllustration(answers: InquiryAnswers): IllustrationKey {
-  if (answers.rentalVehicleType && VEHICLE_ILLUSTRATION_MAP[answers.rentalVehicleType]) {
-    return VEHICLE_ILLUSTRATION_MAP[answers.rentalVehicleType];
-  }
+function inferVehicleIllustration(v?: Vehicle): IllustrationKey {
+  if (!v) return "service";
+  const text = `${v.name} ${v.categoryLabel} ${v.service}`.toLowerCase();
+  if (/suv|prado|land\s*cruiser|montero|fortuner/.test(text)) return "vehicle-suv";
+  if (/mercedes|bmw|audi|sedan|luxury|bridal|wedding/.test(text)) return "vehicle-sedan";
+  if (/wagon|aqua|hatchback|compact|vitz|alto|fit/.test(text)) return "vehicle-compact";
+  if (/van|hiace|kdh|coach|bus/.test(text)) return "service";
   return "vehicle-compact";
 }
 
@@ -241,76 +242,42 @@ function summarizeLocation(
 }
 
 /**
- * Derive available vehicle categories strictly from the active GA Tours fleet.
+ * Filter active vehicles strictly to those assigned to the selected service type in the database.
  */
-export function buildAvailableVehicleOptions(vehicles: Vehicle[]): InquiryOption[] {
-  const hasCompact = vehicles.some((v) =>
-    /hatchback|wagon\s*r|aqua/i.test(`${v.categoryLabel} ${v.name}`)
+export function getVehiclesForService(
+  vehicles: Vehicle[],
+  serviceSlug?: ServiceIntent
+): Vehicle[] {
+  if (!serviceSlug || serviceSlug === "general") return [];
+  return vehicles.filter(
+    (v) => v.service === serviceSlug && v.active && !v.archived
   );
-  const hasSedan = vehicles.some((v) =>
-    /sedan|mercedes/i.test(`${v.categoryLabel} ${v.name}`)
-  );
-  const hasSuv = vehicles.some((v) =>
-    /suv|prado/i.test(`${v.categoryLabel} ${v.name}`)
-  );
-  const hasVan = vehicles.some((v) =>
-    /van|hiace/i.test(`${v.categoryLabel} ${v.name}`)
-  );
-  const hasLuxury = vehicles.some(
-    (v) =>
-      v.service === "wedding-and-events" ||
-      /luxury|executive|prestige/i.test(v.categoryLabel)
-  );
+}
 
-  const compactNames = vehicles
-    .filter((v) => /hatchback|wagon\s*r|aqua/i.test(`${v.categoryLabel} ${v.name}`))
-    .map((v) => v.shortName)
-    .filter((name, i, arr) => arr.indexOf(name) === i)
-    .slice(0, 3)
-    .join(", ");
+/**
+ * Build selectable vehicle model options strictly from the vehicles saved under the selected service.
+ */
+export function buildServiceVehicleOptions(
+  vehicles: Vehicle[],
+  serviceSlug?: ServiceIntent
+): InquiryOption[] {
+  const matching = getVehiclesForService(vehicles, serviceSlug);
+  const options: InquiryOption[] = matching.map((v) => {
+    const hintParts = [
+      v.categoryLabel,
+      v.specs?.capacity,
+      v.startingPrice && v.startingPrice !== "Quotation Only" && v.startingPrice !== "Custom Quote"
+        ? v.startingPrice
+        : "",
+    ].filter(Boolean);
 
-  const options: InquiryOption[] = [];
-
-  if (hasCompact) {
-    options.push({
-      value: "Compact car",
-      label: "Compact car",
-      hint: compactNames || "Economical city & daily travel",
-      illustration: "vehicle-compact",
-    });
-  }
-  if (hasSedan) {
-    options.push({
-      value: "Sedan",
-      label: "Sedan",
-      hint: "Mercedes-Benz Sedan",
-      illustration: "vehicle-sedan",
-    });
-  }
-  if (hasSuv) {
-    options.push({
-      value: "SUV",
-      label: "SUV",
-      hint: "Toyota Prado",
-      illustration: "vehicle-suv",
-    });
-  }
-  if (hasVan) {
-    options.push({
-      value: "Van",
-      label: "Van",
-      hint: "Toyota HiAce / 9–10 passengers",
-      illustration: "service",
-    });
-  }
-  if (hasLuxury) {
-    options.push({
-      value: "Luxury vehicle",
-      label: "Luxury vehicle",
-      hint: "Executive chauffeur-driven fleet",
-      illustration: "vehicle-luxury",
-    });
-  }
+    return {
+      value: v.name,
+      label: v.name,
+      hint: hintParts.join(" · ") || v.tagline || undefined,
+      illustration: inferVehicleIllustration(v),
+    };
+  });
 
   options.push({
     value: "Help me choose",
@@ -322,11 +289,29 @@ export function buildAvailableVehicleOptions(vehicles: Vehicle[]): InquiryOption
   return options;
 }
 
-export function getFlowStepIds(service?: ServiceIntent): StepId[] {
+export function getFlowStepIds(
+  service?: ServiceIntent,
+  vehicles: Vehicle[] = []
+): StepId[] {
+  if (!service) {
+    // Initial preview flow before a service is selected (shows Step 1 of 6)
+    return [
+      "service",
+      "customer-name",
+      "customer-contact",
+      "customer-notes",
+      "review",
+    ];
+  }
+
+  const hasVehicles = getVehiclesForService(vehicles, service).length > 0;
+  const vehicleStep: StepId[] = hasVehicles ? ["service-vehicle"] : [];
+
   switch (service) {
     case "tourism":
       return [
         "service",
+        ...vehicleStep,
         "tourism-destination",
         "tourism-passengers",
         "tourism-dates",
@@ -339,7 +324,7 @@ export function getFlowStepIds(service?: ServiceIntent): StepId[] {
     case "rent-a-car":
       return [
         "service",
-        "rental-vehicle",
+        ...vehicleStep,
         "rental-mode",
         "rental-duration",
         "rental-dates",
@@ -352,8 +337,8 @@ export function getFlowStepIds(service?: ServiceIntent): StepId[] {
     case "wedding-and-events":
       return [
         "service",
+        ...vehicleStep,
         "event-type",
-        "event-service",
         "event-date",
         "event-location",
         "customer-name",
@@ -371,9 +356,12 @@ export function getFlowStepIds(service?: ServiceIntent): StepId[] {
         "review",
       ];
     default:
-      // Initial preview flow before a service is selected (shows Step 1 of 6)
+      // Dynamic flow for any custom service added in Admin Panel -> Services
       return [
         "service",
+        ...vehicleStep,
+        "custom-dates",
+        "custom-location",
         "customer-name",
         "customer-contact",
         "customer-notes",
@@ -397,25 +385,88 @@ export function clearServiceBranchAnswers(
   };
 }
 
-export function buildStepRegistry(vehicles: Vehicle[]): Record<StepId, InquiryStepConfig> {
-  const vehicleOptions = buildAvailableVehicleOptions(vehicles);
+export function buildStepRegistry(
+  vehicles: Vehicle[],
+  services: ServiceContent[] = [],
+  selectedService?: ServiceIntent
+): Record<StepId, InquiryStepConfig> {
+  const serviceOptions: InquiryOption[] = [
+    ...(services.length > 0
+      ? services.map((s) => ({
+          value: s.slug,
+          label: s.title,
+          hint: s.badge || s.summary || undefined,
+        }))
+      : [
+          { value: "rent-a-car", label: "Rent a Car", hint: "Flexible self-drive or chauffeur hire" },
+          { value: "tourism", label: "Tourism Transport", hint: "Island tours, day trips & airport transfers" },
+          { value: "wedding-and-events", label: "Wedding & Events", hint: "Bridal cars & executive event transport" },
+        ]),
+    {
+      value: "general",
+      label: "General inquiry",
+      hint: "Pricing, availability or custom questions",
+    },
+  ];
+
+  const matchingVehicles = getVehiclesForService(vehicles, selectedService);
+  const vehicleOptions = buildServiceVehicleOptions(vehicles, selectedService);
+  const selectedServiceObj = services.find((s) => s.slug === selectedService);
+  const serviceLabel = getServiceDisplayLabel(selectedService, services);
+
+  const weddingService = services.find((s) => s.slug === "wedding-and-events");
+  const eventTypeOptions: InquiryOption[] =
+    weddingService?.sections && weddingService.sections.length > 0
+      ? [
+          ...weddingService.sections.map((sec) => ({
+            value: sec.title,
+            label: sec.title,
+            hint: sec.description || undefined,
+          })),
+          { value: "Other occasion", label: "Other occasion" },
+        ]
+      : [
+          { value: "Wedding", label: "Wedding" },
+          { value: "Engagement", label: "Engagement" },
+          { value: "Corporate event", label: "Corporate event" },
+          { value: "Private celebration", label: "Private celebration" },
+          { value: "Other occasion", label: "Other occasion" },
+        ];
+
+  const getSelectedVehicleIllustration = (answers: InquiryAnswers): IllustrationKey => {
+    if (answers.selectedVehicle) {
+      const matched = matchingVehicles.find((v) => v.name === answers.selectedVehicle);
+      if (matched) return inferVehicleIllustration(matched);
+    }
+    if (matchingVehicles[0]) return inferVehicleIllustration(matchingVehicles[0]);
+    return selectedService === "wedding-and-events" ? "wedding" : "vehicle-compact";
+  };
 
   return {
     service: {
       id: "service",
       question: "How can we help you?",
-      helper: "Choose a starting point and we'll tailor the next few questions.",
+      helper: "Choose a service type and we'll tailor the next few questions.",
       answerKey: "service",
       kind: "choice",
       reviewLabel: "Service",
-      options: [
-        { value: "tourism", label: "Plan a tour", hint: "Island tours, day trips & airport transfers" },
-        { value: "rent-a-car", label: "Rent a vehicle", hint: "Flexible self-drive or chauffeur hire" },
-        { value: "wedding-and-events", label: "Weddings & events", hint: "Bridal cars & executive event transport" },
-        { value: "general", label: "General inquiry", hint: "Pricing, availability or custom questions" },
-      ],
+      options: serviceOptions,
       illustration: () => "service",
-      getSummaryValue: (a) => (a.service ? SERVICE_LABELS[a.service] : undefined),
+      getSummaryValue: (a) =>
+        a.service ? getServiceDisplayLabel(a.service, services) : undefined,
+    },
+    "service-vehicle": {
+      id: "service-vehicle",
+      question: "Which vehicle model would you prefer?",
+      helper: selectedServiceObj
+        ? `Showing available vehicle models for ${selectedServiceObj.title}.`
+        : `Showing available vehicle models for ${serviceLabel}.`,
+      answerKey: "selectedVehicle",
+      kind: "choice",
+      reviewLabel: "Vehicle model",
+      options: vehicleOptions,
+      illustration: getSelectedVehicleIllustration,
+      getSummaryValue: (a) => a.selectedVehicle,
     },
     "tourism-destination": {
       id: "tourism-destination",
@@ -488,17 +539,6 @@ export function buildStepRegistry(vehicles: Vehicle[]): Record<StepId, InquirySt
       illustration: () => "destination",
       getSummaryValue: (a) => a.tourismExperience,
     },
-    "rental-vehicle": {
-      id: "rental-vehicle",
-      question: "What type of vehicle do you need?",
-      helper: "Showing categories currently available in our GA Tours fleet.",
-      answerKey: "rentalVehicleType",
-      kind: "choice",
-      reviewLabel: "Vehicle type",
-      options: vehicleOptions,
-      illustration: getVehicleIllustration,
-      getSummaryValue: (a) => a.rentalVehicleType,
-    },
     "rental-mode": {
       id: "rental-mode",
       question: "How would you like to travel?",
@@ -511,7 +551,7 @@ export function buildStepRegistry(vehicles: Vehicle[]): Record<StepId, InquirySt
         { value: "With a chauffeur", label: "With a chauffeur" },
         { value: "Airport transfer", label: "Airport transfer" },
       ],
-      illustration: getVehicleIllustration,
+      illustration: getSelectedVehicleIllustration,
       getSummaryValue: (a) => a.rentalTravelMode,
     },
     "rental-duration": {
@@ -576,32 +616,9 @@ export function buildStepRegistry(vehicles: Vehicle[]): Record<StepId, InquirySt
       answerKey: "eventType",
       kind: "choice",
       reviewLabel: "Occasion",
-      options: [
-        { value: "Wedding", label: "Wedding" },
-        { value: "Engagement", label: "Engagement" },
-        { value: "Corporate event", label: "Corporate event" },
-        { value: "Private celebration", label: "Private celebration" },
-        { value: "Other occasion", label: "Other occasion" },
-      ],
+      options: eventTypeOptions,
       illustration: () => "wedding",
       getSummaryValue: (a) => a.eventType,
-    },
-    "event-service": {
-      id: "event-service",
-      question: "What service do you need?",
-      helper: "Tell us what kind of transport will support your day.",
-      answerKey: "eventService",
-      kind: "choice",
-      reviewLabel: "Event service",
-      options: [
-        { value: "Bridal vehicle", label: "Bridal vehicle" },
-        { value: "Guest transportation", label: "Guest transportation" },
-        { value: "Luxury vehicle hire", label: "Luxury vehicle hire" },
-        { value: "Multiple vehicles", label: "Multiple vehicles" },
-        { value: "Help me choose", label: "Help me choose" },
-      ],
-      illustration: () => "wedding",
-      getSummaryValue: (a) => a.eventService,
     },
     "event-date": {
       id: "event-date",
@@ -636,6 +653,45 @@ export function buildStepRegistry(vehicles: Vehicle[]): Record<StepId, InquirySt
       ],
       illustration: () => "location",
       getSummaryValue: (a) => summarizeLocation(a.eventLocation, a.eventLocationOther),
+    },
+    "custom-dates": {
+      id: "custom-dates",
+      question: `When do you need ${serviceLabel}?`,
+      helper: "Pick a quick window or select your preferred date.",
+      answerKey: "customDateMode",
+      customAnswerKey: "customExactDate",
+      customTriggerValue: "Choose a date",
+      kind: "date-choice",
+      reviewLabel: "Preferred date",
+      options: [
+        { value: "Within a week", label: "Within a week" },
+        { value: "This month", label: "This month" },
+        { value: "Next month", label: "Next month" },
+        { value: "Choose a date", label: "Choose a date" },
+        { value: "Flexible dates", label: "Flexible dates" },
+      ],
+      illustration: () => "dates",
+      getSummaryValue: (a) => summarizeDate(a.customDateMode, a.customExactDate),
+    },
+    "custom-location": {
+      id: "custom-location",
+      question: "Where should we arrange pickup or service?",
+      helper: "Choose one of our regular hubs or tell us another location.",
+      answerKey: "customLocation",
+      customAnswerKey: "customLocationOther",
+      customTriggerValue: "Another location",
+      customPlaceholder: "Enter city, hotel, or pickup area",
+      kind: "location-choice",
+      reviewLabel: "Location",
+      options: [
+        { value: "Colombo", label: "Colombo" },
+        { value: "Airport (CMB)", label: "Airport (CMB)" },
+        { value: "Galle", label: "Galle" },
+        { value: "Ambalangoda", label: "Ambalangoda" },
+        { value: "Another location", label: "Another location" },
+      ],
+      illustration: () => "location",
+      getSummaryValue: (a) => summarizeLocation(a.customLocation, a.customLocationOther),
     },
     "general-topic": {
       id: "general-topic",
@@ -717,9 +773,10 @@ export function buildStepRegistry(vehicles: Vehicle[]): Record<StepId, InquirySt
 
 export function buildFormattedInquiryMessage(
   answers: InquiryAnswers,
-  registry: Record<StepId, InquiryStepConfig>
+  registry: Record<StepId, InquiryStepConfig>,
+  vehicles: Vehicle[] = []
 ): string {
-  const stepIds = getFlowStepIds(answers.service);
+  const stepIds = getFlowStepIds(answers.service, vehicles);
   const lines: string[] = [];
 
   for (const id of stepIds) {
