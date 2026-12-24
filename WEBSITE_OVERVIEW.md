@@ -1,107 +1,249 @@
 # GA Tours and Rent a Car — Website Overview
 
-## About
+## About the Website
 
-**GA Tours and Rent a Car** is a Sri Lanka-based mobility, tourism, and event transportation platform serving **Ambalangoda, Galle, Colombo, Bandaranaike International Airport (CMB), Kandy, Ella, Sigiriya, Nuwara Eliya, Mirissa, Yala**, and islandwide destinations.
+**GA Tours and Rent a Car** is a modern, mobile-friendly website built for car rentals, Sri Lanka private tours, airport transfers, and luxury wedding & event transport across the island.
 
-The website provides a seamless, inquiry-driven digital experience across desktop and mobile devices—allowing visitors to explore vehicles, discover Sri Lanka travel destinations, browse curated galleries, read verified customer reviews, and send pre-filled WhatsApp inquiries in seconds. A dedicated, password-protected **Admin CMS Panel** lets the team manage every section, vehicle, destination, service, photo, and review live without editing code.
+Visitors can browse vehicles, estimate rental prices, explore destinations, read verified guest reviews, and send ready-to-go booking inquiries directly to your **WhatsApp**. Everything on the site can be updated anytime from the built-in **Admin Panel** without touching code.
 
 - **Live Website:** `https://www.gatoursandrentacar.com`
-- **Admin Portal:** `https://www.gatoursandrentacar.com/admin` *(also accessible via the lock icon in the footer)*
-
+- **Admin Portal:** Click the **lock icon** in the website footer *(direct `/admin` links are disabled for security)*
 
 ---
 
-## Website Credentials & Official Contact Details
-
+## Login & Access Details
 
 ### Admin Portal Access
-| Field | Value |
-| --- | --- |
-| **Portal URL** | `/admin` |
-| **Login Email** | Configured via environment variable (`ADMIN_EMAIL`) |
-| **Password** | Configured via environment variable (`ADMIN_PASSWORD`, min. 10 characters) |
-| **Password Management** | Can be updated anytime inside the Admin Panel (**Change Password**) |
-
-Username: admin@gatours.lk
-Password: Abc123+*DE//
+- **Username:** `admin@gatours.lk`
+- **Password:** `Abc123+*DE//`
+- *You can change your Admin password anytime inside the Admin Panel (**Change Password**).*
 
 ### Database Access
+- **Username:** `gatours77@gmail.com`
+- **Password:** `#GATours@77#`
 
-Username: gatours77@gmail.com
-Password: #GATours@77#
-
-
-> **Security Note:** Actual login passwords, API keys, and service credentials are never stored in documentation or source code. Keep them strictly inside your server environment configuration.
+> **Note:** Please keep these credentials private and store them securely.
 
 ---
 
-## Website Highlights
+## Website Pages & Visual Guide
 
-### Customer-Facing Experience
-- **Cinematic Homepage:** Full-bleed desktop and tailored 3:4 portrait mobile hero slideshows with animated headline transitions and a live trust/status bar (`5+ Vehicles`, `4.9/5 Rating`, `500+ Happy Customers`, `10+ Years Experience`).
-- **Our Fleet Showcase (`/our-fleet`):** Interactive vehicle showroom supporting transparent PNG/WebP vehicle cutouts, brand eyebrow, oversized backdrop wordmark, full specifications, and dedicated vehicle detail pages.
-- **Core Services:**
-  - **Rent a Car (`/rent-a-car`):** Self-drive compact cars with interactive vehicle switcher and guided WhatsApp reservation flow.
-  - **Tourism Transport (`/tourism`):** Vehicle showcase, editable **"Your Journey, Your Way"** service cards, horizontal **"Where Would You Like to Go?"** destination rail, and private tour inquiry form.
-  - **Wedding & Events (`/wedding-and-events`):** Luxury bridal and executive vehicle showcase with tailored event quotation flow.
-  - **Custom Service Pages (`/services/[slug]`):** Dynamically rendered for any new service added via the Admin Panel.
-- **Explore Sri Lanka & Destinations (`/destinations`):** Responsive 4-column destination grid with smooth shared-element flying-photo opening and closing animations, standalone SEO-friendly `/destinations/[slug]` pages, region overview copy, travel highlights, nearby attractions, and hero banners.
-- **Company Gallery & Moments (`/gallery`, `/gallery/[slug]`):** Category-filtered photo gallery (**Vehicles**, **Tourism**, **Weddings**, **Events**, **Company**) plus curated Moments collections with dedicated collection pages.
-- **About Page (`/about`):** Company story, service coverage card, stat highlights, and an **interactive animated 5-photo stack** supporting click/tap, swipe, arrow navigation, keyboard controls, and dot indicators.
-- **Customer Feedback (`/feedback` & Homepage Carousel):** Star-rated review submission form capturing name, email, location, service used, rating, and message—plus an **auto-sliding animated review carousel** above the homepage footer displaying approved reviews.
-- **Quick Contact & WhatsApp Integration:** Floating bottom-right animated pulse button expanding to **Facebook**, **Gmail**, **WhatsApp**, and **Phone Call** icons on both desktop and mobile, alongside guided inquiry forms that send structured booking messages straight to WhatsApp.
-- **Search Engine Optimization (SEO):** Semantic heading hierarchy, clean URLs, canonical tags, custom Open Graph preview card (`/images/og-preview.jpg`), dynamic `sitemap.xml` & `robots.txt`, JSON-LD structured data (`AutoRental`, `TravelAgency`, `LocalBusiness`, `OfferCatalog`, `WebSite`, `FAQPage`), and security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
+### 1. Homepage (`/`)
 
-### Admin CMS Panel (`/admin`)
-Clean, crisp white dashboard interface with mobile-responsive drawer navigation and full real-time management:
-- **Dashboard Overview:** Live counts for active vehicles, services, destinations, and visible gallery photos, plus recent activity logs.
-- **Fleet Management:** Add, edit, archive, reorder, feature, and delete vehicles; upload standard and transparent cutout photos with checkerboard preview; edit brand eyebrow, backdrop word, tagline, descriptions, specs, and pricing.
-- **Services Management:** Add, edit, reorder, and delete core or custom service pages with photo upload.
-- **Tourism Cards Management:** Add, edit, reorder, and delete **"Your Journey, Your Way"** cards shown on `/tourism` (automatically synced with the inquiry Trip Type selector).
-- **Explore Sri Lanka & Destinations Management:** Edit the homepage section heading and button label plus add, edit, reorder, upload card/hero banner photos, and delete destination records.
-- **Gallery Management:** Single or bulk photo uploads, inline title/caption/category/SEO alt editing, photo replacement, visibility/featured toggles, and deletion.
-- **About Management:** Edit story copy, eyebrow, headline, button labels, stats (up to 6), and interactive photo stack (up to 5 photos with reorder, replace, alt text, and delete).
-- **Homepage & CMS / Appearance / Pages & Sections:** Manage hero slides, scroll story, marquee items, navigation links, Moments collections (with nested photo title/caption/alt editing), theme colors, and fixed site images with Draft/Preview/Publish/Rollback support.
-- **Feedback Moderation:** Inspect submitted reviews (including private reviewer email), approve & publish, reject/hide, or permanently delete.
-- **SEO & Settings:** Update company contact details, WhatsApp numbers, social links, business hours, address, and per-page SEO metadata.
-- **Automatic Media Cleanup:** Deleting or replacing any photo in the Admin Panel automatically cleans up unused image files from cloud object storage.
+#### Hero Banner & Quick Highlights
+Full-screen slideshow introducing your services and fleet, paired with key trust highlights (vehicles, customer rating, happy customers, and years of experience).
+
+![Homepage Hero Banner](home-sri-lanka.png)
+
+#### Brand Story & Services Overview
+Scroll-driven story introducing the GA Tours experience alongside quick links to **Tourism**, **Rent a Car**, and **Weddings & Events**.
+
+![Every Journey Tells a Story](journey-story.png)
+
+#### Why Choose GA Tours
+Highlights what sets GA Tours apart—well-maintained vehicles, punctual service, flexible plans, transparent pricing, comfort, and privacy.
+
+![Why GA Tours](why-ga-tours.png)
+
+#### Explore Sri Lanka
+Featured Sri Lanka travel destinations visitors can click to inspect highlights, photos, and send a trip inquiry.
+
+![Explore Sri Lanka](explore-sri-lanka.png)
+
+#### About Preview ("We Know the Way")
+A short introduction to GA Tours on the homepage linking directly to your full story.
+
+![We Know the Way](we-know-the-way.png)
+
+#### Moments in Motion
+Curated visual collections showcasing your weddings, events, fleet, and island journeys.
+
+![Moments in Motion — Weddings & Events](weddings-events.png)
+
+#### Guest Reviews Slider
+Auto-sliding showcase of approved customer reviews right above the homepage footer.
+
+![What Our Guests Say](guest-review.png)
 
 ---
 
-## Database
+### 2. Rent a Car (`/rent-a-car`)
 
-The website is backed by a normalized **PostgreSQL relational database** paired with a public **cloud object media bucket** (`media`, supporting JPG, PNG, and WebP images up to 8 MB).
+#### Self-Drive Vehicle Showcase
+Interactive showroom where customers can switch between available rental cars (such as the Suzuki Wagon R) and start a booking immediately.
 
-### Security & Access Control
-- **Row-Level Security (RLS)** is enabled on every table.
-- Public visitors never have direct database write access or access to private columns (such as reviewer email addresses).
-- All writes and administrative queries execute exclusively on the server using a privileged server-side service role.
-- Reviewer email addresses are strictly stripped before serving feedback data to public pages.
-- Automatic `updated_at` triggers maintain audit timestamps across all tables using a `SECURITY INVOKER` trigger function (`set_updated_at()`).
+![Suzuki Wagon R Showcase](wagon-r-vehicle.png)
 
-### Core Tables
+#### Vehicle Details & Rental Conditions
+Expandable details panel showing transmission, passenger capacity, fuel type, luggage space, daily rate, and rental requirements.
 
-| Table | Primary Key | Purpose | Key Columns |
-| --- | --- | --- | --- |
-| `site_data` | `key` | Global site configuration, contact settings, navigation, homepage CMS, appearance, SEO metadata, admin auth hashes, and activity logs | `key`, `value` (`jsonb`), `updated_at` |
-| `vehicles` | `id` (`slug` unique) | Fleet catalog powering `/our-fleet`, `/rent-a-car`, `/tourism`, and `/wedding-and-events` | `id`, `slug`, `name`, `short_name`, `service`, `category_label`, `manufacturer`, `backdrop_word`, `tagline`, `description`, `starting_price`, `price_unit`, `image_url`, `cutout_image_url`, `gallery_images` (`jsonb`), `features` (`jsonb`), `specs` (`jsonb`), `featured`, `active`, `archived`, `sort_order` |
-| `services` | `slug` | Main and custom service pages (`/rent-a-car`, `/tourism`, `/wedding-and-events`, `/services/[slug]`) | `slug`, `title`, `short_title`, `badge`, `summary`, `description`, `image_url`, `highlights` (`jsonb`), `use_cases` (`jsonb`), `requirements` (`jsonb`), `whatsapp_number`, `cta_label`, `href`, `sort_order` |
-| `tourism_cards` | `id` | **"Your Journey, Your Way"** service cards on `/tourism` | `id`, `title`, `trip_type`, `description`, `image_url`, `sort_order` |
-| `destinations` | `slug` | Sri Lanka destinations shared across Home, `/destinations`, `/destinations/[slug]`, and `/tourism` | `slug`, `name`, `area`, `description`, `image_url`, `hero_image_url`, `highlights` (`jsonb`), `nearby` (`jsonb`), `sort_order` |
-| `explore_section` | `id` (`'default'`) | Single-row configuration for the homepage **"Explore Sri Lanka"** section header | `id`, `heading`, `view_all_label`, `updated_at` |
-| `about_section` | `id` (`'default'`) | Single-row configuration for `/about` copy, stats, and interactive photo stack (enforced max 5 photos via `CHECK` constraint) | `id`, `eyebrow`, `headline`, `story`, `coverage_title`, `cta_label`, `stats` (`jsonb`), `photos` (`jsonb`), `updated_at` |
-| `gallery_items` | `id` | Company gallery photos and category collections (`/gallery`, `/gallery/[slug]`) | `id`, `title`, `caption`, `category`, `image_url`, `alt_text`, `featured`, `visible`, `sort_order` |
-| `feedbacks` | `id` | Customer reviews submitted on `/feedback` and showcased in the homepage auto-slider | `id`, `name`, `email`, `location`, `service`, `rating` (1–5), `feedback`, `status` (`Pending` / `Approved` / `Rejected`), `published`, `consent_given`, `created_at`, `updated_at` |
+![Suzuki Wagon R Details](wagon-r-details.png)
 
-### Indexing & Schema Management
-- Dedicated sort and lookup indexes accelerate public rendering on `vehicles`, `services`, `tourism_cards`, `destinations`, `gallery_items`, and `feedbacks`.
-- All schema changes are idempotent (`IF NOT EXISTS`, `ON CONFLICT DO NOTHING`) so updates can be safely re-applied without overwriting live content.
-- Incremental schema updates are maintained as separate numbered SQL migration files inside the repository's migrations directory:
-  1. Base schema setup (`site_data`, `gallery_items`, `vehicles`, `services`, `destinations`, `media` bucket, triggers)
-  2. `20261224_01_tourism_cards.sql` — `tourism_cards` table & seed data
-  3. `20261224_02_explore_section.sql` — `explore_section` configuration table
-  4. `20261224_03_about_section.sql` — `about_section` table with 5-photo stack constraint
-  5. `20261224_04_hero_stats.sql` — hero status bar metrics update
-  6. `20261224_05_contact_details.sql` — official contact & WhatsApp configuration update
-  7. `20261224_06_feedbacks.sql` — `feedbacks` table with name, email, feedback, and star rating
+#### Rental Experience Highlights ("Freedom to Explore")
+Explains the comfort, flexibility, and simple self-drive process for customers traveling on their own schedule.
+
+![Freedom to Explore](freedom-to-explore.png)
+
+#### Rental Price Estimator
+Interactive calculator allowing customers to choose a vehicle, pickup/return dates, and number of days to see an instant estimated total before booking.
+
+![Rental Prices Calculator](rental-prices.png)
+
+#### Reserve Your Vehicle
+Simple 3-step self-drive reservation form with pickup/return details, private NIC photo upload for driver verification, and one-tap WhatsApp confirmation.
+
+![Reserve Your Vehicle](reserve-vehicle.png)
+
+#### Frequently Asked Questions
+Clear answers on driver eligibility, required documents, security deposits, and rental terms.
+
+![Frequently Asked Questions](faq.png)
+
+---
+
+### 3. Tourism (`/tourism`)
+
+#### Tourism Vehicle Showcase
+Highlights private tour vehicles such as the Toyota HiAce and Toyota Aqua for families, groups, and airport transfers.
+
+![Toyota HiAce Showcase](hiace-vehicle.png)
+
+#### Tourism Services ("Your Journey, Your Way")
+Showcases available tour options including airport transfers, hotel transfers, private day tours, family trips, and multi-day island tours.
+
+![Tour Services](tour-services.png)
+
+#### Popular Routes & Destinations
+Horizontal destination rail where visitors can pick a Sri Lanka location and jump straight into planning a journey there.
+
+![Tourism Destinations](destinations.png)
+
+#### Private Trip Planner
+Guided travel quote form where guests enter their preferred vehicle, trip type, passenger count, route, dates, and contact details to request a custom quote on WhatsApp.
+
+![Trip Planner — Part 1](trip-planner-1.png)
+
+![Trip Planner — Part 2](trip-planner-2.png)
+
+---
+
+### 4. Weddings & Events (`/wedding-and-events`)
+
+#### Luxury Bridal & VIP Vehicle Showcase
+Showcases chauffeur-driven luxury vehicles like the Mercedes-Benz and Toyota Prado for weddings and VIP arrivals.
+
+![Mercedes-Benz Showcase](mercedes-vehicle.png)
+
+#### Special Occasions ("Every Special Occasion")
+Covers Wedding Car Hire, Bridal Transport, Photography Transport, Corporate Events, VIP Transport, and Special Occasions.
+
+![Special Occasions](special-occasions.png)
+
+#### Event Planner & Quotation Form
+Lets customers choose their vehicle, occasion, event date, duration, venue, and ribbon/styling notes to receive a tailored WhatsApp quote.
+
+![Event Planner](event-planner.png)
+
+---
+
+### 5. Our Fleet (`/our-fleet`)
+
+#### Complete Filterable Fleet Showroom
+Displays all active vehicles in one place with quick filters for **All Vehicles**, **Rent a Car**, **Tourism**, and **Weddings & Events**.
+
+![Fleet Gallery](fleet-gallery.png)
+
+---
+
+### 6. Destinations (`/destinations`)
+
+#### Destination Cards & Details
+Full catalog of Sri Lanka destinations with smooth photo views, travel highlights, nearby attractions, and a built-in trip planner for direct WhatsApp inquiries.
+
+![Destination Cards](destination-cards.png)
+
+---
+
+### 7. Company Gallery (`/gallery`)
+
+#### Categorized Photo Gallery
+Filterable photo gallery organized by **Vehicles**, **Tourism**, **Weddings**, **Events**, and **Company** with full-screen photo viewing.
+
+![Company Gallery](company-gallery.png)
+
+---
+
+### 8. About Us (`/about`)
+
+#### Story, Coverage & Photo Stack
+Shares the GA Tours story, islandwide service coverage, key company stats, and an interactive swipeable photo stack.
+
+![About GA Tours](about-ga-tours.png)
+
+---
+
+### 9. Customer Feedback (`/feedback`)
+
+#### Verified Reviews & Submission Form
+Displays approved customer reviews alongside an easy star-rating form for guests to share their own experience.
+
+![Customer Feedback](customer-feedback.png)
+
+---
+
+### 10. Contact (`/contact`)
+
+#### Guided Contact & Booking Flow
+Step-by-step inquiry assistant that helps customers choose a service, vehicle, and travel details, then sends a neat pre-filled message straight to WhatsApp.
+
+![Contact Inquiry](contact.png)
+
+---
+
+## Everyday Convenience Features
+
+- **Direct WhatsApp Integration:** Every booking and quote form builds a clean, pre-filled WhatsApp message, plus a floating quick-contact button gives one-tap access to **WhatsApp, Phone, Gmail, and Facebook**.
+- **Multi-Language Support:** Built-in language switcher helps international travelers browse the website in their preferred language.
+- **Mobile & Desktop Ready:** Tailored layouts and images for both phones and desktop screens.
+- **Search Engine Ready:** Configured with clean links, social sharing previews, and search-friendly page titles so customers can find GA Tours on Google.
+
+---
+
+## Admin Login & Admin Page
+
+### How to Sign In (Admin Login)
+
+1. Scroll to the bottom of the website and click the **lock icon** in the footer to open the private **Admin CMS Panel** login screen. *(For security, the regular `/admin` link is hidden.)*
+2. Enter your **Admin Email** (`admin@gatours.lk`) and **Password**.
+3. Click **Sign In to Admin Panel**.
+
+- **Auto Sign-Out:** For your safety, the Admin Panel automatically signs out after **30 minutes of inactivity**.
+- **Change Password:** You can update your admin password anytime from the sidebar inside the Admin Panel.
+
+---
+
+### Inside the Admin Page
+
+Once signed in, all website controls are organized into four simple groups in the sidebar (or top menu on mobile):
+
+#### Overview
+- **Dashboard:** Quick live counts of active vehicles, services, destinations, and visible gallery photos, plus a log of recent changes.
+
+#### Website Pages
+- **Homepage:** Update hero slides, text, menus, section order/visibility, Moments collections, and site images.
+- **Rent a Car Page:** Edit showroom buttons, price calculator wording, reservation form text, and FAQs.
+- **Wedding & Events Page:** Edit hero wording, special occasion cards, quotation form, and FAQs.
+- **Services:** Manage Rent a Car, Tourism, Weddings & Events, or add new custom services.
+- **Our Fleet:** Add, edit, reorder, feature, archive, or remove vehicles, specifications, pricing, and photos.
+- **Tourism Page:** Edit hero wording, "Your Journey, Your Way" cards, destinations rail, quote form, and FAQs.
+- **Explore Sri Lanka:** Add, edit, reorder, or remove destinations and their photos.
+- **Gallery:** Upload single or multiple photos, organize by category, and choose which photos are visible.
+- **About Us:** Edit your company story, highlight stats, and interactive photo stack.
+
+#### Customers
+- **Customer Details:** View submitted self-drive bookings, chosen service/vehicle, and privately uploaded customer NIC verification photos.
+- **Feedback:** Review newly submitted guest ratings and approve, hide, or delete reviews before they appear on the site.
+
+#### Site Settings
+- **Appearance:** Adjust website colors, loading screen, and branding logos.
+- **Contact & SEO:** Update phone numbers, WhatsApp numbers, email, address, social links, and Google search titles/descriptions.
