@@ -28,7 +28,20 @@ function migrate(parsed: Database): Database {
       if (!sl.mobileTitle) sl.mobileTitle = sl.lines.join(" ");
       if (!sl.mobileImage) sl.mobileImage = sl.image;
     }
-    if (!v.nav) v.nav = structuredClone(DEFAULT_NAV);
+    if (!v.nav) {
+      v.nav = structuredClone(DEFAULT_NAV);
+    } else if (
+      Array.isArray(v.nav.menu) &&
+      v.nav.menu.length >= 2 &&
+      v.nav.menu[0]?.href === "/destinations" &&
+      v.nav.menu[1]?.href === "/"
+    ) {
+      // Upgrade legacy menu order (which placed Destinations above Home) while preserving any custom links
+      const canonical = DEFAULT_NAV.menu.map((item) => ({ ...item }));
+      const known = new Set(canonical.map((item) => item.href));
+      const extras = v.nav.menu.filter((item) => !known.has(item.href));
+      v.nav = { ...v.nav, menu: [...canonical, ...extras] };
+    }
     if (!v.images) v.images = {};
   }
   return parsed;

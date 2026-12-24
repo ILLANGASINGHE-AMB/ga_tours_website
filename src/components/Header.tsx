@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ChevronDown, Menu, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronDown, Menu } from "lucide-react";
 import type { NavContent } from "@/types/cms";
 import { useSiteImage } from "@/components/SiteImagesProvider";
 import "./site-navigation.css";
@@ -32,6 +33,9 @@ export function Header({ nav, services = DEFAULT_SERVICES, inquireLabel = "Inqui
   onHome?: () => void;
 }) {
   const img = useSiteImage();
+  const pathname = usePathname();
+  const router = useRouter();
+  const showBack = pathname !== "/";
   const [menu, setMenu] = useState<MenuName | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -66,6 +70,27 @@ export function Header({ nav, services = DEFAULT_SERVICES, inquireLabel = "Inqui
     }
   }
 
+  function handleBack() {
+    setMenu(null);
+    if (typeof window !== "undefined") {
+      let sameOriginReferrer = false;
+      if (document.referrer) {
+        try {
+          sameOriginReferrer =
+            new URL(document.referrer, window.location.origin).origin ===
+            window.location.origin;
+        } catch {
+          sameOriginReferrer = false;
+        }
+      }
+      if (window.history.length > 1 && (sameOriginReferrer || !document.referrer)) {
+        router.back();
+        return;
+      }
+    }
+    router.push("/");
+  }
+
   return (
     <header className={"ga-nav" + (solid ? " is-solid" : "") + (scrolled ? " is-scrolled" : "")} ref={header} onKeyDown={event => {
       if (event.key !== "Escape" || !menu) return;
@@ -74,6 +99,17 @@ export function Header({ nav, services = DEFAULT_SERVICES, inquireLabel = "Inqui
       menuTrigger.current?.focus();
     }}>
       <div className="ga-nav-start">
+        {showBack && (
+          <button
+            type="button"
+            className="ga-nav-back"
+            aria-label="Go back"
+            title="Go back"
+            onClick={handleBack}
+          >
+            <ArrowLeft />
+          </button>
+        )}
         <Link className="ga-wordmark" href="/" onClick={event => follow(event, onHome)}>
           <img
             src={img("headerLogo")}
@@ -100,8 +136,15 @@ export function Header({ nav, services = DEFAULT_SERVICES, inquireLabel = "Inqui
       </nav>
       <div className="ga-nav-end">
         <Link href="/contact" className="ga-nav-book" onClick={event => follow(event)}>{inquireLabel}</Link>
-        <button type="button" className="ga-profile" aria-label="Navigation menu" aria-expanded={menu === "navigation"}
-          onClick={event => openMenu("navigation", event)}><Menu /><span><UserRound /></span></button>
+        <button
+          type="button"
+          className="ga-profile"
+          aria-label="Navigation menu"
+          aria-expanded={menu === "navigation"}
+          onClick={event => openMenu("navigation", event)}
+        >
+          <Menu />
+        </button>
         {menu === "navigation" && <div className="ga-nav-menu ga-nav-right">
           {nav.menu.map((item, index) => {
             const href = normalizeHref(item.href);

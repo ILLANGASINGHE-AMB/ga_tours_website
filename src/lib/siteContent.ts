@@ -25,14 +25,15 @@ export const DEFAULT_NAV: NavContent = {
     { label: "Contact", href: "/contact", dropdown: false },
   ],
   menu: [
-    { label: "Destinations", href: "/destinations" },
     { label: "Home", href: "/" },
     { label: "Rent a Car", href: "/rent-a-car" },
     { label: "Tourism", href: "/tourism" },
     { label: "Wedding & Events", href: "/wedding-and-events" },
     { label: "Our Fleet", href: "/our-fleet" },
+    { label: "Destinations", href: "/destinations" },
     { label: "Gallery", href: "/gallery" },
     { label: "About", href: "/about" },
+    { label: "Feedback", href: "/feedback" },
     { label: "Contact", href: "/contact" },
   ],
 };
