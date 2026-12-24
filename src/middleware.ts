@@ -160,7 +160,8 @@ export function middleware(request: NextRequest) {
   if (pathname.startsWith("/api/")) {
     const isAdminApi = pathname.startsWith("/api/admin/");
     const isFeedbackApi = pathname === "/api/feedback";
-    const isRentalDocsUploadApi = pathname === "/api/rental-documents";
+    const isRentalDocsUploadApi =
+      pathname === "/api/rental-documents" || pathname === "/api/rental-documents/prepare";
     const isPublicApi = pathname === "/api/public";
     const isMutation = !["GET", "HEAD", "OPTIONS"].includes(request.method);
 

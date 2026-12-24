@@ -179,6 +179,112 @@ async function uploadToSupabasePrivateBucket(
   return signSupabaseObject(objectPath, ttlSeconds);
 }
 
+export interface SignedUploadSlot {
+  objectPath: string;
+  uploadUrl: string;
+  contentType: string;
+}
+
+/**
+ * Mint a single-use Supabase Storage signed upload URL so the browser can upload
+ * NIC images directly to the private bucket without hitting Vercel's 4.5 MB body limit.
+ */
+export async function createSupabaseUploadSlot(
+  side: "front" | "back",
+  ext: "jpg" | "png"
+): Promise<SignedUploadSlot> {
+  if (!USE_SUPABASE) {
+    throw new StorageNotConfiguredError();
+  }
+
+  const now = new Date();
+  const ym = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+  const token = crypto.randomBytes(12).toString("hex");
+  const objectPath = `${ym}/${token}-${side}.${ext}`;
+
+  const requestSlot = () =>
+    fetch(`${supabaseUrl()}/storage/v1/object/upload/sign/${RENTAL_DOCS_BUCKET}/${objectPath}`, {
+      method: "POST",
+      headers: supabaseHeaders({ "x-upsert": "false" }),
+      cache: "no-store",
+    });
+
+  let res = await requestSlot();
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => "");
+    if (res.status === 404 || /bucket not found/i.test(errBody)) {
+      await ensurePrivateBucketExists();
+      res = await requestSlot();
+    } else {
+      throw new Error(`Could not prepare NIC upload (${res.status}).`);
+    }
+  }
+  if (!res.ok) {
+    throw new Error(`Could not prepare NIC upload (${res.status}).`);
+  }
+
+  const data = (await res.json()) as { url?: string; token?: string };
+  let uploadUrl = "";
+  if (data.url) {
+    if (data.url.startsWith("http://") || data.url.startsWith("https://")) {
+      uploadUrl = data.url;
+    } else {
+      const normalized = data.url.startsWith("/") ? data.url : `/${data.url}`;
+      uploadUrl = normalized.startsWith("/storage/v1/")
+        ? `${supabaseUrl()}${normalized}`
+        : `${supabaseUrl()}/storage/v1${normalized}`;
+    }
+  } else if (data.token) {
+    uploadUrl = `${supabaseUrl()}/storage/v1/object/upload/sign/${RENTAL_DOCS_BUCKET}/${objectPath}?token=${encodeURIComponent(data.token)}`;
+  }
+
+  if (!uploadUrl) {
+    throw new Error("Signed upload URL response was empty.");
+  }
+
+  return {
+    objectPath,
+    uploadUrl,
+    contentType: NIC_MIME_BY_EXT[ext],
+  };
+}
+
+/**
+ * Verify a directly uploaded NIC object in Supabase private storage (via a tiny 12-byte
+ * magic-byte check) and mint an expiring signed viewing URL for WhatsApp.
+ */
+export async function verifyAndSignSupabaseDoc(
+  objectPath: string,
+  ttlSeconds: number
+): Promise<string> {
+  if (!USE_SUPABASE) {
+    throw new StorageNotConfiguredError();
+  }
+  if (!objectPath || !RENTAL_DOC_PATH_RE.test(objectPath)) {
+    throw new Error("Invalid NIC document path.");
+  }
+
+  const headRes = await fetch(
+    `${supabaseUrl()}/storage/v1/object/authenticated/${RENTAL_DOCS_BUCKET}/${objectPath}`,
+    {
+      headers: supabaseHeaders({ Range: "bytes=0-11" }),
+      cache: "no-store",
+    }
+  );
+  if (!headRes.ok) {
+    throw new Error("Uploaded NIC photo could not be verified. Please try uploading again.");
+  }
+
+  const magicBuf = Buffer.from(await headRes.arrayBuffer());
+  const detected = sniffNicImageExt(magicBuf);
+  if (!detected) {
+    await deletePrivateRentalDocs([objectPath]);
+    throw new Error("NIC photos must be PNG or JPEG images only.");
+  }
+
+  return signSupabaseObject(objectPath, ttlSeconds);
+}
+
 export interface SavedPrivateDoc {
   /** Private storage object path (Supabase bucket path or local filename). */
   objectPath: string;

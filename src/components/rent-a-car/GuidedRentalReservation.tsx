@@ -20,8 +20,9 @@ import { swatchFor } from "@/lib/vehicleColor";
 import { DEFAULT_RENT_CAR_PAGE, fillText, type RentCarPageContent } from "@/lib/rentCarPage";
 import styles from "./RentACar.module.css";
 
-const MAX_NIC_PICKER_BYTES = 20 * 1024 * 1024; // Allow phone camera photos up to 20 MB before auto-optimization
-const TARGET_UPLOAD_MAX_BYTES = Math.round(1.4 * 1024 * 1024); // <= 1.4 MB each (~2.8 MB total, safely under Vercel 4.5 MB limit)
+const MAX_NIC_PICKER_BYTES = 20 * 1024 * 1024; // Allow phone camera photos up to 20 MB
+const DIRECT_MAX_BYTES = Math.round(4.5 * 1024 * 1024); // Supabase private bucket limit is 5 MB per file
+const PROXY_TARGET_MAX_BYTES = Math.round(650 * 1024); // <= 650 KB per side (~1.3 MB combined) for proxy fallback
 const ALLOWED_NIC_TYPES = new Set(["image/jpeg", "image/jpg", "image/png"]);
 const ALLOWED_NIC_EXT_RE = /\.(jpe?g|png)$/i;
 const TOTAL_STEPS = 3;
@@ -87,12 +88,11 @@ function validateNicFile(file: File): string | null {
 }
 
 /**
- * Automatically downscale & compress large PNG/JPEG NIC photos in the browser so
- * combined uploads always stay safely below Vercel's 4.5 MB request body limit
- * while keeping NIC text and photos razor-sharp.
+ * Optimize a NIC PNG/JPEG in the browser when it exceeds `maxBytes`.
+ * Keeps original file untouched whenever it already fits.
  */
-async function optimizeNicImageForUpload(file: File): Promise<File> {
-  if (file.size <= TARGET_UPLOAD_MAX_BYTES) {
+async function optimizeNicImageForUpload(file: File, maxBytes: number): Promise<File> {
+  if (file.size <= maxBytes) {
     return file;
   }
 
@@ -109,7 +109,8 @@ async function optimizeNicImageForUpload(file: File): Promise<File> {
       { maxDim: 1800, quality: 0.86 },
       { maxDim: 1500, quality: 0.78 },
       { maxDim: 1280, quality: 0.68 },
-      { maxDim: 1024, quality: 0.58 },
+      { maxDim: 1024, quality: 0.56 },
+      { maxDim: 900, quality: 0.48 },
     ];
     const baseName = file.name.replace(/\.[^.]+$/, "") || "nic";
     let lastBlob: Blob | null = null;
@@ -135,7 +136,7 @@ async function optimizeNicImageForUpload(file: File): Promise<File> {
       );
       if (blob) {
         lastBlob = blob;
-        if (blob.size <= TARGET_UPLOAD_MAX_BYTES) {
+        if (blob.size <= maxBytes) {
           return new File([blob], `${baseName}.jpg`, {
             type: "image/jpeg",
             lastModified: Date.now(),
@@ -154,6 +155,13 @@ async function optimizeNicImageForUpload(file: File): Promise<File> {
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
+}
+
+function extForNicFile(file: File): "png" | "jpg" {
+  if (file.type.toLowerCase() === "image/png" || /\.png$/i.test(file.name)) {
+    return "png";
+  }
+  return "jpg";
 }
 
 function UploadField({
@@ -454,43 +462,117 @@ export function GuidedRentalReservation({
         reference = cached.reference;
       } else {
         reference = `${t.referencePrefix.trim() || "GAT-RNT"}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
-        const [preparedFront, preparedBack] = await Promise.all([
-          optimizeNicImageForUpload(nicFront),
-          optimizeNicImageForUpload(nicBack),
-        ]);
 
-        const formData = new FormData();
-        formData.append("nicFront", preparedFront);
-        formData.append("nicBack", preparedBack);
-        formData.append("reference", reference);
-        formData.append("service", "rent-a-car");
-        formData.append("vehicleId", selectedVehicle?.id || "");
-        formData.append("vehicleName", vehicleLine);
-        formData.append("customerName", customerName.trim());
-        formData.append("nicNumber", nicNumber.trim());
-        formData.append("phone", customerPhone.trim());
-        formData.append("address", customerAddress.trim());
-        formData.append("email", customerEmail.trim());
-        formData.append("pickupDate", effectivePickupDate);
-        formData.append("returnDate", preset.returnDate);
-        formData.append("pickupTime", optionalPickupTime);
-        formData.append("pickupLocation", resolvedPickupLocation);
-        formData.append("specialNotes", specialNotes.trim());
-        formData.append("estimatedTotal", estimatedTotalStr);
+        const commonMeta = {
+          reference,
+          service: "rent-a-car",
+          vehicleId: selectedVehicle?.id || "",
+          vehicleName: vehicleLine,
+          customerName: customerName.trim(),
+          nicNumber: nicNumber.trim(),
+          phone: customerPhone.trim(),
+          address: customerAddress.trim(),
+          email: customerEmail.trim(),
+          pickupDate: effectivePickupDate,
+          returnDate: preset.returnDate,
+          pickupTime: optionalPickupTime,
+          pickupLocation: resolvedPickupLocation,
+          specialNotes: specialNotes.trim(),
+          estimatedTotal: estimatedTotalStr,
+        };
 
-        const uploadRes = await fetch("/api/rental-documents", {
-          method: "POST",
-          body: formData,
-        });
-        const payload = (await uploadRes.json().catch(() => ({}))) as {
+        let payload: {
           nicFrontUrl?: string;
           nicBackUrl?: string;
           expiresInHours?: number;
           error?: string;
-        };
+        } = {};
+        let uploadStatus = 0;
 
-        if (!uploadRes.ok || !payload.nicFrontUrl || !payload.nicBackUrl) {
-          if (uploadRes.status === 413) {
+        // Path A (Production): Direct-to-Supabase signed upload (0 file bytes sent through Vercel -> never hits 413)
+        let directSucceeded = false;
+        try {
+          const [directFront, directBack] = await Promise.all([
+            optimizeNicImageForUpload(nicFront, DIRECT_MAX_BYTES),
+            optimizeNicImageForUpload(nicBack, DIRECT_MAX_BYTES),
+          ]);
+
+          const prepRes = await fetch("/api/rental-documents/prepare", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              frontExt: extForNicFile(directFront),
+              backExt: extForNicFile(directBack),
+            }),
+          });
+
+          if (prepRes.ok) {
+            const prep = (await prepRes.json()) as {
+              mode?: string;
+              front?: { objectPath: string; uploadUrl: string; contentType: string };
+              back?: { objectPath: string; uploadUrl: string; contentType: string };
+            };
+
+            if (prep.mode === "supabase-direct" && prep.front && prep.back) {
+              const [putFront, putBack] = await Promise.all([
+                fetch(prep.front.uploadUrl, {
+                  method: "PUT",
+                  headers: { "Content-Type": prep.front.contentType },
+                  body: directFront,
+                }),
+                fetch(prep.back.uploadUrl, {
+                  method: "PUT",
+                  headers: { "Content-Type": prep.back.contentType },
+                  body: directBack,
+                }),
+              ]);
+
+              if (putFront.ok && putBack.ok) {
+                const finRes = await fetch("/api/rental-documents", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    ...commonMeta,
+                    nicFrontPath: prep.front.objectPath,
+                    nicBackPath: prep.back.objectPath,
+                  }),
+                });
+                uploadStatus = finRes.status;
+                payload = (await finRes.json().catch(() => ({}))) as typeof payload;
+                if (finRes.ok && payload.nicFrontUrl && payload.nicBackUrl) {
+                  directSucceeded = true;
+                }
+              }
+            }
+          }
+        } catch {
+          // Fall through cleanly to compressed proxy upload below
+        }
+
+        // Path B (Local dev / fallback): Compress tightly (<= 650 KB each) and upload via multipart API
+        if (!directSucceeded) {
+          const [preparedFront, preparedBack] = await Promise.all([
+            optimizeNicImageForUpload(nicFront, PROXY_TARGET_MAX_BYTES),
+            optimizeNicImageForUpload(nicBack, PROXY_TARGET_MAX_BYTES),
+          ]);
+
+          const formData = new FormData();
+          formData.append("nicFront", preparedFront);
+          formData.append("nicBack", preparedBack);
+          for (const [k, v] of Object.entries(commonMeta)) {
+            formData.append(k, v);
+          }
+
+          const uploadRes = await fetch("/api/rental-documents", {
+            method: "POST",
+            body: formData,
+          });
+          uploadStatus = uploadRes.status;
+          payload = (await uploadRes.json().catch(() => ({}))) as typeof payload;
+        }
+
+        if (!payload.nicFrontUrl || !payload.nicBackUrl) {
+          if (uploadStatus === 413) {
             throw new Error(
               "The selected NIC photos are too large to upload. Please try smaller PNG or JPEG images."
             );

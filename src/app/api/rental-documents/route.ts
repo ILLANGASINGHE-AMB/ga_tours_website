@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   MAX_NIC_UPLOAD_BYTES,
   savePrivateRentalDoc,
+  verifyAndSignSupabaseDoc,
 } from "@/lib/rentalDocs";
 import {
   createCustomerRecord,
@@ -30,10 +31,34 @@ function requestOrigin(request: Request): string {
   }
 }
 
-function readStr(form: FormData, key: string, max: number): string {
-  const val = form.get(key);
+function cleanStr(val: unknown, max: number): string {
   if (typeof val !== "string") return "";
   return val.trim().slice(0, max);
+}
+
+function cleanService(raw: unknown): string {
+  const s = cleanStr(raw, 80).toLowerCase();
+  return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) ? s : "rent-a-car";
+}
+
+interface RentalMetaInput {
+  reference?: unknown;
+  service?: unknown;
+  vehicleId?: unknown;
+  vehicleName?: unknown;
+  customerName?: unknown;
+  nicNumber?: unknown;
+  phone?: unknown;
+  address?: unknown;
+  email?: unknown;
+  pickupDate?: unknown;
+  returnDate?: unknown;
+  pickupTime?: unknown;
+  pickupLocation?: unknown;
+  specialNotes?: unknown;
+  estimatedTotal?: unknown;
+  nicFrontPath?: unknown;
+  nicBackPath?: unknown;
 }
 
 export async function POST(request: Request) {
@@ -51,67 +76,110 @@ export async function POST(request: Request) {
   }
 
   try {
-    const form = await request.formData();
-    const front = form.get("nicFront");
-    const back = form.get("nicBack");
-
-    if (!(front instanceof File) || !(back instanceof File)) {
-      return NextResponse.json(
-        { error: "Please upload both NIC Front and NIC Back photos (PNG or JPEG)." },
-        { status: 400, headers: { ...NO_STORE_HEADERS, ...rateLimitHeaders(limit) } }
-      );
-    }
-
-    if (front.size > MAX_NIC_UPLOAD_BYTES || back.size > MAX_NIC_UPLOAD_BYTES) {
-      return NextResponse.json(
-        { error: "Each NIC photo must be 5 MB or smaller." },
-        { status: 413, headers: { ...NO_STORE_HEADERS, ...rateLimitHeaders(limit) } }
-      );
-    }
-
+    const contentType = request.headers.get("content-type") || "";
     const settings = await getRentalDocSettings();
     const ttlSeconds = settings.nicExpiryHours * 3600;
     const now = new Date();
     const expiresAt = new Date(now.getTime() + ttlSeconds * 1000).toISOString();
 
-    const origin = requestOrigin(request);
-    const [frontBuf, backBuf] = await Promise.all([
-      front.arrayBuffer().then((ab) => Buffer.from(ab)),
-      back.arrayBuffer().then((ab) => Buffer.from(ab)),
-    ]);
+    let nicFrontPath = "";
+    let nicBackPath = "";
+    let nicFrontUrl = "";
+    let nicBackUrl = "";
+    let meta: RentalMetaInput = {};
 
-    const [savedFront, savedBack] = await Promise.all([
-      savePrivateRentalDoc(frontBuf, "front", origin, ttlSeconds),
-      savePrivateRentalDoc(backBuf, "back", origin, ttlSeconds),
-    ]);
+    if (contentType.includes("application/json")) {
+      // Direct-to-Supabase finalized upload: verify real PNG/JPEG magic bytes & mint signed URLs
+      meta = (await request.json()) as RentalMetaInput;
+      nicFrontPath = cleanStr(meta.nicFrontPath, 240);
+      nicBackPath = cleanStr(meta.nicBackPath, 240);
 
-    // Persist customer verification record for Admin -> Customer Details
-    const customerName = readStr(form, "customerName", 120) || "Customer";
-    const rawService = readStr(form, "service", 80).toLowerCase();
-    const service = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(rawService)
-      ? rawService
-      : "rent-a-car";
+      if (!nicFrontPath || !nicBackPath) {
+        return NextResponse.json(
+          { error: "Both NIC Front and NIC Back uploads are required." },
+          { status: 400, headers: { ...NO_STORE_HEADERS, ...rateLimitHeaders(limit) } }
+        );
+      }
+
+      [nicFrontUrl, nicBackUrl] = await Promise.all([
+        verifyAndSignSupabaseDoc(nicFrontPath, ttlSeconds),
+        verifyAndSignSupabaseDoc(nicBackPath, ttlSeconds),
+      ]);
+    } else {
+      // Fallback / local development multipart upload
+      const form = await request.formData();
+      const front = form.get("nicFront");
+      const back = form.get("nicBack");
+
+      if (!(front instanceof File) || !(back instanceof File)) {
+        return NextResponse.json(
+          { error: "Please upload both NIC Front and NIC Back photos (PNG or JPEG)." },
+          { status: 400, headers: { ...NO_STORE_HEADERS, ...rateLimitHeaders(limit) } }
+        );
+      }
+
+      if (front.size > MAX_NIC_UPLOAD_BYTES || back.size > MAX_NIC_UPLOAD_BYTES) {
+        return NextResponse.json(
+          { error: "Each NIC photo must be 5 MB or smaller." },
+          { status: 413, headers: { ...NO_STORE_HEADERS, ...rateLimitHeaders(limit) } }
+        );
+      }
+
+      const origin = requestOrigin(request);
+      const [frontBuf, backBuf] = await Promise.all([
+        front.arrayBuffer().then((ab) => Buffer.from(ab)),
+        back.arrayBuffer().then((ab) => Buffer.from(ab)),
+      ]);
+
+      const [savedFront, savedBack] = await Promise.all([
+        savePrivateRentalDoc(frontBuf, "front", origin, ttlSeconds),
+        savePrivateRentalDoc(backBuf, "back", origin, ttlSeconds),
+      ]);
+
+      nicFrontPath = savedFront.objectPath;
+      nicBackPath = savedBack.objectPath;
+      nicFrontUrl = savedFront.signedUrl;
+      nicBackUrl = savedBack.signedUrl;
+
+      meta = {
+        reference: form.get("reference"),
+        service: form.get("service"),
+        vehicleId: form.get("vehicleId"),
+        vehicleName: form.get("vehicleName"),
+        customerName: form.get("customerName"),
+        nicNumber: form.get("nicNumber"),
+        phone: form.get("phone"),
+        address: form.get("address"),
+        email: form.get("email"),
+        pickupDate: form.get("pickupDate"),
+        returnDate: form.get("returnDate"),
+        pickupTime: form.get("pickupTime"),
+        pickupLocation: form.get("pickupLocation"),
+        specialNotes: form.get("specialNotes"),
+        estimatedTotal: form.get("estimatedTotal"),
+      };
+    }
+
     const recordId = generateId("cust");
-
     await createCustomerRecord({
       id: recordId,
-      reference: readStr(form, "reference", 60),
-      service,
-      vehicleId: readStr(form, "vehicleId", 80),
-      vehicleName: readStr(form, "vehicleName", 120),
-      customerName,
-      nicNumber: readStr(form, "nicNumber", 60),
-      phone: readStr(form, "phone", 50),
-      address: readStr(form, "address", 300),
-      email: readStr(form, "email", 160),
-      pickupDate: readStr(form, "pickupDate", 40),
-      returnDate: readStr(form, "returnDate", 40),
-      pickupTime: readStr(form, "pickupTime", 20),
-      pickupLocation: readStr(form, "pickupLocation", 200),
-      specialNotes: readStr(form, "specialNotes", 1500),
-      estimatedTotal: readStr(form, "estimatedTotal", 60),
-      nicFrontPath: savedFront.objectPath,
-      nicBackPath: savedBack.objectPath,
+      reference: cleanStr(meta.reference, 60),
+      service: cleanService(meta.service),
+      vehicleId: cleanStr(meta.vehicleId, 80),
+      vehicleName: cleanStr(meta.vehicleName, 120),
+      customerName: cleanStr(meta.customerName, 120) || "Customer",
+      nicNumber: cleanStr(meta.nicNumber, 60),
+      phone: cleanStr(meta.phone, 50),
+      address: cleanStr(meta.address, 300),
+      email: cleanStr(meta.email, 160),
+      pickupDate: cleanStr(meta.pickupDate, 40),
+      returnDate: cleanStr(meta.returnDate, 40),
+      pickupTime: cleanStr(meta.pickupTime, 20),
+      pickupLocation: cleanStr(meta.pickupLocation, 200),
+      specialNotes: cleanStr(meta.specialNotes, 1500),
+      estimatedTotal: cleanStr(meta.estimatedTotal, 60),
+      nicFrontPath,
+      nicBackPath,
       nicExpiresAt: expiresAt,
       createdAt: now.toISOString(),
     });
@@ -119,8 +187,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         recordId,
-        nicFrontUrl: savedFront.signedUrl,
-        nicBackUrl: savedBack.signedUrl,
+        nicFrontUrl,
+        nicBackUrl,
         expiresInHours: settings.nicExpiryHours,
         expiresAt,
       },
@@ -129,7 +197,7 @@ export async function POST(request: Request) {
   } catch (err) {
     const message =
       err instanceof Error &&
-      /PNG or JPEG|5 MB|empty|not configured/i.test(err.message)
+      /PNG or JPEG|5 MB|empty|not configured|verified|Invalid NIC/i.test(err.message)
         ? err.message
         : "Could not upload NIC photos. Please try again.";
     return NextResponse.json(
