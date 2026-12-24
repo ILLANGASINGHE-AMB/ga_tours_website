@@ -7,6 +7,7 @@ import {
   Car,
   Briefcase,
   Compass,
+  KeyRound,
   MapPin,
   Info,
   Image as ImageIcon,
@@ -30,6 +31,8 @@ import { ServicesEditor } from "@/components/admin/ServicesEditor";
 import { TourismCardsEditor } from "@/components/admin/TourismCardsEditor";
 import { TourismPageEditor } from "@/components/admin/TourismPageEditor";
 import { mergeTourismPage } from "@/lib/tourismPage";
+import { RentCarPageEditor } from "@/components/admin/RentCarPageEditor";
+import { mergeRentCarPage } from "@/lib/rentCarPage";
 import { DestinationsEditor } from "@/components/admin/DestinationsEditor";
 import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { AboutEditor } from "@/components/admin/AboutEditor";
@@ -52,6 +55,7 @@ type Tab =
   | "fleet"
   | "services"
   | "tourism"
+  | "rent-a-car-page"
   | "destinations"
   | "about"
   | "appearance"
@@ -289,6 +293,7 @@ export function AdminClient() {
       title: "Website Pages",
       items: [
         { id: "content", label: "Homepage", icon: LayoutTemplate, hint: "Hero, text, menus, section order, Moments, site images" },
+        { id: "rent-a-car-page", label: "Rent a Car Page", icon: KeyRound, hint: "Showroom, calculator, reservation form, FAQs" },
         { id: "services", label: "Services", icon: Briefcase, hint: "Rent a Car, Tourism, Weddings & vehicles" },
         { id: "fleet", label: "Our Fleet", icon: Car, hint: "All vehicles" },
         { id: "tourism", label: "Tourism Page", icon: Compass, hint: "Hero, journey cards, destinations, form text, FAQs" },
@@ -650,6 +655,19 @@ export function AdminClient() {
         )}
 
         {/* TOURISM CARDS */}
+        {tab === "rent-a-car-page" && (
+          <RentCarPageEditor
+            content={mergeRentCarPage(data.rentCarPage as unknown as Record<string, unknown> | undefined)}
+            faqs={data.faqs}
+            goTo={(next) => {
+              setTab(next);
+              window.scrollTo({ top: 0 });
+            }}
+            onSaveContent={(next, summary) => saveSection("rentCarPage", next, summary || "Rent a Car page saved and live.")}
+            onSaveFaqs={(faqs, summary) => saveSection("faqs", faqs, summary || "FAQs saved and live.")}
+          />
+        )}
+
         {tab === "tourism" && (
           <TourismPageEditor
             content={mergeTourismPage(data.tourismPage as unknown as Record<string, unknown> | undefined)}

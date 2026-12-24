@@ -4,7 +4,27 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ServiceSlug, Vehicle } from "@/types/cms";
 import { formatServiceName } from "@/lib/utils";
-import type { TourismPageContent } from "@/lib/tourismPage";
+/** Editable wording for a vehicle page (keys shared by the Tourism and Rent a Car page content). */
+export interface VehicleDetailLabels {
+  vdBackLabel: string;
+  vdCtaLabel: string;
+  vdSecondaryCtaLabel?: string;
+  vdWhatsappLabel: string;
+  vdNoPriceLabel: string;
+  vdDetailsAria: string;
+  vdSpecsHeading: string;
+  vdFeaturesHeading: string;
+  vdAboutHeading: string;
+  vdRelatedHeading: string;
+  vdSpecCapacity: string;
+  vdSpecTransmission: string;
+  vdSpecFuel: string;
+  vdSpecColor: string;
+  vdSpecLuggage: string;
+  vdSpecAc: string;
+  vdSpecDriver: string;
+  vdSpecYear: string;
+}
 import { useCutout } from "@/components/SiteImagesProvider";
 import styles from "./VehicleDetailExperience.module.css";
 
@@ -43,7 +63,7 @@ export function VehicleDetailExperience({
   relatedVehicles: Vehicle[];
   whatsappUrl: string;
   /** Editable wording; only passed for tourism vehicles. Other services keep the built-in text. */
-  labels?: TourismPageContent;
+  labels?: VehicleDetailLabels;
 }) {
   const displayMeta = getDisplayMeta(vehicle);
   const cutout = useCutout();
@@ -130,14 +150,14 @@ export function VehicleDetailExperience({
                   href={`/rent-a-car?vehicle=${encodedId}#estimate-transport`}
                   className={styles.primaryBtn}
                 >
-                  <span>Estimate Transport</span>
+                  <span>{labels?.vdCtaLabel ?? "Estimate Transport"}</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link
                   href={`/rent-a-car?vehicle=${encodedId}#rent-reservation`}
                   className={styles.secondaryBtn}
                 >
-                  Reserve Vehicle
+                  {labels?.vdSecondaryCtaLabel ?? "Reserve Vehicle"}
                 </Link>
               </>
             ) : service === "tourism" ? (

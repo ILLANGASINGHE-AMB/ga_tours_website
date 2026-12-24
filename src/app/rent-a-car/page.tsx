@@ -54,6 +54,7 @@ export default async function RentACarPage() {
         service={service}
         vehicles={vehicles}
         faqs={faqs}
+        content={data.rentCarPage}
         whatsappFallback={data.settings.whatsappRentACar || data.settings.whatsappDefault}
       />
     </PublicShell>

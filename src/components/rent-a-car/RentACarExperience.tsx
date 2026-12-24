@@ -11,19 +11,32 @@ import {
 } from "lucide-react";
 import type { FAQItem, ServiceContent, Vehicle } from "@/types/cms";
 import { resolveServiceSections } from "@/lib/serviceDefaults";
+import { swatchFor } from "@/lib/vehicleColor";
 import { GuidedRentalReservation } from "./GuidedRentalReservation";
+import { DEFAULT_RENT_CAR_PAGE, fillText, type RentCarPageContent } from "@/lib/rentCarPage";
 import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./RentACar.module.css";
 
-const SWATCH_BY_COLOR: Record<string, string> = {
-  "Pearl White": "#f7f5ef",
-  "Silver Metallic": "#b9bec4",
-};
+/** Show only the specs that are filled in, so blank ones never leave stray "/" separators. */
+function SpecLine({ parts }: { parts: (string | undefined)[] }) {
+  const shown = parts.map((p) => (p ?? "").trim()).filter(Boolean);
+  return (
+    <>
+      {shown.map((spec, i) => (
+        <span key={`${spec}-${i}`} className="contents">
+          {i > 0 && <span aria-hidden="true">/</span>}
+          <span>{spec}</span>
+        </span>
+      ))}
+    </>
+  );
+}
 
-function parseDailyRate(startingPrice: string): number {
-  const digits = startingPrice.replace(/[^\d]/g, "");
+/** The daily rate typed in the admin, or null when the vehicle has no usable price ("Price on request"). */
+function parseDailyRate(startingPrice: string | undefined): number | null {
+  const digits = (startingPrice ?? "").replace(/[^\d]/g, "");
   const num = Number(digits);
-  return Number.isFinite(num) && num > 0 ? num : 7500;
+  return Number.isFinite(num) && num > 0 ? num : null;
 }
 
 function addDaysIso(baseIso: string, days: number): string {
@@ -107,12 +120,22 @@ export function RentACarExperience({
   vehicles,
   faqs,
   whatsappFallback,
+  content,
 }: {
   service: ServiceContent;
   vehicles: Vehicle[];
   faqs: FAQItem[];
   whatsappFallback: string;
+  content?: RentCarPageContent;
 }) {
+  const t = content ?? DEFAULT_RENT_CAR_PAGE;
+  const lines = (text: string) =>
+    text.split("\n").map((line, i) => (
+      <span key={i}>
+        {i > 0 && <br />}
+        {line}
+      </span>
+    ));
   const cutout = useCutout();
   const siteImg = useSiteImage();
   const cutoutMap = useMemo(() => {
@@ -190,8 +213,8 @@ export function RentACarExperience({
   const activeVehicle = vehicles[activeIndex] || vehicles[0];
   const calcVehicle =
     vehicles.find((v) => v.id === selectedVehicleId) || vehicles[0];
-  const dailyRate = parseDailyRate(calcVehicle?.startingPrice || "7500");
-  const estimatedTotal = dailyRate * days;
+  const dailyRate = parseDailyRate(calcVehicle?.startingPrice);
+  const estimatedTotal = dailyRate === null ? 0 : dailyRate * days;
   const animatedTotal = useAnimatedNumber(estimatedTotal);
 
   function switchVehicle(nextIndex: number, dir: "next" | "prev") {
@@ -323,22 +346,18 @@ export function RentACarExperience({
     const reqItems = [
       {
         id: "req-eligibility",
-        question: "Driver eligibility",
-        answer:
-          "Hirers must hold a valid Sri Lankan Driving License or a recognized International Driving Permit for visitors, along with a contactable local phone number and residential address.",
+        question: t.reqEligibilityQ,
+        answer: t.reqEligibilityA,
       },
       {
         id: "req-documents",
-        question: "Required documents",
-        answer:
-          service.requirements?.join(" / ") ||
-          "Valid driving license, National Identity Card (NIC) or Passport (front and back copies), and residential address.",
+        question: t.reqDocumentsQ,
+        answer: service.requirements?.join(" / ") || t.reqDocumentsA,
       },
       {
         id: "req-deposit",
-        question: "Security deposit & rental conditions",
-        answer:
-          "A refundable security deposit applies to self-drive rentals—exact terms are communicated transparently before confirmation. Vehicles should be driven safely in accordance with local traffic regulations and returned in clean, undamaged condition.",
+        question: t.reqDepositQ,
+        answer: t.reqDepositA,
       },
     ];
     return [
@@ -349,7 +368,7 @@ export function RentACarExperience({
         answer: f.answer,
       })),
     ];
-  }, [faqs, service.requirements]);
+  }, [faqs, service.requirements, t]);
 
   if (!activeVehicle) return null;
 
@@ -376,7 +395,7 @@ export function RentACarExperience({
           ================================================================== */}
       <section
         className={styles.showroom}
-        aria-label={`${activeVehicle.name} Interactive Showroom`}
+        aria-label={fillText(t.ariaShowcase, { vehicle: activeVehicle.name })}
         tabIndex={0}
         onKeyDown={handleShowroomKeyDown}
       >
@@ -399,7 +418,7 @@ export function RentACarExperience({
                 type="button"
                 onClick={handlePrev}
                 disabled={isTransitioning}
-                aria-label="Previous vehicle"
+                aria-label={t.ariaPrev}
                 className={`${styles.navArrow} ${styles.navPrev}`}
               >
                 <ChevronLeft size={22} />
@@ -427,7 +446,7 @@ export function RentACarExperience({
               >
                 <img
                   src={cutoutMap[activeVehicle.id]}
-                  alt={`${activeVehicle.name} in ${activeVehicle.specs.color}`}
+                  alt={fillText(t.altVehicleColor, { vehicle: activeVehicle.name, color: activeVehicle.specs.color })}
                   className={styles.vehicleImg}
                   fetchPriority="high"
                   decoding="async"
@@ -441,7 +460,7 @@ export function RentACarExperience({
                 type="button"
                 onClick={handleNext}
                 disabled={isTransitioning}
-                aria-label="Next vehicle"
+                aria-label={t.ariaNext}
                 className={`${styles.navArrow} ${styles.navNext}`}
               >
                 <ChevronRight size={22} />
@@ -451,7 +470,7 @@ export function RentACarExperience({
 
           {/* Color switcher + Crossfading vehicle metadata */}
           <div className={styles.showroomMeta}>
-            <div className={styles.colorSwitcher} role="tablist" aria-label="Select vehicle color">
+            <div className={styles.colorSwitcher} role="tablist" aria-label={t.ariaColors}>
               {vehicles.map((v, idx) => {
                 const isActive = idx === activeIndex;
                 return (
@@ -472,7 +491,7 @@ export function RentACarExperience({
                       className={styles.swatch}
                       style={{
                         backgroundColor:
-                          SWATCH_BY_COLOR[v.specs.color] || "#e5e1d8",
+                          swatchFor(v.specs.color, v.specs.swatch),
                       }}
                       aria-hidden="true"
                     />
@@ -486,8 +505,14 @@ export function RentACarExperience({
               <span className={styles.modelLabel}>{activeVehicle.name}</span>
               <span aria-hidden="true">/</span>
               <span className={styles.priceTag}>
-                {activeVehicle.startingPrice}{" "}
-                <span className={styles.priceUnit}>/ day</span>
+                {parseDailyRate(activeVehicle.startingPrice) === null ? (
+                  t.noPriceLabel
+                ) : (
+                  <>
+                    {activeVehicle.startingPrice}{" "}
+                    <span className={styles.priceUnit}>{t.perDayLabel}</span>
+                  </>
+                )}
               </span>
               <span aria-hidden="true">/</span>
               <span className={styles.availabilityChip}>
@@ -497,13 +522,14 @@ export function RentACarExperience({
             </div>
 
             <div className={styles.quickSpecs}>
-              <span>{activeVehicle.specs.capacity}</span>
-              <span aria-hidden="true">/</span>
-              <span>{activeVehicle.specs.transmission}</span>
-              <span aria-hidden="true">/</span>
-              <span>{activeVehicle.specs.fuelType}</span>
-              <span aria-hidden="true">/</span>
-              <span>{activeVehicle.specs.ac}</span>
+              <SpecLine
+                parts={[
+                  activeVehicle.specs.capacity,
+                  activeVehicle.specs.transmission,
+                  activeVehicle.specs.fuelType,
+                  activeVehicle.specs.ac,
+                ]}
+              />
             </div>
           </div>
 
@@ -513,7 +539,7 @@ export function RentACarExperience({
               onClick={() => reserveVehicle(activeVehicle.id)}
               className={styles.primaryBtn}
             >
-              Reserve Vehicle
+              {t.heroReserveLabel}
               <ArrowRight size={16} />
             </button>
             <button
@@ -522,7 +548,7 @@ export function RentACarExperience({
               aria-expanded={detailsOpen}
               className={styles.secondaryBtn}
             >
-              {detailsOpen ? "Hide Details" : "View Details"}
+              {detailsOpen ? t.heroDetailsCloseLabel : t.heroDetailsOpenLabel}
               <ChevronDown
                 size={16}
                 style={{
@@ -561,36 +587,38 @@ export function RentACarExperience({
                 </p>
                 <dl className={`${styles.specMatrix} mt-5`}>
                   <div className={styles.specCell}>
-                    <dt>Transmission</dt>
+                    <dt>{t.detailsSpecTransmission}</dt>
                     <dd>{activeVehicle.specs.transmission}</dd>
                   </div>
                   <div className={styles.specCell}>
-                    <dt>Passenger Capacity</dt>
+                    <dt>{t.detailsSpecCapacity}</dt>
                     <dd>{activeVehicle.specs.capacity}</dd>
                   </div>
                   <div className={styles.specCell}>
-                    <dt>Powertrain</dt>
+                    <dt>{t.detailsSpecPowertrain}</dt>
                     <dd>{activeVehicle.specs.fuelType}</dd>
                   </div>
                   <div className={styles.specCell}>
-                    <dt>Air Conditioning</dt>
+                    <dt>{t.detailsSpecAc}</dt>
                     <dd>{activeVehicle.specs.ac}</dd>
                   </div>
                   <div className={styles.specCell}>
-                    <dt>Luggage</dt>
+                    <dt>{t.detailsSpecLuggage}</dt>
                     <dd>{activeVehicle.specs.luggage}</dd>
                   </div>
                   <div className={styles.specCell}>
-                    <dt>Daily Rental Price</dt>
+                    <dt>{t.detailsSpecPrice}</dt>
                     <dd>
-                      {activeVehicle.startingPrice} ({activeVehicle.priceUnit})
+                      {parseDailyRate(activeVehicle.startingPrice) === null
+                      ? t.noPriceLabel
+                      : `${activeVehicle.startingPrice}${activeVehicle.priceUnit ? ` (${activeVehicle.priceUnit})` : ""}`}
                     </dd>
                   </div>
                 </dl>
               </div>
 
               <div className={styles.conditionsBox}>
-                <p className={styles.sectionEyebrow}>Rental Conditions</p>
+                <p className={styles.sectionEyebrow}>{t.detailsConditionsHeading}</p>
                 <ul className={styles.conditionsList}>
                   {(service.requirements || []).map((req) => (
                     <li key={req} className="flex items-start gap-2">
@@ -607,7 +635,7 @@ export function RentACarExperience({
                   onClick={() => reserveVehicle(activeVehicle.id)}
                   className={`${styles.primaryBtn} mt-6`}
                 >
-                  Reserve {activeVehicle.shortName}
+                  {fillText(t.detailsReserveLabel, { vehicle: activeVehicle.shortName })}
                   <ArrowRight size={16} />
                 </button>
               </div>
@@ -624,18 +652,18 @@ export function RentACarExperience({
         className={`${styles.statsStrip} ${
           statsReveal.visible ? styles.inView : ""
         }`}
-        aria-label="Rent a Car Fleet Highlights"
+        aria-label={t.ariaStats}
       >
         <div className={styles.container}>
           <div className={styles.statsGrid}>
             {[
               {
                 value: String(vehicles.length).padStart(2, "0"),
-                label: "Available Rental Vehicles",
+                label: t.stat1Label,
               },
-              { value: "04", label: "Passenger Capacity" },
-              { value: "Automatic", label: "Transmission" },
-              { value: "Hybrid", label: "Powertrain" },
+              { value: t.stat2Value, label: t.stat2Label },
+              { value: t.stat3Value, label: t.stat3Label },
+              { value: t.stat4Value, label: t.stat4Label },
             ].map((stat, idx) => (
               <div
                 key={stat.label}
@@ -656,12 +684,10 @@ export function RentACarExperience({
       <section className={styles.fleetSection} aria-labelledby="fleet-heading">
         <div className={styles.container}>
           <h2 id="fleet-heading" className={styles.sectionDisplay}>
-            FIND YOUR
-            <br />
-            PERFECT RIDE.
+            {lines(t.fleetHeading)}
           </h2>
           <p className={styles.sectionLead}>
-            Choose a vehicle that fits your journey.
+            {t.fleetLead}
           </p>
 
           <div className={styles.fleetGrid}>
@@ -670,7 +696,7 @@ export function RentACarExperience({
                 <div className={styles.catalogueStage}>
                   <img
                     src={cutoutMap[vehicle.id]}
-                    alt={`${vehicle.name} in ${vehicle.specs.color}`}
+                    alt={fillText(t.altVehicleColor, { vehicle: vehicle.name, color: vehicle.specs.color })}
                     className={styles.catalogueImg}
                     loading="lazy"
                   />
@@ -679,8 +705,14 @@ export function RentACarExperience({
                 <div className={styles.catalogueHead}>
                   <h3 className={styles.catalogueTitle}>{vehicle.name}</h3>
                   <span className={styles.catalogueRate}>
-                    {vehicle.startingPrice}{" "}
-                    <span className={styles.priceUnit}>/ day</span>
+                    {parseDailyRate(vehicle.startingPrice) === null ? (
+                      t.noPriceLabel
+                    ) : (
+                      <>
+                        {vehicle.startingPrice}{" "}
+                        <span className={styles.priceUnit}>{t.perDayLabel}</span>
+                      </>
+                    )}
                   </span>
                 </div>
 
@@ -689,23 +721,22 @@ export function RentACarExperience({
                     className={styles.swatch}
                     style={{
                       backgroundColor:
-                        SWATCH_BY_COLOR[vehicle.specs.color] || "#e5e1d8",
+                        swatchFor(vehicle.specs.color, vehicle.specs.swatch),
                     }}
                     aria-hidden="true"
                   />
-                  <span>{vehicle.specs.color}</span>
-                  <span aria-hidden="true">/</span>
-                  <span>{vehicle.specs.year}</span>
+                  <SpecLine parts={[vehicle.specs.color, vehicle.specs.year]} />
                 </div>
 
                 <div className={styles.catalogueSpecs}>
-                  <span>{vehicle.specs.capacity}</span>
-                  <span aria-hidden="true">/</span>
-                  <span>{vehicle.specs.transmission}</span>
-                  <span aria-hidden="true">/</span>
-                  <span>{vehicle.specs.fuelType}</span>
-                  <span aria-hidden="true">/</span>
-                  <span>{vehicle.specs.ac}</span>
+                  <SpecLine
+                    parts={[
+                      vehicle.specs.capacity,
+                      vehicle.specs.transmission,
+                      vehicle.specs.fuelType,
+                      vehicle.specs.ac,
+                    ]}
+                  />
                 </div>
 
                 <div className={styles.catalogueActions}>
@@ -714,14 +745,14 @@ export function RentACarExperience({
                     onClick={() => reserveVehicle(vehicle.id)}
                     className={styles.reserveInlineBtn}
                   >
-                    Reserve Vehicle
+                    {t.fleetReserveLabel}
                     <ArrowRight size={15} className={styles.reserveArrow} />
                   </button>
                   <Link
                     href={`/rent-a-car/${vehicle.slug}`}
                     className={styles.detailsLink}
                   >
-                    Full details
+                    {t.fleetDetailsLabel}
                     <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -794,9 +825,7 @@ export function RentACarExperience({
       >
         <div className={styles.container}>
           <h2 id="calc-heading" className={styles.sectionDisplay}>
-            KNOW YOUR PRICE
-            <br />
-            BEFORE YOU GO.
+            {lines(t.calcHeading)}
           </h2>
 
           <div className={styles.calcCard}>
@@ -823,18 +852,24 @@ export function RentACarExperience({
 
               <div className="flex items-baseline justify-between border-t border-neutral-200 pt-4">
                 <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                  Daily Rate
+                  {t.calcDailyRateLabel}
                 </span>
                 <span className="font-serif text-xl font-extrabold text-neutral-900">
-                  LKR {dailyRate.toLocaleString("en-US")}{" "}
-                  <span className={styles.priceUnit}>/ day</span>
+                  {dailyRate === null ? (
+                    t.noPriceLabel
+                  ) : (
+                    <>
+                      {t.calcCurrency} {dailyRate.toLocaleString("en-US")}{" "}
+                      <span className={styles.priceUnit}>{t.perDayLabel}</span>
+                    </>
+                  )}
                 </span>
               </div>
             </div>
 
             <div className={styles.calcRight}>
               <div>
-                <span className={styles.fieldLabel}>Select Vehicle</span>
+                <span className={styles.fieldLabel}>{t.calcSelectLabel}</span>
                 <div className={styles.calcSelectorRow}>
                   {vehicles.map((v) => {
                     const active = v.id === calcVehicle?.id;
@@ -851,7 +886,7 @@ export function RentACarExperience({
                           className={styles.swatch}
                           style={{
                             backgroundColor:
-                              SWATCH_BY_COLOR[v.specs.color] || "#e5e1d8",
+                              swatchFor(v.specs.color, v.specs.swatch),
                           }}
                           aria-hidden="true"
                         />
@@ -872,7 +907,7 @@ export function RentACarExperience({
               <div className={styles.calcDatesRow}>
                 <div>
                   <label htmlFor="calc-pickup" className={styles.fieldLabel}>
-                    Pickup Date
+                    {t.calcPickupLabel}
                   </label>
                   <input
                     ref={pickupInputRef}
@@ -886,7 +921,7 @@ export function RentACarExperience({
                 </div>
                 <div>
                   <label htmlFor="calc-return" className={styles.fieldLabel}>
-                    Return Date
+                    {t.calcReturnLabel}
                   </label>
                   <input
                     ref={returnInputRef}
@@ -903,10 +938,10 @@ export function RentACarExperience({
               <div>
                 <div className={styles.sliderHeader}>
                   <label htmlFor="calc-days" className={styles.fieldLabel}>
-                    Rental Duration
+                    {t.calcDurationLabel}
                   </label>
                   <span className={styles.sliderDays}>
-                    {days} {days === 1 ? "day" : "days"}
+                    {days} {days === 1 ? t.calcDayWord : t.calcDaysWord}
                   </span>
                 </div>
                 <input
@@ -920,27 +955,33 @@ export function RentACarExperience({
                   className={styles.rangeSlider}
                 />
                 <div className={styles.sliderTicks}>
-                  <span>1 day</span>
-                  <span>7 days</span>
-                  <span>14 days</span>
-                  <span>30 days</span>
+                  <span>{t.calcTick1}</span>
+                  <span>{t.calcTick2}</span>
+                  <span>{t.calcTick3}</span>
+                  <span>{t.calcTick4}</span>
                 </div>
               </div>
 
               <div className={styles.totalBox}>
                 <div className={styles.totalTop}>
                   <span className="text-xs font-bold uppercase tracking-wider text-neutral-600">
-                    Estimated Rental Total
+                    {t.calcTotalLabel}
                   </span>
                   <span className={styles.totalAmount}>
-                    LKR {animatedTotal.toLocaleString("en-US")}
+                    {dailyRate === null
+                      ? t.noPriceLabel
+                      : `${t.calcCurrency} ${animatedTotal.toLocaleString("en-US")}`}
                   </span>
                 </div>
                 <p className={styles.totalNote}>
-                  LKR {dailyRate.toLocaleString("en-US")} × {days}{" "}
-                  {days === 1 ? "day" : "days"}. This is an indicative estimate—a
-                  refundable security deposit and any delivery arrangements are
-                  confirmed in your final booking quotation.
+                  {dailyRate === null ? (
+                    t.calcNoPriceNote
+                  ) : (
+                    <>
+                      {t.calcCurrency} {dailyRate.toLocaleString("en-US")} × {days}{" "}
+                      {days === 1 ? t.calcDayWord : t.calcDaysWord}. {t.calcNote}
+                    </>
+                  )}
                 </p>
               </div>
 
@@ -949,7 +990,7 @@ export function RentACarExperience({
                 onClick={() => scrollToReservation(calcVehicle?.id)}
                 className={`${styles.primaryBtn} w-full`}
               >
-                Continue to Reservation
+                {t.calcContinueLabel}
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -968,7 +1009,7 @@ export function RentACarExperience({
       >
         <div className={styles.container}>
           <h2 id="reservation-heading" className={styles.sectionDisplay}>
-            RESERVE YOUR VEHICLE
+            {t.reserveHeading}
           </h2>
 
           <GuidedRentalReservation
@@ -987,6 +1028,7 @@ export function RentACarExperience({
               if (idx >= 0) setActiveIndex(idx);
             }}
             whatsappFallback={effectiveWhatsapp}
+            content={t}
           />
         </div>
       </section>
@@ -997,7 +1039,7 @@ export function RentACarExperience({
       <section className={styles.faqSection} aria-labelledby="faq-heading">
         <div className={styles.container} style={{ maxWidth: 920 }}>
           <h2 id="faq-heading" className={styles.sectionDisplay}>
-            FREQUENTLY ASKED QUESTIONS
+            {t.faqHeading}
           </h2>
 
           <div className={styles.faqList}>

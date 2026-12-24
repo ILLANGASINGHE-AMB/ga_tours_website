@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl, formatFileSize } from "@/lib/utils";
+import { DEFAULT_RENT_CAR_PAGE, fillText, type RentCarPageContent } from "@/lib/rentCarPage";
 import styles from "./RentACar.module.css";
 
 export interface RentalPreset {
@@ -22,7 +23,8 @@ export interface RentalPreset {
   pickupDate: string;
   returnDate: string;
   days: number;
-  dailyRate: number;
+  /** null = this vehicle has no price ("Price on request"). */
+  dailyRate: number | null;
   cutoutMap: Record<string, string>;
 }
 
@@ -36,23 +38,21 @@ interface SubmittedResult {
   hasDocs: boolean;
 }
 
-const PICKUP_HUBS = [
-  "Ambalangoda Office",
-  "Colombo",
-  "Bandaranaike Airport (CMB)",
-  "Galle",
-  "Other location",
-];
-
 function UploadField({
   label,
   hint,
   file,
   onSelect,
   onRemove,
+  tapLabel,
+  removeLabel,
+  privateLabel,
 }: {
   label: string;
   hint: string;
+  tapLabel: string;
+  removeLabel: string;
+  privateLabel: string;
   file: File | null;
   onSelect: (f: File) => void;
   onRemove: () => void;
@@ -81,7 +81,7 @@ function UploadField({
             className="inline-flex items-center gap-1 rounded-full bg-neutral-200/80 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 hover:bg-neutral-300"
           >
             <X className="h-3 w-3" />
-            Remove
+            {removeLabel}
           </button>
         )}
       </div>
@@ -90,7 +90,7 @@ function UploadField({
         <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white px-4 py-6 text-center transition hover:border-neutral-400">
           <Upload className="mb-2 h-5 w-5 text-neutral-600" />
           <p className="text-xs font-semibold text-neutral-900">
-            Tap to upload file
+            {tapLabel}
           </p>
           <p className="mt-1 text-[11px] text-neutral-500">{hint}</p>
           <input
@@ -121,7 +121,7 @@ function UploadField({
               {file.name}
             </p>
             <p className="mt-0.5 text-[11px] text-neutral-500">
-              {formatFileSize(file.size)} / Private verification upload
+              {formatFileSize(file.size)} / {privateLabel}
             </p>
           </div>
         </div>
@@ -132,17 +132,30 @@ function UploadField({
 
 const TOTAL_STEPS = 5;
 
+/** Use the admin's default time only when it looks like HH:MM, so the time picker never gets a bad value. */
+function timeOr(value: string, fallback: string): string {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value.trim()) ? value.trim() : fallback;
+}
+
 export function GuidedRentalReservation({
   vehicles,
   preset,
   onSelectVehicle,
   whatsappFallback,
+  content,
 }: {
   vehicles: Vehicle[];
   preset: RentalPreset;
   onSelectVehicle: (id: string) => void;
   whatsappFallback: string;
+  content?: RentCarPageContent;
 }) {
+  const t = content ?? DEFAULT_RENT_CAR_PAGE;
+  const pickupHubs = useMemo(() => {
+    const list = t.pickupHubs.split("\n").map((x) => x.trim()).filter(Boolean);
+    return list.length > 0 ? list : DEFAULT_RENT_CAR_PAGE.pickupHubs.split("\n");
+  }, [t.pickupHubs]);
+  const otherLabel = t.pickupOtherLabel;
   const [step, setStep] = useState(0);
 
   // Customer info
@@ -154,10 +167,10 @@ export function GuidedRentalReservation({
 
   // Rental details (synced from preset whenever calculator/showroom updates them)
   const [pickupDate, setPickupDate] = useState(preset.pickupDate);
-  const [pickupTime, setPickupTime] = useState("09:00");
+  const [pickupTime, setPickupTime] = useState(timeOr(t.defaultPickupTime, "09:00"));
   const [returnDate, setReturnDate] = useState(preset.returnDate);
-  const [returnTime, setReturnTime] = useState("18:00");
-  const [pickupChoice, setPickupChoice] = useState("Ambalangoda Office");
+  const [returnTime, setReturnTime] = useState(timeOr(t.defaultReturnTime, "18:00"));
+  const [pickupChoice, setPickupChoice] = useState("");
   const [pickupCustom, setPickupCustom] = useState("");
   const [returnLocation, setReturnLocation] = useState("");
   const [notes, setNotes] = useState("");
@@ -181,7 +194,7 @@ export function GuidedRentalReservation({
     vehicles.find((v) => v.id === preset.vehicleId) || vehicles[0];
 
   const resolvedPickupLocation =
-    pickupChoice === "Other location" ? pickupCustom.trim() : pickupChoice;
+    pickupChoice === otherLabel ? pickupCustom.trim() : pickupChoice || pickupHubs[0];
 
   const computedDays = useMemo(() => {
     if (!pickupDate || !returnDate) return preset.days;
@@ -191,30 +204,31 @@ export function GuidedRentalReservation({
     return diff > 0 ? diff : preset.days;
   }, [pickupDate, returnDate, preset.days]);
 
-  const estimatedTotal = computedDays * preset.dailyRate;
+  const estimatedTotal = preset.dailyRate === null ? null : computedDays * preset.dailyRate;
+  const estimatedCurrency = t.calcCurrency;
 
   function validateStep(idx: number): string | null {
     if (idx === 0) {
       if (!customerName.trim() || !customerPhone.trim()) {
-        return "Please enter your full name and phone or WhatsApp number.";
+        return t.errNamePhone;
       }
     }
     if (idx === 1) {
       if (!customerAddress.trim() || !nicOrPassport.trim()) {
-        return "Please enter your residential address and NIC or passport number.";
+        return t.errNicAddress;
       }
     }
     if (idx === 2) {
       if (!pickupDate || !returnDate) {
-        return "Please confirm your pickup and return dates.";
+        return t.errDates;
       }
       if (!resolvedPickupLocation) {
-        return "Please select or enter a pickup location.";
+        return t.errPickup;
       }
     }
     if (idx === 3) {
       if (!documentConsent) {
-        return "Please confirm document privacy consent to proceed.";
+        return t.errConsent;
       }
     }
     return null;
@@ -238,29 +252,29 @@ export function GuidedRentalReservation({
   async function handleSubmit() {
     setError(null);
     if (!reviewConfirmed) {
-      setError("Please confirm that your reservation details are accurate.");
+      setError(t.errConfirm);
       return;
     }
 
     setSubmitting(true);
     try {
-      const reference = `GAT-RNT-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+      const reference = `${t.referencePrefix.trim() || "GAT-RNT"}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
       const vehicleName = selectedVehicle?.name || "";
       const hasDocs = Boolean(nicFront || nicBack);
       const whatsappMessage = [
-        `Hello GA Tours, I would like to reserve a self-drive rental.`,
-        `Ref: ${reference}`,
-        vehicleName ? `Vehicle: ${vehicleName}` : "",
-        `Dates: ${pickupDate} ${pickupTime} -> ${returnDate} ${returnTime}`,
-        `Pickup: ${resolvedPickupLocation}`,
-        `Return: ${returnLocation.trim() || resolvedPickupLocation}`,
-        `Name: ${customerName.trim()}`,
-        `Phone: ${customerPhone.trim()}`,
-        customerEmail.trim() ? `Email: ${customerEmail.trim()}` : "",
-        customerAddress.trim() ? `Address: ${customerAddress.trim()}` : "",
-        nicOrPassport.trim() ? `NIC / Passport: ${nicOrPassport.trim()}` : "",
-        hasDocs ? `Note: I will attach my NIC/Passport photos in this chat.` : "",
-        notes.trim() ? `Notes: ${notes.trim()}` : "",
+        t.whatsappGreeting,
+        `${t.msgRef}: ${reference}`,
+        vehicleName ? `${t.msgVehicle}: ${vehicleName}` : "",
+        `${t.msgDates}: ${pickupDate} ${pickupTime} -> ${returnDate} ${returnTime}`,
+        `${t.msgPickup}: ${resolvedPickupLocation}`,
+        `${t.msgReturn}: ${returnLocation.trim() || resolvedPickupLocation}`,
+        `${t.msgName}: ${customerName.trim()}`,
+        `${t.msgPhone}: ${customerPhone.trim()}`,
+        customerEmail.trim() ? `${t.msgEmail}: ${customerEmail.trim()}` : "",
+        customerAddress.trim() ? `${t.msgAddress}: ${customerAddress.trim()}` : "",
+        nicOrPassport.trim() ? `${t.msgNic}: ${nicOrPassport.trim()}` : "",
+        hasDocs ? t.msgDocsNote : "",
+        notes.trim() ? `${t.msgNotes}: ${notes.trim()}` : "",
       ]
         .filter(Boolean)
         .join("\n");
@@ -290,14 +304,11 @@ export function GuidedRentalReservation({
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <h3 className={styles.resQuestion}>
-              Reference {result.reference}
+              {t.successRefLabel} {result.reference}
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-              Your self-drive rental message is ready. Continue directly on
-              WhatsApp to confirm availability and handover details with our team.
-              {result.hasDocs
-                ? " Please attach your NIC / Passport photos directly in the WhatsApp chat."
-                : ""}
+              {t.successText}
+              {result.hasDocs ? ` ${t.successDocsNote}` : ""}
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
@@ -308,7 +319,7 @@ export function GuidedRentalReservation({
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-whatsapp px-6 text-sm font-semibold text-white transition hover:brightness-105"
               >
                 <MessageCircle className="h-4 w-4" />
-                Confirm via WhatsApp
+                {t.successButton}
               </a>
             </div>
           </div>
@@ -322,17 +333,17 @@ export function GuidedRentalReservation({
           />
           <ul className={styles.summaryList}>
             <li className={styles.summaryRow}>
-              <span className={styles.summaryKey}>Vehicle</span>
+              <span className={styles.summaryKey}>{t.sumVehicle}</span>
               <span className={styles.summaryVal}>{result.vehicleName}</span>
             </li>
             <li className={styles.summaryRow}>
-              <span className={styles.summaryKey}>Dates</span>
+              <span className={styles.summaryKey}>{t.sumDates}</span>
               <span className={styles.summaryVal}>
                 {result.pickupDate} → {result.returnDate}
               </span>
             </li>
             <li className={styles.summaryRow}>
-              <span className={styles.summaryKey}>Pickup</span>
+              <span className={styles.summaryKey}>{t.sumPickup}</span>
               <span className={styles.summaryVal}>
                 {result.pickupLocation}
               </span>
@@ -364,54 +375,54 @@ export function GuidedRentalReservation({
               />
             </div>
             <span className={styles.resStepLabel}>
-              Step {step + 1} of {TOTAL_STEPS}
+              {fillText(t.stepLabel, { step: step + 1, total: TOTAL_STEPS })}
             </span>
           </div>
 
           <div key={step} className={styles.resStepAnim}>
             {step === 0 && (
               <>
-                <h3 className={styles.resQuestion}>Who is renting the vehicle?</h3>
+                <h3 className={styles.resQuestion}>{t.step0Title}</h3>
                 <p className="mt-2 text-sm text-neutral-600">
-                  Your selected vehicle and dates are already loaded on the right.
+                  {t.step0Text}
                 </p>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <label htmlFor="res-name" className={styles.fieldLabel}>
-                      Full name *
+                      {t.nameLabel}
                     </label>
                     <input
                       id="res-name"
                       type="text"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="Your full name"
+                      placeholder={t.namePlaceholder}
                       className={styles.input}
                     />
                   </div>
                   <div>
                     <label htmlFor="res-phone" className={styles.fieldLabel}>
-                      Phone / WhatsApp *
+                      {t.phoneLabel}
                     </label>
                     <input
                       id="res-phone"
                       type="tel"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      placeholder="+94 7X XXX XXXX"
+                      placeholder={t.phonePlaceholder}
                       className={styles.input}
                     />
                   </div>
                   <div>
                     <label htmlFor="res-email" className={styles.fieldLabel}>
-                      Email (optional)
+                      {t.emailLabel}
                     </label>
                     <input
                       id="res-email"
                       type="email"
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder={t.emailPlaceholder}
                       className={styles.input}
                     />
                   </div>
@@ -422,35 +433,35 @@ export function GuidedRentalReservation({
             {step === 1 && (
               <>
                 <h3 className={styles.resQuestion}>
-                  Driver verification details
+                  {t.step1Title}
                 </h3>
                 <p className="mt-2 text-sm text-neutral-600">
-                  Required for self-drive vehicle release and agreement preparation.
+                  {t.step1Text}
                 </p>
                 <div className="mt-5 grid gap-4">
                   <div>
                     <label htmlFor="res-nic" className={styles.fieldLabel}>
-                      NIC or Passport Number *
+                      {t.nicLabel}
                     </label>
                     <input
                       id="res-nic"
                       type="text"
                       value={nicOrPassport}
                       onChange={(e) => setNicOrPassport(e.target.value)}
-                      placeholder="National ID or Passport number"
+                      placeholder={t.nicPlaceholder}
                       className={styles.input}
                     />
                   </div>
                   <div>
                     <label htmlFor="res-address" className={styles.fieldLabel}>
-                      Residential Address *
+                      {t.addressLabel}
                     </label>
                     <input
                       id="res-address"
                       type="text"
                       value={customerAddress}
                       onChange={(e) => setCustomerAddress(e.target.value)}
-                      placeholder="Street, city"
+                      placeholder={t.addressPlaceholder}
                       className={styles.input}
                     />
                   </div>
@@ -461,16 +472,16 @@ export function GuidedRentalReservation({
             {step === 2 && (
               <>
                 <h3 className={styles.resQuestion}>
-                  Confirm pickup & return details
+                  {t.step2Title}
                 </h3>
                 <p className="mt-2 text-sm text-neutral-600">
-                  Dates from the calculator are preserved — adjust if needed.
+                  {t.step2Text}
                 </p>
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="res-pdate" className={styles.fieldLabel}>
-                      Pickup Date *
+                      {t.pickupDateLabel}
                     </label>
                     <input
                       id="res-pdate"
@@ -483,7 +494,7 @@ export function GuidedRentalReservation({
                   </div>
                   <div>
                     <label htmlFor="res-ptime" className={styles.fieldLabel}>
-                      Pickup Time
+                      {t.pickupTimeLabel}
                     </label>
                     <input
                       id="res-ptime"
@@ -495,7 +506,7 @@ export function GuidedRentalReservation({
                   </div>
                   <div>
                     <label htmlFor="res-rdate" className={styles.fieldLabel}>
-                      Return Date *
+                      {t.returnDateLabel}
                     </label>
                     <input
                       id="res-rdate"
@@ -508,7 +519,7 @@ export function GuidedRentalReservation({
                   </div>
                   <div>
                     <label htmlFor="res-rtime" className={styles.fieldLabel}>
-                      Return Time
+                      {t.returnTimeLabel}
                     </label>
                     <input
                       id="res-rtime"
@@ -521,27 +532,27 @@ export function GuidedRentalReservation({
                 </div>
 
                 <div className="mt-4">
-                  <span className={styles.fieldLabel}>Pickup Location *</span>
+                  <span className={styles.fieldLabel}>{t.pickupLocationLabel}</span>
                   <div className={styles.chipRow}>
-                    {PICKUP_HUBS.map((hub) => (
+                    {[...pickupHubs, otherLabel].map((hub) => (
                       <button
                         key={hub}
                         type="button"
                         onClick={() => setPickupChoice(hub)}
                         className={`${styles.choiceChip} ${
-                          pickupChoice === hub ? styles.choiceChipActive : ""
+                          (pickupChoice || pickupHubs[0]) === hub ? styles.choiceChipActive : ""
                         }`}
                       >
                         {hub}
                       </button>
                     ))}
                   </div>
-                  {pickupChoice === "Other location" && (
+                  {pickupChoice === otherLabel && (
                     <input
                       type="text"
                       value={pickupCustom}
                       onChange={(e) => setPickupCustom(e.target.value)}
-                      placeholder="Enter pickup address or landmark"
+                      placeholder={t.pickupOtherPlaceholder}
                       className={`${styles.input} mt-3`}
                     />
                   )}
@@ -549,14 +560,14 @@ export function GuidedRentalReservation({
 
                 <div className="mt-4">
                   <label htmlFor="res-rloc" className={styles.fieldLabel}>
-                    Return Location (leave blank if same)
+                    {t.returnLocationLabel}
                   </label>
                   <input
                     id="res-rloc"
                     type="text"
                     value={returnLocation}
                     onChange={(e) => setReturnLocation(e.target.value)}
-                    placeholder="Same as pickup location"
+                    placeholder={t.returnLocationPlaceholder}
                     className={styles.input}
                   />
                 </div>
@@ -566,24 +577,29 @@ export function GuidedRentalReservation({
             {step === 3 && (
               <>
                 <h3 className={styles.resQuestion}>
-                  Private ID document upload
+                  {t.step3Title}
                 </h3>
                 <p className="mt-2 text-sm text-neutral-600">
-                  Stored privately in an access-controlled directory for rental
-                  verification only—never public or embedded in PDFs.
+                  {t.step3Text}
                 </p>
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <UploadField
-                    label="NIC / Passport Front"
-                    hint="JPG, PNG or PDF / max 5 MB"
+                    label={t.uploadFrontLabel}
+                    hint={t.uploadHint}
+                    tapLabel={t.uploadTapLabel}
+                    removeLabel={t.uploadRemoveLabel}
+                    privateLabel={t.uploadPrivateLabel}
                     file={nicFront}
                     onSelect={setNicFront}
                     onRemove={() => setNicFront(null)}
                   />
                   <UploadField
-                    label="NIC / Driving License Back"
-                    hint="JPG, PNG or PDF / max 5 MB"
+                    label={t.uploadBackLabel}
+                    hint={t.uploadHint}
+                    tapLabel={t.uploadTapLabel}
+                    removeLabel={t.uploadRemoveLabel}
+                    privateLabel={t.uploadPrivateLabel}
                     file={nicBack}
                     onSelect={setNicBack}
                     onRemove={() => setNicBack(null)}
@@ -598,9 +614,7 @@ export function GuidedRentalReservation({
                     className="mt-0.5 h-4 w-4 rounded"
                   />
                   <span>
-                    I understand documents are not stored on this website and I
-                    will share verification photos directly in WhatsApp when
-                    confirming my rental.
+                    {t.consentText}
                   </span>
                 </label>
               </>
@@ -608,22 +622,21 @@ export function GuidedRentalReservation({
 
             {step === 4 && (
               <>
-                <h3 className={styles.resQuestion}>Review & submit request</h3>
+                <h3 className={styles.resQuestion}>{t.step4Title}</h3>
                 <p className="mt-2 text-sm text-neutral-600">
-                  Confirming prepares your WhatsApp reservation message so you
-                  can send it directly to GA Tours.
+                  {t.step4Text}
                 </p>
 
                 <div className="mt-4">
                   <label htmlFor="res-notes" className={styles.fieldLabel}>
-                    Optional notes
+                    {t.notesLabel}
                   </label>
                   <textarea
                     id="res-notes"
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Flight number, preferred handover note, etc."
+                    placeholder={t.notesPlaceholder}
                     className={styles.input}
                   />
                 </div>
@@ -636,8 +649,7 @@ export function GuidedRentalReservation({
                     className="mt-0.5 h-4 w-4 rounded"
                   />
                   <span>
-                    I confirm the details above are accurate and understand that
-                    final pricing & availability are confirmed by GA Tours.
+                    {t.confirmText}
                   </span>
                 </label>
               </>
@@ -663,7 +675,7 @@ export function GuidedRentalReservation({
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-neutral-600 transition hover:bg-neutral-100 disabled:opacity-35"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back
+            {t.backLabel}
           </button>
 
           {step < TOTAL_STEPS - 1 ? (
@@ -672,7 +684,7 @@ export function GuidedRentalReservation({
               onClick={handleNext}
               className={styles.primaryBtn}
             >
-              Continue
+              {t.continueLabel}
               <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
@@ -685,11 +697,11 @@ export function GuidedRentalReservation({
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Submitting...
+                  {t.submittingLabel}
                 </>
               ) : (
                 <>
-                  Submit Reservation
+                  {t.submitLabel}
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
@@ -699,7 +711,7 @@ export function GuidedRentalReservation({
       </div>
 
       {/* Right: Selected vehicle & live reservation summary */}
-      <aside className={styles.resRight} aria-label="Live reservation summary">
+      <aside className={styles.resRight} aria-label={t.ariaSummary}>
         <div className="flex flex-wrap gap-2">
           {vehicles.map((v) => (
             <button
@@ -725,40 +737,42 @@ export function GuidedRentalReservation({
 
         <ul className={styles.summaryList}>
           <li className={styles.summaryRow}>
-            <span className={styles.summaryKey}>Model</span>
+            <span className={styles.summaryKey}>{t.sumModel}</span>
             <span className={styles.summaryVal}>{selectedVehicle?.name}</span>
           </li>
           <li className={styles.summaryRow}>
-            <span className={styles.summaryKey}>Color</span>
+            <span className={styles.summaryKey}>{t.sumColor}</span>
             <span className={styles.summaryVal}>{selectedVehicle?.specs.color}</span>
           </li>
           <li className={styles.summaryRow}>
-            <span className={styles.summaryKey}>Dates</span>
+            <span className={styles.summaryKey}>{t.sumDates}</span>
             <span className={styles.summaryVal}>
-              {pickupDate || "Not set"} → {returnDate || "Not set"}
+              {pickupDate || t.sumNotSet} → {returnDate || t.sumNotSet}
             </span>
           </li>
           <li className={styles.summaryRow}>
-            <span className={styles.summaryKey}>Duration</span>
+            <span className={styles.summaryKey}>{t.sumDuration}</span>
             <span className={styles.summaryVal}>
               {computedDays} {computedDays === 1 ? "day" : "days"}
             </span>
           </li>
           <li className={styles.summaryRow}>
-            <span className={styles.summaryKey}>Estimated Total</span>
+            <span className={styles.summaryKey}>{t.sumTotal}</span>
             <span className={styles.summaryVal}>
-              LKR {estimatedTotal.toLocaleString("en-US")}
+              {estimatedTotal === null
+                ? t.noPriceLabel
+                : `${estimatedCurrency} ${estimatedTotal.toLocaleString("en-US")}`}
             </span>
           </li>
           {resolvedPickupLocation && (
             <li className={styles.summaryRow}>
-              <span className={styles.summaryKey}>Pickup</span>
+              <span className={styles.summaryKey}>{t.sumPickup}</span>
               <span className={styles.summaryVal}>{resolvedPickupLocation}</span>
             </li>
           )}
           {customerName.trim() && (
             <li className={styles.summaryRow}>
-              <span className={styles.summaryKey}>Customer</span>
+              <span className={styles.summaryKey}>{t.sumCustomer}</span>
               <span className={styles.summaryVal}>{customerName.trim()}</span>
             </li>
           )}
@@ -767,8 +781,7 @@ export function GuidedRentalReservation({
         <div className="mt-auto flex items-start gap-2 rounded-xl bg-[#f0ebe2] p-3 text-[11.5px] leading-relaxed text-neutral-600">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#4b5642]" />
           <span>
-            Indicative estimate only. Final quotation and refundable security
-            deposit are confirmed directly by GA Tours.
+            {t.sumDisclaimer}
           </span>
         </div>
       </aside>

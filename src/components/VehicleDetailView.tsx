@@ -6,6 +6,7 @@ import { getPublicData } from "@/lib/store";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import type { ServiceSlug } from "@/types/cms";
 import { mergeTourismPage } from "@/lib/tourismPage";
+import { mergeRentCarPage } from "@/lib/rentCarPage";
 
 export async function VehicleDetailView({
   service,
@@ -19,8 +20,16 @@ export async function VehicleDetailView({
     data.vehicles.find((v) => v.service === service && v.slug === slug) ||
     data.vehicles.find((v) => v.slug === slug);
 
-  // Editable wording (Admin -> Tourism Page -> Vehicle Page) applies to /tourism/<vehicle> only.
-  const labels = service === "tourism" ? mergeTourismPage(data.tourismPage as unknown as Record<string, unknown>) : undefined;
+  // Editable wording (Admin -> Tourism Page / Rent a Car Page -> Vehicle Page); other services keep built-in text.
+  const labels =
+    service === "tourism"
+      ? mergeTourismPage(data.tourismPage as unknown as Record<string, unknown>)
+      : service === "rent-a-car"
+        ? mergeRentCarPage(data.rentCarPage as unknown as Record<string, unknown>)
+        : undefined;
+  const notFound = labels as
+    | { vdNotFoundTitle?: string; vdNotFoundText?: string; vdNotFoundButton?: string; vdWhatsappMessage?: string }
+    | undefined;
 
   const pageTheme: PageTheme =
     service === "rent-a-car" || service === "tourism" || service === "wedding-and-events"
@@ -32,17 +41,17 @@ export async function VehicleDetailView({
       <PublicShell theme={pageTheme}>
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
           <h1 className="font-serif text-3xl font-semibold text-ink">
-            {labels?.vdNotFoundTitle ?? "Vehicle not found"}
+            {notFound?.vdNotFoundTitle ?? "Vehicle not found"}
           </h1>
           <p className="mt-3 text-sm text-ink-muted">
-            {labels?.vdNotFoundText ?? "This vehicle may be archived or unavailable."}
+            {notFound?.vdNotFoundText ?? "This vehicle may be archived or unavailable."}
           </p>
           <Link
             href="/our-fleet"
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            {labels?.vdNotFoundButton ?? "Back to Fleet"}
+            {notFound?.vdNotFoundButton ?? "Back to Fleet"}
           </Link>
         </div>
       </PublicShell>
@@ -62,7 +71,7 @@ export async function VehicleDetailView({
 
   const whatsappUrl = buildWhatsAppUrl(
     waNumber,
-    (labels?.vdWhatsappMessage ?? "Hello {company}, I would like to inquire about the {vehicle}.")
+    (notFound?.vdWhatsappMessage ?? "Hello {company}, I would like to inquire about the {vehicle}.")
       .replaceAll("{company}", data.settings.companyName)
       .replaceAll("{vehicle}", vehicle.name)
   );

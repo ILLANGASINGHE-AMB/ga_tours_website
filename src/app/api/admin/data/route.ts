@@ -8,7 +8,9 @@ import {
   mergeSqlDestinations,
   mergeSqlServices,
   sqlGetAboutSection,
+  sqlGetRentCarPage,
   sqlGetTourismPage,
+  sqlSaveRentCarPage,
   sqlListFaqs,
   sqlSaveTourismPage,
   sqlSyncFaqs,
@@ -43,6 +45,7 @@ import { z } from "zod";
 import { USE_SUPABASE } from "@/lib/backend";
 import { assetPath } from "@/lib/siteConfig";
 import { TOURISM_PAGE_KEYS, type TourismPageContent } from "@/lib/tourismPage";
+import { RENT_CAR_PAGE_KEYS, type RentCarPageContent } from "@/lib/rentCarPage";
 
 const str = (max: number) => z.string().trim().max(max);
 const slugStr = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80);
@@ -191,6 +194,7 @@ const vehiclesSchema = z.array(
       driverOption: str(60),
       year: str(10),
       color: str(40),
+      swatch: z.union([z.literal(""), z.string().regex(/^#[0-9a-fA-F]{6}$/)]).optional(),
     }),
     order: z.number(),
   })
@@ -286,6 +290,13 @@ const tourismPageSchema = z.object(
   >
 );
 
+const rentCarPageSchema = z.object(
+  Object.fromEntries(RENT_CAR_PAGE_KEYS.map((k) => [k, str(1200).min(1)])) as Record<
+    (typeof RENT_CAR_PAGE_KEYS)[number],
+    z.ZodString
+  >
+);
+
 const exploreSectionSchema = z.object({
   heading: str(80).min(1),
   viewAllLabel: str(40),
@@ -323,7 +334,7 @@ const testimonialsSchema = z.array(
 export const dynamic = "force-dynamic";
 
 async function hydrateFromSqlTables(db: Database) {
-  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore, sqlAbout, sqlFeedbacks, sqlTourismPage, sqlFaqs] = await Promise.all([
+  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore, sqlAbout, sqlFeedbacks, sqlTourismPage, sqlFaqs, sqlRentCarPage] = await Promise.all([
     sqlListVehicles(),
     sqlListGallery(),
     sqlListServices(),
@@ -334,6 +345,7 @@ async function hydrateFromSqlTables(db: Database) {
     sqlListFeedbacks(),
     sqlGetTourismPage(),
     sqlListFaqs(),
+    sqlGetRentCarPage(),
   ]);
   if (sqlVehicles !== null) db.vehicles = sqlVehicles;
   if (sqlGallery !== null) db.gallery = sqlGallery;
@@ -364,6 +376,7 @@ async function hydrateFromSqlTables(db: Database) {
     db.testimonials = sqlFeedbacks;
   }
   if (sqlTourismPage !== null) db.tourismPage = sqlTourismPage;
+  if (sqlRentCarPage !== null) db.rentCarPage = sqlRentCarPage;
   if (sqlFaqs !== null) db.faqs = sqlFaqs;
   return db;
 }
@@ -451,6 +464,7 @@ export async function PATCH(request: Request) {
       "aboutSection",
       "faqs",
       "tourismPage",
+      "rentCarPage",
       "testimonials",
       "gallery",
       "seo",
@@ -474,6 +488,7 @@ export async function PATCH(request: Request) {
       destinations: destinationsSchema,
       tourismCards: tourismCardsSchema,
       tourismPage: tourismPageSchema,
+      rentCarPage: rentCarPageSchema,
       exploreSection: exploreSectionSchema,
       aboutSection: aboutSectionSchema,
       testimonials: testimonialsSchema,
@@ -561,6 +576,15 @@ export async function PATCH(request: Request) {
         );
       }
       db.tourismPage = content;
+    } else if (body.section === "rentCarPage") {
+      const content = value as RentCarPageContent;
+      const saved = await sqlSaveRentCarPage(content);
+      if (!saved && USE_SUPABASE) {
+        throw new Error(
+          "The rent_a_car_page table was not found. Run supabase/migrations/20261224_11_rent_a_car_page.sql in the Supabase SQL Editor, then save again."
+        );
+      }
+      db.rentCarPage = content;
     } else if (body.section === "faqs") {
       const list = value as FAQItem[];
       await sqlSyncFaqs(list);
@@ -607,6 +631,9 @@ export async function PATCH(request: Request) {
       revalidatePath("/tourism");
     } else if (body.section === "tourismCards" || body.section === "tourismPage") {
       revalidatePath("/tourism");
+    } else if (body.section === "rentCarPage") {
+      revalidatePath("/rent-a-car");
+      revalidatePath("/rent-a-car/[slug]", "page");
     } else if (body.section === "faqs") {
       revalidatePath("/tourism");
       revalidatePath("/rent-a-car");
@@ -629,7 +656,7 @@ export async function PATCH(request: Request) {
   } catch (e) {
     console.error("Admin PATCH /api/admin/data error:", e);
     const msg =
-      e instanceof Error && (e.message.includes("20261224_08_editable_services.sql") || e.message.includes("20261224_10_tourism_page.sql"))
+      e instanceof Error && (e.message.includes("20261224_08_editable_services.sql") || e.message.includes("20261224_10_tourism_page.sql") || e.message.includes("20261224_11_rent_a_car_page.sql"))
         ? e.message
         : "Failed to save changes.";
     return NextResponse.json(

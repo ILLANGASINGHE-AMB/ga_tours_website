@@ -17,6 +17,8 @@ export interface VehicleSpec {
   driverOption: string;
   year: string;
   color: string;
+  /** Colour dot (#rrggbb) shown next to the colour name; empty = guessed from the colour name. */
+  swatch?: string;
 }
 
 export interface Vehicle {
@@ -221,6 +223,7 @@ export interface Database {
   services: ServiceContent[];
   tourismCards?: TourismCard[];
   tourismPage?: import("@/lib/tourismPage").TourismPageContent;
+  rentCarPage?: import("@/lib/rentCarPage").RentCarPageContent;
   whyChooseUs: WhyChooseUsItem[];
   navigation: NavigationItem[];
   vehicles: Vehicle[];

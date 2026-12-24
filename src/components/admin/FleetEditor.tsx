@@ -6,6 +6,7 @@ import type { ServiceContent, ServiceSlug, Vehicle } from "@/types/cms";
 import { cn, formatServiceName } from "@/lib/utils";
 import { useAdminUi } from "@/components/admin/AdminUi";
 import { uploadImages } from "@/components/admin/shared";
+import { isHexColor, swatchFor } from "@/lib/vehicleColor";
 
 const input = "w-full rounded-lg border border-border-soft bg-white px-3 py-1.5 text-sm";
 const label = "block text-[11px] font-semibold text-ink-muted";
@@ -411,6 +412,22 @@ function FleetCard({
             <div><label className={label}>Driver option</label><input className={input} value={v.specs.driverOption} onChange={(e) => setSpec("driverOption", e.target.value)} placeholder="Self-Drive / Chauffeur Driven" /></div>
             <div><label className={label}>Year</label><input className={input} value={v.specs.year} onChange={(e) => setSpec("year", e.target.value)} /></div>
             <div><label className={label}>Color</label><input className={input} value={v.specs.color} onChange={(e) => setSpec("color", e.target.value)} /></div>
+            <div>
+              <label className={label}>Colour dot</label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  aria-label="Colour dot"
+                  className="h-9 w-12 cursor-pointer rounded-lg border border-border-soft bg-white p-0.5"
+                  value={isHexColor(v.specs.swatch) ? v.specs.swatch : swatchFor(v.specs.color)}
+                  onChange={(e) => setSpec("swatch", e.target.value)}
+                />
+                <span className="text-[11px] text-ink-muted">{isHexColor(v.specs.swatch) ? v.specs.swatch : "Automatic (from the colour name)"}</span>
+                {isHexColor(v.specs.swatch) && (
+                  <button type="button" onClick={() => setSpec("swatch", "")} className="text-[11px] font-semibold underline">Use automatic</button>
+                )}
+              </div>
+            </div>
           </div>
           <p className="text-[11px] text-ink-muted">Page address: {v.service === "rent-a-car" || v.service === "tourism" || v.service === "wedding-and-events" ? `/${v.service}/${v.slug}` : `/services/${v.service}`}</p>
         </div>

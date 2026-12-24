@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, ExternalLink, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import type { FAQItem, Vehicle } from "@/types/cms";
 import { DEFAULT_TOURISM_PAGE, type TourismPageContent } from "@/lib/tourismPage";
-import { cn, generateId } from "@/lib/utils";
-import { useAdminUi } from "@/components/admin/AdminUi";
-import { TextField, inputCls, labelCls } from "@/components/admin/shared";
+import { cn } from "@/lib/utils";
+import { TextField } from "@/components/admin/shared";
+import { FaqPanel, SaveBar, TextsPanel as SharedTextsPanel } from "@/components/admin/pageEditorShared";
 
 type SubTab = "hero" | "cards" | "destinations" | "texts" | "form" | "detail" | "access" | "faqs";
 
@@ -22,22 +22,6 @@ const SUB_TABS: { id: SubTab; label: string; hint: string }[] = [
 ];
 
 const card = "rounded-2xl border border-border-soft bg-white p-4 sm:p-5";
-
-function SaveBar({ dirty, saving, onSave, label }: { dirty: boolean; saving: boolean; onSave: () => void; label: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border-soft bg-white p-3 sm:p-4">
-      <p className="text-xs text-ink-muted">{dirty ? "You have unsaved changes." : "All changes saved."}</p>
-      <button
-        type="button"
-        disabled={saving || !dirty}
-        onClick={onSave}
-        className={cn("shrink-0 rounded-full px-5 py-2 text-xs font-semibold text-white disabled:opacity-50", dirty ? "bg-accent-dark" : "bg-forest")}
-      >
-        {saving ? "Saving…" : label}
-      </button>
-    </div>
-  );
-}
 
 export function TourismPageEditor({
   content,
@@ -61,7 +45,6 @@ export function TourismPageEditor({
   onSaveFaqs: (next: FAQItem[], summary?: string) => Promise<boolean>;
   goTo: (tab: "services" | "destinations" | "fleet") => void;
 }) {
-  const { notify, confirmDelete } = useAdminUi();
   const [sub, setSub] = useState<SubTab>("hero");
 
   return (
@@ -263,7 +246,7 @@ export function TourismPageEditor({
           />
         </div>
       )}
-      {sub === "faqs" && <FaqPanel faqs={faqs} onSave={onSaveFaqs} notify={notify} confirmDelete={confirmDelete} />}
+      {sub === "faqs" && <FaqPanel faqs={faqs} onSave={onSaveFaqs} service="tourism" relevantLabel="Shown on /tourism" />}
     </div>
   );
 }
@@ -341,193 +324,13 @@ function HeroPanel({
   );
 }
 
-/* ---------- Generic text-field group saved into tourism_page ---------- */
-
-function TextsPanel({
-  content,
-  onSave,
-  title,
-  fields,
-  grid = false,
-}: {
+/** Text panel bound to the Tourism page defaults. */
+function TextsPanel(props: {
   content: TourismPageContent;
   onSave: (next: TourismPageContent, summary?: string) => Promise<boolean>;
   title: string;
   fields: { key: keyof TourismPageContent; label: string; multiline?: boolean }[];
   grid?: boolean;
 }) {
-  const { notify } = useAdminUi();
-  const [values, setValues] = useState<TourismPageContent>(content);
-  const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
-
-  async function save() {
-    // Empty fields fall back to the standard wording instead of leaving a blank on the page.
-    const next = { ...values };
-    for (const f of fields) if (!next[f.key].trim()) next[f.key] = DEFAULT_TOURISM_PAGE[f.key];
-    setSaving(true);
-    try {
-      if (await onSave(next, `Tourism page: ${title} saved and live.`)) {
-        setValues(next);
-        setDirty(false);
-      }
-    } catch {
-      notify("error", "Could not save.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <div className="space-y-3">
-      <div className={cn(card, "space-y-4")}>
-        <h2 className="font-semibold">{title}</h2>
-        <div className={cn(grid ? "grid gap-3 sm:grid-cols-2" : "space-y-3")}>
-          {fields.map((f) => (
-            <div key={f.key}>
-              <TextField
-                label={f.label}
-                multiline={f.multiline}
-                rows={3}
-                value={values[f.key]}
-                onChange={(v) => {
-                  setValues({ ...values, [f.key]: v });
-                  setDirty(true);
-                }}
-              />
-              {values[f.key] !== DEFAULT_TOURISM_PAGE[f.key] && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setValues({ ...values, [f.key]: DEFAULT_TOURISM_PAGE[f.key] });
-                    setDirty(true);
-                  }}
-                  className="mt-1 text-[11px] font-semibold text-ink-muted underline"
-                >
-                  Reset to standard wording
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-      <SaveBar dirty={dirty} saving={saving} onSave={save} label="Save" />
-    </div>
-  );
-}
-
-/* ---------- FAQs ---------- */
-
-const FAQ_SERVICES: { value: string; label: string }[] = [
-  { value: "general", label: "All pages (general)" },
-  { value: "tourism", label: "Tourism" },
-  { value: "rent-a-car", label: "Rent a Car" },
-  { value: "wedding-and-events", label: "Weddings & Events" },
-];
-
-function FaqPanel({
-  faqs,
-  onSave,
-  notify,
-  confirmDelete,
-}: {
-  faqs: FAQItem[];
-  onSave: (next: FAQItem[], summary?: string) => Promise<boolean>;
-  notify: ReturnType<typeof useAdminUi>["notify"];
-  confirmDelete: ReturnType<typeof useAdminUi>["confirmDelete"];
-}) {
-  const [items, setItems] = useState<FAQItem[]>(() => [...faqs].sort((a, b) => a.order - b.order));
-  const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [filter, setFilter] = useState<"relevant" | "all">("relevant");
-
-  const change = (next: FAQItem[]) => {
-    setItems(next.map((f, i) => ({ ...f, order: i + 1 })));
-    setDirty(true);
-  };
-  const patch = (id: string, p: Partial<FAQItem>) => change(items.map((f) => (f.id === id ? { ...f, ...p } : f)));
-  const move = (id: string, dir: -1 | 1) => {
-    const i = items.findIndex((f) => f.id === id);
-    const j = i + dir;
-    if (i < 0 || j < 0 || j >= items.length) return;
-    const next = [...items];
-    [next[i], next[j]] = [next[j], next[i]];
-    change(next);
-  };
-
-  const shown = items.filter((f) => filter === "all" || f.service === "tourism" || f.service === "general");
-
-  async function save() {
-    if (items.some((f) => !f.question.trim() || !f.answer.trim())) {
-      return notify("error", "Every FAQ needs a question and an answer.");
-    }
-    setSaving(true);
-    try {
-      const cleaned = items.map((f, i) => ({ ...f, question: f.question.trim(), answer: f.answer.trim(), order: i + 1 }));
-      if (await onSave(cleaned, "FAQs saved and live.")) setDirty(false);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <div className="space-y-3">
-      <div className={cn(card, "flex flex-wrap items-center justify-between gap-2")}>
-        <div className="flex gap-2">
-          {(["relevant", "all"] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setFilter(f)}
-              className={cn("rounded-full px-3.5 py-1.5 text-xs font-bold", filter === f ? "bg-ink text-white" : "border border-border-soft text-ink-muted")}
-            >
-              {f === "relevant" ? "Shown on /tourism" : "All FAQs"}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => change([...items, { id: generateId("faq"), service: "tourism", question: "", answer: "", order: items.length + 1, visible: true }])}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-bold text-white"
-        >
-          <Plus className="h-3.5 w-3.5" /> Add FAQ
-        </button>
-      </div>
-
-      {shown.length === 0 && <p className="text-sm text-ink-muted">No FAQs here yet.</p>}
-      {shown.map((f) => (
-        <div key={f.id} className={cn(card, "space-y-3", !f.visible && "opacity-60")}>
-          <div className="flex flex-wrap items-center gap-2">
-            <select value={f.service} onChange={(e) => patch(f.id, { service: e.target.value as FAQItem["service"] })} className={cn(inputCls, "!w-auto")}>
-              {FAQ_SERVICES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-            </select>
-            <div className="ml-auto flex items-center">
-              <button type="button" aria-label="Move up" onClick={() => move(f.id, -1)} className="p-1.5 text-ink-muted"><ArrowUp className="h-4 w-4" /></button>
-              <button type="button" aria-label="Move down" onClick={() => move(f.id, 1)} className="p-1.5 text-ink-muted"><ArrowDown className="h-4 w-4" /></button>
-              <button type="button" aria-label={f.visible ? "Hide" : "Show"} onClick={() => patch(f.id, { visible: !f.visible })} className="p-1.5 text-ink-muted">
-                {f.visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                aria-label="Delete"
-                onClick={async () => {
-                  if (await confirmDelete({ title: "Delete this FAQ?", message: "It disappears from the site once you save." })) change(items.filter((x) => x.id !== f.id));
-                }}
-                className="p-1.5 text-red-600"
-              ><Trash2 className="h-4 w-4" /></button>
-            </div>
-          </div>
-          <div>
-            <label className={labelCls}>Question</label>
-            <input className={inputCls} value={f.question} onChange={(e) => patch(f.id, { question: e.target.value })} />
-          </div>
-          <div>
-            <label className={labelCls}>Answer</label>
-            <textarea rows={3} className={inputCls} value={f.answer} onChange={(e) => patch(f.id, { answer: e.target.value })} />
-          </div>
-        </div>
-      ))}
-      <SaveBar dirty={dirty} saving={saving} onSave={save} label="Save FAQs" />
-    </div>
-  );
+  return <SharedTextsPanel<TourismPageContent> {...props} defaults={DEFAULT_TOURISM_PAGE} summaryName="Tourism page" />;
 }

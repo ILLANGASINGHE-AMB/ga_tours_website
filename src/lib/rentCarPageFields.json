@@ -1,0 +1,984 @@
+{
+ "heroReserveLabel": {
+  "v": "Reserve Vehicle",
+  "l": "Reserve button",
+  "t": "hero",
+  "g": "Hero showroom buttons"
+ },
+ "heroDetailsOpenLabel": {
+  "v": "View Details",
+  "l": "Details button (closed)",
+  "t": "hero",
+  "g": "Hero showroom buttons"
+ },
+ "heroDetailsCloseLabel": {
+  "v": "Hide Details",
+  "l": "Details button (open)",
+  "t": "hero",
+  "g": "Hero showroom buttons"
+ },
+ "perDayLabel": {
+  "v": "/ day",
+  "l": "Price unit shown after the daily price",
+  "t": "hero",
+  "g": "Hero showroom buttons"
+ },
+ "noPriceLabel": {
+  "v": "Price on request",
+  "l": "Shown instead of a price when a vehicle has no price",
+  "t": "hero",
+  "g": "Hero showroom buttons"
+ },
+ "detailsSpecTransmission": {
+  "v": "Transmission",
+  "l": "Spec: transmission",
+  "t": "hero",
+  "g": "Expandable details panel"
+ },
+ "detailsSpecCapacity": {
+  "v": "Passenger Capacity",
+  "l": "Spec: capacity",
+  "t": "hero",
+  "g": "Expandable details panel"
+ },
+ "detailsSpecPowertrain": {
+  "v": "Powertrain",
+  "l": "Spec: fuel / powertrain",
+  "t": "hero",
+  "g": "Expandable details panel"
+ },
+ "detailsSpecAc": {
+  "v": "Air Conditioning",
+  "l": "Spec: air conditioning",
+  "t": "hero",
+  "g": "Expandable details panel"
+ },
+ "detailsSpecLuggage": {
+  "v": "Luggage",
+  "l": "Spec: luggage",
+  "t": "hero",
+  "g": "Expandable details panel"
+ },
+ "detailsSpecPrice": {
+  "v": "Daily Rental Price",
+  "l": "Spec: daily price",
+  "t": "hero",
+  "g": "Expandable details panel"
+ },
+ "detailsConditionsHeading": {
+  "v": "Rental Conditions",
+  "l": "Conditions heading",
+  "t": "hero",
+  "g": "Expandable details panel"
+ },
+ "detailsReserveLabel": {
+  "v": "Reserve {vehicle}",
+  "l": "Reserve button ({vehicle} = short name)",
+  "t": "hero",
+  "g": "Expandable details panel"
+ },
+ "stat1Label": {
+  "v": "Available Rental Vehicles",
+  "l": "1st label (its number counts your vehicles automatically)",
+  "t": "fleet",
+  "g": "Highlights strip (4 numbers)"
+ },
+ "stat2Value": {
+  "v": "04",
+  "l": "2nd value",
+  "t": "fleet",
+  "g": "Highlights strip (4 numbers)"
+ },
+ "stat2Label": {
+  "v": "Passenger Capacity",
+  "l": "2nd label",
+  "t": "fleet",
+  "g": "Highlights strip (4 numbers)"
+ },
+ "stat3Value": {
+  "v": "Automatic",
+  "l": "3rd value",
+  "t": "fleet",
+  "g": "Highlights strip (4 numbers)"
+ },
+ "stat3Label": {
+  "v": "Transmission",
+  "l": "3rd label",
+  "t": "fleet",
+  "g": "Highlights strip (4 numbers)"
+ },
+ "stat4Value": {
+  "v": "Hybrid",
+  "l": "4th value",
+  "t": "fleet",
+  "g": "Highlights strip (4 numbers)"
+ },
+ "stat4Label": {
+  "v": "Powertrain",
+  "l": "4th label",
+  "t": "fleet",
+  "g": "Highlights strip (4 numbers)"
+ },
+ "fleetHeading": {
+  "v": "FIND YOUR\nPERFECT RIDE.",
+  "l": "Heading (a new line makes a line break)",
+  "t": "fleet",
+  "g": "Fleet section",
+  "m": true
+ },
+ "fleetLead": {
+  "v": "Choose a vehicle that fits your journey.",
+  "l": "Line under the heading",
+  "t": "fleet",
+  "g": "Fleet section"
+ },
+ "fleetReserveLabel": {
+  "v": "Reserve Vehicle",
+  "l": "Reserve button on each card",
+  "t": "fleet",
+  "g": "Fleet section"
+ },
+ "fleetDetailsLabel": {
+  "v": "Full details",
+  "l": "Link to the vehicle page",
+  "t": "fleet",
+  "g": "Fleet section"
+ },
+ "calcHeading": {
+  "v": "KNOW YOUR PRICE\nBEFORE YOU GO.",
+  "l": "Heading (a new line makes a line break)",
+  "t": "calc",
+  "g": "Price calculator",
+  "m": true
+ },
+ "calcCurrency": {
+  "v": "LKR",
+  "l": "Currency code",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcDailyRateLabel": {
+  "v": "Daily Rate",
+  "l": "Daily rate label",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcSelectLabel": {
+  "v": "Select Vehicle",
+  "l": "Vehicle picker label",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcPickupLabel": {
+  "v": "Pickup Date",
+  "l": "Pickup date label",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcReturnLabel": {
+  "v": "Return Date",
+  "l": "Return date label",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcDurationLabel": {
+  "v": "Rental Duration",
+  "l": "Duration label",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcDayWord": {
+  "v": "day",
+  "l": "Word for 1 day",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcDaysWord": {
+  "v": "days",
+  "l": "Word for several days",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcTick1": {
+  "v": "1 day",
+  "l": "Slider mark 1",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcTick2": {
+  "v": "7 days",
+  "l": "Slider mark 2",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcTick3": {
+  "v": "14 days",
+  "l": "Slider mark 3",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcTick4": {
+  "v": "30 days",
+  "l": "Slider mark 4",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcTotalLabel": {
+  "v": "Estimated Rental Total",
+  "l": "Total label",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcNote": {
+  "v": "This is an indicative estimate—a refundable security deposit and any delivery arrangements are confirmed in your final booking quotation.",
+  "l": "Note under the total",
+  "t": "calc",
+  "g": "Price calculator",
+  "m": true
+ },
+ "calcContinueLabel": {
+  "v": "Continue to Reservation",
+  "l": "Continue button",
+  "t": "calc",
+  "g": "Price calculator"
+ },
+ "calcNoPriceNote": {
+  "v": "A price for this vehicle is available on request. Choose another vehicle for an instant estimate, or continue and our team will send you a quotation.",
+  "l": "Note shown instead of the estimate when the chosen vehicle has no price",
+  "t": "calc",
+  "g": "Price calculator",
+  "m": true
+ },
+ "reserveHeading": {
+  "v": "RESERVE YOUR VEHICLE",
+  "l": "Heading",
+  "t": "reserve",
+  "g": "Section heading"
+ },
+ "stepLabel": {
+  "v": "Step {step} of {total}",
+  "l": "Progress text",
+  "t": "reserve",
+  "g": "Section heading"
+ },
+ "step0Title": {
+  "v": "Who is renting the vehicle?",
+  "l": "Title",
+  "t": "reserve",
+  "g": "Step 1 · Who is renting"
+ },
+ "step0Text": {
+  "v": "Your selected vehicle and dates are already loaded on the right.",
+  "l": "Text",
+  "t": "reserve",
+  "g": "Step 1 · Who is renting",
+  "m": true
+ },
+ "nameLabel": {
+  "v": "Full name *",
+  "l": "Name label",
+  "t": "reserve",
+  "g": "Step 1 · Who is renting"
+ },
+ "namePlaceholder": {
+  "v": "Your full name",
+  "l": "Name placeholder",
+  "t": "reserve",
+  "g": "Step 1 · Who is renting"
+ },
+ "phoneLabel": {
+  "v": "Phone / WhatsApp *",
+  "l": "Phone label",
+  "t": "reserve",
+  "g": "Step 1 · Who is renting"
+ },
+ "phonePlaceholder": {
+  "v": "+94 7X XXX XXXX",
+  "l": "Phone placeholder",
+  "t": "reserve",
+  "g": "Step 1 · Who is renting"
+ },
+ "emailLabel": {
+  "v": "Email (optional)",
+  "l": "Email label",
+  "t": "reserve",
+  "g": "Step 1 · Who is renting"
+ },
+ "emailPlaceholder": {
+  "v": "you@example.com",
+  "l": "Email placeholder",
+  "t": "reserve",
+  "g": "Step 1 · Who is renting"
+ },
+ "step1Title": {
+  "v": "Driver verification details",
+  "l": "Title",
+  "t": "reserve",
+  "g": "Step 2 · Driver verification"
+ },
+ "step1Text": {
+  "v": "Required for self-drive vehicle release and agreement preparation.",
+  "l": "Text",
+  "t": "reserve",
+  "g": "Step 2 · Driver verification",
+  "m": true
+ },
+ "nicLabel": {
+  "v": "NIC or Passport Number *",
+  "l": "ID number label",
+  "t": "reserve",
+  "g": "Step 2 · Driver verification"
+ },
+ "nicPlaceholder": {
+  "v": "National ID or Passport number",
+  "l": "ID number placeholder",
+  "t": "reserve",
+  "g": "Step 2 · Driver verification"
+ },
+ "addressLabel": {
+  "v": "Residential Address *",
+  "l": "Address label",
+  "t": "reserve",
+  "g": "Step 2 · Driver verification"
+ },
+ "addressPlaceholder": {
+  "v": "Street, city",
+  "l": "Address placeholder",
+  "t": "reserve",
+  "g": "Step 2 · Driver verification"
+ },
+ "step2Title": {
+  "v": "Confirm pickup & return details",
+  "l": "Title",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "step2Text": {
+  "v": "Dates from the calculator are preserved — adjust if needed.",
+  "l": "Text",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return",
+  "m": true
+ },
+ "defaultPickupTime": {
+  "v": "09:00",
+  "l": "Default pickup time (24-hour HH:MM, e.g. 09:00)",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "defaultReturnTime": {
+  "v": "18:00",
+  "l": "Default return time (24-hour HH:MM, e.g. 18:00)",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "pickupDateLabel": {
+  "v": "Pickup Date *",
+  "l": "Pickup date label",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "pickupTimeLabel": {
+  "v": "Pickup Time",
+  "l": "Pickup time label",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "returnDateLabel": {
+  "v": "Return Date *",
+  "l": "Return date label",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "returnTimeLabel": {
+  "v": "Return Time",
+  "l": "Return time label",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "pickupLocationLabel": {
+  "v": "Pickup Location *",
+  "l": "Pickup location label",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "pickupHubs": {
+  "v": "Ambalangoda Office\nColombo\nBandaranaike Airport (CMB)\nGalle",
+  "l": "Pickup places (one per line)",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return",
+  "m": true
+ },
+ "pickupOtherLabel": {
+  "v": "Other location",
+  "l": "Last choice that lets the customer type an address",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "pickupOtherPlaceholder": {
+  "v": "Enter pickup address or landmark",
+  "l": "Placeholder for that address",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "returnLocationLabel": {
+  "v": "Return Location (leave blank if same)",
+  "l": "Return location label",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "returnLocationPlaceholder": {
+  "v": "Same as pickup location",
+  "l": "Return location placeholder",
+  "t": "reserve",
+  "g": "Step 3 · Pickup & return"
+ },
+ "step3Title": {
+  "v": "Private ID document upload",
+  "l": "Title",
+  "t": "reserve",
+  "g": "Step 4 · ID documents"
+ },
+ "step3Text": {
+  "v": "Stored privately in an access-controlled directory for rental verification only—never public or embedded in PDFs.",
+  "l": "Text",
+  "t": "reserve",
+  "g": "Step 4 · ID documents",
+  "m": true
+ },
+ "uploadFrontLabel": {
+  "v": "NIC / Passport Front",
+  "l": "Front upload label",
+  "t": "reserve",
+  "g": "Step 4 · ID documents"
+ },
+ "uploadBackLabel": {
+  "v": "NIC / Driving License Back",
+  "l": "Back upload label",
+  "t": "reserve",
+  "g": "Step 4 · ID documents"
+ },
+ "uploadHint": {
+  "v": "JPG, PNG or PDF / max 5 MB",
+  "l": "Upload hint",
+  "t": "reserve",
+  "g": "Step 4 · ID documents"
+ },
+ "uploadTapLabel": {
+  "v": "Tap to upload file",
+  "l": "Upload prompt",
+  "t": "reserve",
+  "g": "Step 4 · ID documents"
+ },
+ "uploadRemoveLabel": {
+  "v": "Remove",
+  "l": "Remove button",
+  "t": "reserve",
+  "g": "Step 4 · ID documents"
+ },
+ "uploadPrivateLabel": {
+  "v": "Private verification upload",
+  "l": "Text next to the file size",
+  "t": "reserve",
+  "g": "Step 4 · ID documents"
+ },
+ "consentText": {
+  "v": "I understand documents are not stored on this website and I will share verification photos directly in WhatsApp when confirming my rental.",
+  "l": "Consent tick-box text",
+  "t": "reserve",
+  "g": "Step 4 · ID documents",
+  "m": true
+ },
+ "step4Title": {
+  "v": "Review & submit request",
+  "l": "Title",
+  "t": "reserve",
+  "g": "Step 5 · Review"
+ },
+ "step4Text": {
+  "v": "Confirming prepares your WhatsApp reservation message so you can send it directly to GA Tours.",
+  "l": "Text",
+  "t": "reserve",
+  "g": "Step 5 · Review",
+  "m": true
+ },
+ "notesLabel": {
+  "v": "Optional notes",
+  "l": "Notes label",
+  "t": "reserve",
+  "g": "Step 5 · Review"
+ },
+ "notesPlaceholder": {
+  "v": "Flight number, preferred handover note, etc.",
+  "l": "Notes placeholder",
+  "t": "reserve",
+  "g": "Step 5 · Review"
+ },
+ "confirmText": {
+  "v": "I confirm the details above are accurate and understand that final pricing & availability are confirmed by GA Tours.",
+  "l": "Confirmation tick-box text",
+  "t": "reserve",
+  "g": "Step 5 · Review",
+  "m": true
+ },
+ "backLabel": {
+  "v": "Back",
+  "l": "Back button",
+  "t": "reserve",
+  "g": "Buttons"
+ },
+ "continueLabel": {
+  "v": "Continue",
+  "l": "Continue button",
+  "t": "reserve",
+  "g": "Buttons"
+ },
+ "submitLabel": {
+  "v": "Submit Reservation",
+  "l": "Submit button",
+  "t": "reserve",
+  "g": "Buttons"
+ },
+ "submittingLabel": {
+  "v": "Submitting...",
+  "l": "Submit button while sending",
+  "t": "reserve",
+  "g": "Buttons"
+ },
+ "errNamePhone": {
+  "v": "Please enter your full name and phone or WhatsApp number.",
+  "l": "Missing name or phone",
+  "t": "reserve",
+  "g": "Error messages",
+  "m": true
+ },
+ "errNicAddress": {
+  "v": "Please enter your residential address and NIC or passport number.",
+  "l": "Missing address or ID",
+  "t": "reserve",
+  "g": "Error messages",
+  "m": true
+ },
+ "errDates": {
+  "v": "Please confirm your pickup and return dates.",
+  "l": "Missing dates",
+  "t": "reserve",
+  "g": "Error messages",
+  "m": true
+ },
+ "errPickup": {
+  "v": "Please select or enter a pickup location.",
+  "l": "Missing pickup place",
+  "t": "reserve",
+  "g": "Error messages",
+  "m": true
+ },
+ "errConsent": {
+  "v": "Please confirm document privacy consent to proceed.",
+  "l": "Consent not ticked",
+  "t": "reserve",
+  "g": "Error messages",
+  "m": true
+ },
+ "errConfirm": {
+  "v": "Please confirm that your reservation details are accurate.",
+  "l": "Details not confirmed",
+  "t": "reserve",
+  "g": "Error messages",
+  "m": true
+ },
+ "successRefLabel": {
+  "v": "Reference",
+  "l": "“Reference” word",
+  "t": "reserve",
+  "g": "After the visitor submits"
+ },
+ "referencePrefix": {
+  "v": "GAT-RNT",
+  "l": "Reference code prefix",
+  "t": "reserve",
+  "g": "After the visitor submits"
+ },
+ "successText": {
+  "v": "Your self-drive rental message is ready. Continue directly on WhatsApp to confirm availability and handover details with our team.",
+  "l": "Message",
+  "t": "reserve",
+  "g": "After the visitor submits",
+  "m": true
+ },
+ "successDocsNote": {
+  "v": "Please attach your NIC / Passport photos directly in the WhatsApp chat.",
+  "l": "Extra note shown when ID photos were chosen",
+  "t": "reserve",
+  "g": "After the visitor submits",
+  "m": true
+ },
+ "successButton": {
+  "v": "Confirm via WhatsApp",
+  "l": "WhatsApp button",
+  "t": "reserve",
+  "g": "After the visitor submits"
+ },
+ "sumModel": {
+  "v": "Model",
+  "l": "Model row",
+  "t": "reserve",
+  "g": "Live summary panel (right side)"
+ },
+ "sumColor": {
+  "v": "Color",
+  "l": "Color row",
+  "t": "reserve",
+  "g": "Live summary panel (right side)"
+ },
+ "sumDates": {
+  "v": "Dates",
+  "l": "Dates row",
+  "t": "reserve",
+  "g": "Live summary panel (right side)"
+ },
+ "sumDuration": {
+  "v": "Duration",
+  "l": "Duration row",
+  "t": "reserve",
+  "g": "Live summary panel (right side)"
+ },
+ "sumTotal": {
+  "v": "Estimated Total",
+  "l": "Total row",
+  "t": "reserve",
+  "g": "Live summary panel (right side)"
+ },
+ "sumPickup": {
+  "v": "Pickup",
+  "l": "Pickup row",
+  "t": "reserve",
+  "g": "Live summary panel (right side)"
+ },
+ "sumCustomer": {
+  "v": "Customer",
+  "l": "Customer row",
+  "t": "reserve",
+  "g": "Live summary panel (right side)"
+ },
+ "sumVehicle": {
+  "v": "Vehicle",
+  "l": "Vehicle row (after submit)",
+  "t": "reserve",
+  "g": "Live summary panel (right side)"
+ },
+ "sumNotSet": {
+  "v": "Not set",
+  "l": "Text for an empty date",
+  "t": "reserve",
+  "g": "Live summary panel (right side)"
+ },
+ "sumDisclaimer": {
+  "v": "Indicative estimate only. Final quotation and refundable security deposit are confirmed directly by GA Tours.",
+  "l": "Disclaimer",
+  "t": "reserve",
+  "g": "Live summary panel (right side)",
+  "m": true
+ },
+ "whatsappGreeting": {
+  "v": "Hello GA Tours, I would like to reserve a self-drive rental.",
+  "l": "First line",
+  "t": "message",
+  "g": "WhatsApp message wording",
+  "m": true
+ },
+ "msgRef": {
+  "v": "Ref",
+  "l": "Reference line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgVehicle": {
+  "v": "Vehicle",
+  "l": "Vehicle line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgDates": {
+  "v": "Dates",
+  "l": "Dates line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgPickup": {
+  "v": "Pickup",
+  "l": "Pickup line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgReturn": {
+  "v": "Return",
+  "l": "Return line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgName": {
+  "v": "Name",
+  "l": "Name line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgPhone": {
+  "v": "Phone",
+  "l": "Phone line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgEmail": {
+  "v": "Email",
+  "l": "Email line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgAddress": {
+  "v": "Address",
+  "l": "Address line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgNic": {
+  "v": "NIC / Passport",
+  "l": "ID line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgDocsNote": {
+  "v": "Note: I will attach my NIC/Passport photos in this chat.",
+  "l": "Full line added when ID photos were chosen",
+  "t": "message",
+  "g": "WhatsApp message wording",
+  "m": true
+ },
+ "msgNotes": {
+  "v": "Notes",
+  "l": "Notes line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "faqHeading": {
+  "v": "FREQUENTLY ASKED QUESTIONS",
+  "l": "Heading",
+  "t": "faq",
+  "g": "FAQ section"
+ },
+ "reqEligibilityQ": {
+  "v": "Driver eligibility",
+  "l": "Question 1",
+  "t": "faq",
+  "g": "Built-in requirement questions (shown first in the list)"
+ },
+ "reqEligibilityA": {
+  "v": "Hirers must hold a valid Sri Lankan Driving License or a recognized International Driving Permit for visitors, along with a contactable local phone number and residential address.",
+  "l": "Answer 1",
+  "t": "faq",
+  "g": "Built-in requirement questions (shown first in the list)",
+  "m": true
+ },
+ "reqDocumentsQ": {
+  "v": "Required documents",
+  "l": "Question 2",
+  "t": "faq",
+  "g": "Built-in requirement questions (shown first in the list)"
+ },
+ "reqDocumentsA": {
+  "v": "Valid driving license, National Identity Card (NIC) or Passport (front and back copies), and residential address.",
+  "l": "Answer 2 (used when Services → Rent a Car has no requirements list)",
+  "t": "faq",
+  "g": "Built-in requirement questions (shown first in the list)",
+  "m": true
+ },
+ "reqDepositQ": {
+  "v": "Security deposit & rental conditions",
+  "l": "Question 3",
+  "t": "faq",
+  "g": "Built-in requirement questions (shown first in the list)"
+ },
+ "reqDepositA": {
+  "v": "A refundable security deposit applies to self-drive rentals—exact terms are communicated transparently before confirmation. Vehicles should be driven safely in accordance with local traffic regulations and returned in clean, undamaged condition.",
+  "l": "Answer 3",
+  "t": "faq",
+  "g": "Built-in requirement questions (shown first in the list)",
+  "m": true
+ },
+ "vdBackLabel": {
+  "v": "Back to Rent a Car",
+  "l": "“Back” link",
+  "t": "detail",
+  "g": "Top and buttons"
+ },
+ "vdCtaLabel": {
+  "v": "Estimate Transport",
+  "l": "Main button",
+  "t": "detail",
+  "g": "Top and buttons"
+ },
+ "vdSecondaryCtaLabel": {
+  "v": "Reserve Vehicle",
+  "l": "Second button",
+  "t": "detail",
+  "g": "Top and buttons"
+ },
+ "vdWhatsappLabel": {
+  "v": "WhatsApp Inquiry",
+  "l": "WhatsApp button",
+  "t": "detail",
+  "g": "Top and buttons"
+ },
+ "vdWhatsappMessage": {
+  "v": "Hello {company}, I would like to inquire about the {vehicle}.",
+  "l": "WhatsApp message ({company} and {vehicle} are filled in automatically)",
+  "t": "detail",
+  "g": "Top and buttons",
+  "m": true
+ },
+ "vdNoPriceLabel": {
+  "v": "Custom Quotation",
+  "l": "Text when there is no starting price",
+  "t": "detail",
+  "g": "Top and buttons"
+ },
+ "vdSpecsHeading": {
+  "v": "Specifications",
+  "l": "Specifications heading",
+  "t": "detail",
+  "g": "Headings"
+ },
+ "vdFeaturesHeading": {
+  "v": "Features",
+  "l": "Features heading",
+  "t": "detail",
+  "g": "Headings"
+ },
+ "vdAboutHeading": {
+  "v": "About This Vehicle",
+  "l": "About heading",
+  "t": "detail",
+  "g": "Headings"
+ },
+ "vdRelatedHeading": {
+  "v": "More in Rent a Car",
+  "l": "“More vehicles” heading",
+  "t": "detail",
+  "g": "Headings"
+ },
+ "vdSpecCapacity": {
+  "v": "Passenger Capacity",
+  "l": "Capacity",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecTransmission": {
+  "v": "Transmission",
+  "l": "Transmission",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecFuel": {
+  "v": "Fuel Type",
+  "l": "Fuel",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecColor": {
+  "v": "Exterior Color",
+  "l": "Color",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecLuggage": {
+  "v": "Luggage",
+  "l": "Luggage",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecAc": {
+  "v": "Air Conditioning",
+  "l": "Air conditioning",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecDriver": {
+  "v": "Driver Option",
+  "l": "Driver option",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecYear": {
+  "v": "Model Year",
+  "l": "Model year",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdNotFoundTitle": {
+  "v": "Vehicle not found",
+  "l": "Title",
+  "t": "detail",
+  "g": "Vehicle not found"
+ },
+ "vdNotFoundText": {
+  "v": "This vehicle may be archived or unavailable.",
+  "l": "Message",
+  "t": "detail",
+  "g": "Vehicle not found",
+  "m": true
+ },
+ "vdNotFoundButton": {
+  "v": "Back to Fleet",
+  "l": "Button",
+  "t": "detail",
+  "g": "Vehicle not found"
+ },
+ "vdDetailsAria": {
+  "v": "Vehicle details",
+  "l": "Details section (screen reader)",
+  "t": "detail",
+  "g": "Vehicle not found"
+ },
+ "ariaShowcase": {
+  "v": "{vehicle} Interactive Showroom",
+  "l": "Hero section ({vehicle} = vehicle name)",
+  "t": "access",
+  "g": "Screen-reader & picture descriptions (not visible on screen)"
+ },
+ "ariaPrev": {
+  "v": "Previous vehicle",
+  "l": "Previous-vehicle button",
+  "t": "access",
+  "g": "Screen-reader & picture descriptions (not visible on screen)"
+ },
+ "ariaNext": {
+  "v": "Next vehicle",
+  "l": "Next-vehicle button",
+  "t": "access",
+  "g": "Screen-reader & picture descriptions (not visible on screen)"
+ },
+ "ariaColors": {
+  "v": "Select vehicle color",
+  "l": "Colour switcher",
+  "t": "access",
+  "g": "Screen-reader & picture descriptions (not visible on screen)"
+ },
+ "ariaStats": {
+  "v": "Rent a Car Fleet Highlights",
+  "l": "Highlights strip",
+  "t": "access",
+  "g": "Screen-reader & picture descriptions (not visible on screen)"
+ },
+ "ariaSummary": {
+  "v": "Live reservation summary",
+  "l": "Summary panel",
+  "t": "access",
+  "g": "Screen-reader & picture descriptions (not visible on screen)"
+ },
+ "altVehicleColor": {
+  "v": "{vehicle} in {color}",
+  "l": "Picture description ({vehicle}, {color})",
+  "t": "access",
+  "g": "Screen-reader & picture descriptions (not visible on screen)"
+ }
+}
