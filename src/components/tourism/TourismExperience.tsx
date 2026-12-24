@@ -12,9 +12,9 @@ import {
   Loader2,
   MessageCircle,
 } from "lucide-react";
-import type { FAQItem, Vehicle } from "@/types/cms";
+import type { DestinationEntry, FAQItem, TourismCard, Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
-import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
+import { useCutout } from "@/components/SiteImagesProvider";
 import styles from "./Tourism.module.css";
 
 interface HeroVehicleCopy {
@@ -44,91 +44,7 @@ const HERO_COPY_BY_SLUG: Record<string, HeroVehicleCopy> = {
   },
 };
 
-const TOURISM_SERVICES = [
-  {
-    title: "Airport Transfers",
-    tripType: "Airport Transfer",
-    description:
-      "Punctual meet-and-greet pickups and drop-offs at Bandaranaike International Airport (CMB), day or night.",
-  },
-  {
-    title: "Hotel Transfers",
-    tripType: "Hotel Transfer",
-    description:
-      "Direct, air-conditioned point-to-point transfers between Colombo, coastal resorts, and hill-country stays.",
-  },
-  {
-    title: "Private Day Tours",
-    tripType: "Private Day Tour",
-    description:
-      "Flexible single-day excursions tailored to your pace with an experienced local chauffeur.",
-  },
-  {
-    title: "Family Trips",
-    tripType: "Family Trip",
-    description:
-      "Generous cabin seating and luggage space for relaxed multi-generational travel across the island.",
-  },
-  {
-    title: "Multi-Day Tours",
-    tripType: "Multi-Day Tour",
-    description:
-      "Custom multi-stop itineraries connecting cultural heritage, misty tea estates, and golden beaches.",
-  },
-  {
-    title: "Island-Wide Transport",
-    tripType: "Island-Wide Transport",
-    description:
-      "Dedicated chauffeur-driven transport available across every province with transparent route quotations.",
-  },
-] as const;
-
-const EXPLORE_DESTINATIONS = [
-  {
-    name: "Sigiriya",
-    routeLabel: "Sigiriya & Cultural Triangle",
-    description:
-      "Climb the ancient rock fortress rising above terraced water gardens and emerald plains.",
-  },
-  {
-    name: "Ella",
-    routeLabel: "Ella & Nine Arch Bridge",
-    description:
-      "Winding highland roads, emerald tea slopes, and iconic railway viaduct viewpoints.",
-  },
-  {
-    name: "Kandy",
-    routeLabel: "Kandy & Temple of the Tooth",
-    description:
-      "Sri Lanka's sacred hill capital framed by Kandy Lake, botanical gardens, and royal heritage.",
-  },
-  {
-    name: "Galle",
-    routeLabel: "Galle Fort & Southern Coast",
-    description:
-      "Historic seafront ramparts, cobbled boutique lanes, and golden lighthouse sunsets.",
-  },
-  {
-    name: "Nuwara Eliya",
-    routeLabel: "Nuwara Eliya Tea Country",
-    description:
-      "Cool highland air, sprawling tea estates, waterfalls, and tranquil lakeside drives.",
-  },
-  {
-    name: "Mirissa",
-    routeLabel: "Mirissa & South Coast Beaches",
-    description:
-      "Palm-fringed bays, warm coastal horizons, and relaxed southern seaside escapes.",
-  },
-  {
-    name: "Yala",
-    routeLabel: "Yala National Park",
-    description:
-      "Wilderness lagoons, elephants, and guided wildlife safaris in southern Sri Lanka.",
-  },
-] as const;
-
-const TRIP_TYPE_OPTIONS = [
+const FALLBACK_TRIP_TYPES = [
   "Airport Transfer",
   "Hotel Transfer",
   "Private Day Tour",
@@ -144,15 +60,22 @@ interface SubmittedResult {
 
 export function TourismExperience({
   vehicles,
+  tourismCards,
+  destinations,
   faqs,
   whatsappFallback,
 }: {
   vehicles: Vehicle[];
+  tourismCards: TourismCard[];
+  destinations: DestinationEntry[];
   faqs: FAQItem[];
   whatsappFallback: string;
 }) {
   const cutout = useCutout();
-  const siteImg = useSiteImage();
+  const tripTypeOptions = useMemo(() => {
+    const names = tourismCards.map((c) => (c.tripType || c.title).trim()).filter(Boolean);
+    return names.length > 0 ? Array.from(new Set(names)) : FALLBACK_TRIP_TYPES;
+  }, [tourismCards]);
   // Preload both vehicle cutouts
   useEffect(() => {
     vehicles.forEach((v) => {
@@ -529,111 +452,127 @@ export function TourismExperience({
       {/* ==================================================================
           02. TOURISM SERVICES — YOUR JOURNEY, YOUR WAY
           ================================================================== */}
-      <section
-        className={styles.servicesSection}
-        aria-labelledby="tourism-services-heading"
-      >
-        <div className={styles.container}>
-          <h2 id="tourism-services-heading" className={styles.sectionDisplay}>
-            Your Journey, Your Way
-          </h2>
+      {tourismCards.length > 0 && (
+        <section
+          className={styles.servicesSection}
+          aria-labelledby="tourism-services-heading"
+        >
+          <div className={styles.container}>
+            <h2 id="tourism-services-heading" className={styles.sectionDisplay}>
+              Your Journey, Your Way
+            </h2>
 
-          <div className={styles.servicesGrid}>
-            {TOURISM_SERVICES.map((svc, svcIndex) => (
-              <button
-                key={svc.title}
-                type="button"
-                onClick={() => handleSelectService(svc.tripType)}
-                className={styles.serviceItem}
-              >
-                <div className={styles.servicePhotoWrap}>
-                  <Image
-                    src={siteImg(`tourismService${svcIndex + 1}`)}
-                    alt={svc.title}
-                    fill
-                    sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className={styles.servicePhoto}
-                  />
-                </div>
-                <div className={styles.serviceTitleRow}>
-                  <h3 className={styles.serviceTitle}>{svc.title}</h3>
-                  <ArrowRight size={16} className={styles.serviceArrow} />
-                </div>
-                <p className={styles.serviceDesc}>{svc.description}</p>
-              </button>
-            ))}
+            <div className={styles.servicesGrid}>
+              {tourismCards.map((svc) => (
+                <button
+                  key={svc.id}
+                  type="button"
+                  onClick={() => handleSelectService(svc.tripType || svc.title)}
+                  className={styles.serviceItem}
+                >
+                  <div className={styles.servicePhotoWrap}>
+                    {svc.image ? (
+                      <Image
+                        src={svc.image}
+                        alt={svc.title}
+                        fill
+                        sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className={styles.servicePhoto}
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-surface-alt" />
+                    )}
+                  </div>
+                  <div className={styles.serviceTitleRow}>
+                    <h3 className={styles.serviceTitle}>{svc.title}</h3>
+                    <ArrowRight size={16} className={styles.serviceArrow} />
+                  </div>
+                  <p className={styles.serviceDesc}>{svc.description}</p>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ==================================================================
           03. EXPLORE SRI LANKA — HORIZONTAL DESTINATION GALLERY
           ================================================================== */}
-      <section
-        className={styles.destinationsSection}
-        aria-labelledby="explore-sri-lanka-heading"
-      >
-        <div className={styles.container}>
-          <div className={styles.destinationsHeader}>
-            <div>
-              <h2
-                id="explore-sri-lanka-heading"
-                className={styles.sectionDisplay}
-              >
-                Where Would You Like to Go?
-              </h2>
-            </div>
-            <div className={styles.galleryControls}>
-              <button
-                type="button"
-                onClick={() => scrollGallery("left")}
-                aria-label="Scroll destinations left"
-                className={styles.galleryArrowBtn}
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollGallery("right")}
-                aria-label="Scroll destinations right"
-                className={styles.galleryArrowBtn}
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div ref={galleryRailRef} className={styles.galleryRail}>
-          {EXPLORE_DESTINATIONS.map((dest, destIndex) => (
-            <article key={dest.name} className={styles.destCard}>
-              <div className={styles.destImageWrap}>
-                <Image
-                  src={siteImg(`tourismExplore${destIndex + 1}`)}
-                  alt={dest.name}
-                  fill
-                  sizes="(max-width: 767px) 82vw, 350px"
-                  className={styles.destImage}
-                />
+      {destinations.length > 0 && (
+        <section
+          className={styles.destinationsSection}
+          aria-labelledby="explore-sri-lanka-heading"
+        >
+          <div className={styles.container}>
+            <div className={styles.destinationsHeader}>
+              <div>
+                <h2
+                  id="explore-sri-lanka-heading"
+                  className={styles.sectionDisplay}
+                >
+                  Where Would You Like to Go?
+                </h2>
               </div>
-              <div className={styles.destBody}>
-                <div>
-                  <h3 className={styles.destName}>{dest.name}</h3>
-                  <p className={styles.destDesc}>{dest.description}</p>
-                </div>
+              <div className={styles.galleryControls}>
                 <button
                   type="button"
-                  onClick={() => handleSelectDestination(dest.routeLabel)}
-                  className={styles.destAction}
+                  onClick={() => scrollGallery("left")}
+                  aria-label="Scroll destinations left"
+                  className={styles.galleryArrowBtn}
                 >
-                  Plan a journey here
-                  <ArrowRight size={15} />
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollGallery("right")}
+                  aria-label="Scroll destinations right"
+                  className={styles.galleryArrowBtn}
+                >
+                  <ChevronRight size={18} />
                 </button>
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
+            </div>
+          </div>
+
+          <div ref={galleryRailRef} className={styles.galleryRail}>
+            {destinations.map((dest) => {
+              const photo = dest.image || dest.heroImage || "";
+              const routeLabel = dest.area ? `${dest.name} (${dest.area})` : dest.name;
+              return (
+                <article key={dest.slug} className={styles.destCard}>
+                  <div className={styles.destImageWrap}>
+                    {photo ? (
+                      <Image
+                        src={photo}
+                        alt={dest.name}
+                        fill
+                        sizes="(max-width: 767px) 82vw, 350px"
+                        className={styles.destImage}
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-surface-alt" />
+                    )}
+                  </div>
+                  <div className={styles.destBody}>
+                    <div>
+                      <h3 className={styles.destName}>{dest.name}</h3>
+                      <p className={styles.destDesc}>{dest.description}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectDestination(routeLabel)}
+                      className={styles.destAction}
+                    >
+                      Plan a journey here
+                      <ArrowRight size={15} />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ==================================================================
           04. PLAN YOUR PRIVATE JOURNEY
@@ -817,7 +756,7 @@ export function TourismExperience({
                       onChange={(e) => setTripType(e.target.value)}
                       className={styles.input}
                     >
-                      {TRIP_TYPE_OPTIONS.map((opt) => (
+                      {tripTypeOptions.map((opt) => (
                         <option key={opt} value={opt}>
                           {opt}
                         </option>

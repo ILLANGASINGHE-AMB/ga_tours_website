@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { MAIN_KEY, StorageNotConfiguredError, kvGet, kvInsertIfMissing, kvSet } from "@/lib/backend";
-import { createSeedDatabase } from "@/lib/seed";
+import { DEFAULT_TOURISM_CARDS, createSeedDatabase } from "@/lib/seed";
 import type { Database } from "@/types/cms";
 import { generateId } from "@/lib/utils";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
@@ -9,12 +9,14 @@ import {
   sqlListDestinations,
   sqlListGallery,
   sqlListServices,
+  sqlListTourismCards,
   sqlListVehicles,
 } from "@/lib/sqlCatalog";
 
 function migrate(parsed: Database): Database {
   if (!parsed.siteConfig) parsed.siteConfig = createDefaultSiteConfigState();
   if (!parsed.siteContent) parsed.siteContent = createDefaultSiteContentState(parsed.services, parsed.settings);
+  if (!Array.isArray(parsed.tourismCards)) parsed.tourismCards = structuredClone(DEFAULT_TOURISM_CARDS);
   for (const v of [parsed.siteContent.published, parsed.siteContent.draft, parsed.siteContent.previous]) {
     if (!v) continue;
     if (!v.freight) v.freight = structuredClone(DEFAULT_FREIGHT);
@@ -75,17 +77,19 @@ export function addActivity(
 }
 
 export async function getPublicData() {
-  const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations] = await Promise.all([
+  const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards] = await Promise.all([
     readDbCached(),
     sqlListVehicles(),
     sqlListGallery(),
     sqlListServices(),
     sqlListDestinations(),
+    sqlListTourismCards(),
   ]);
   const vehicles = sqlVehicles ?? db.vehicles;
   const gallery = sqlGallery ?? db.gallery;
   const services = sqlServices ?? db.siteContent.published.services;
   const destinations = sqlDestinations ?? db.siteContent.published.destinations;
+  const tourismCards = sqlTourismCards ?? db.tourismCards ?? [];
 
   return {
     settings: db.settings,
@@ -93,6 +97,7 @@ export async function getPublicData() {
     homepageSections: [...db.homepageSections].sort((a, b) => a.order - b.order),
     services,
     destinations,
+    tourismCards: [...tourismCards].sort((a, b) => a.order - b.order),
     whyChooseUs: [...db.whyChooseUs].sort((a, b) => a.order - b.order),
     navigation: [...db.navigation].filter((n) => n.visible).sort((a, b) => a.order - b.order),
     vehicles: [...vehicles].filter((v) => v.active && !v.archived).sort((a, b) => a.order - b.order),

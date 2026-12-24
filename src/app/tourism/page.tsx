@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TourismPage() {
   const data = await getPublicData();
-  const { services } = await getSiteContent();
+  const { services, destinations } = await getSiteContent();
   const service = services.find((s) => s.slug === "tourism");
   if (!service) notFound();
   const vehicles = data.vehicles.filter((v) => v.service === "tourism");
@@ -52,6 +52,8 @@ export default async function TourismPage() {
       )}
       <TourismExperience
         vehicles={vehicles}
+        tourismCards={data.tourismCards}
+        destinations={destinations}
         faqs={faqs}
         whatsappFallback={data.settings.whatsappTourism || data.settings.whatsappDefault}
       />

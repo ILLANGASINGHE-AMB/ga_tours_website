@@ -191,12 +191,22 @@ export interface AdminUser {
   passwordHash: string;
 }
 
+export interface TourismCard {
+  id: string;
+  title: string;
+  tripType: string;
+  description: string;
+  image: string;
+  order: number;
+}
+
 export interface Database {
   users: AdminUser[];
   settings: SiteSettings;
   hero: HeroContent;
   homepageSections: HomepageSectionConfig[];
   services: ServiceContent[];
+  tourismCards?: TourismCard[];
   whyChooseUs: WhyChooseUsItem[];
   navigation: NavigationItem[];
   vehicles: Vehicle[];

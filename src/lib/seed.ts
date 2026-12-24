@@ -1,5 +1,62 @@
 import { hashPassword } from "@/lib/password";
-import type { Database } from "@/types/cms";
+import type { Database, TourismCard } from "@/types/cms";
+
+export const DEFAULT_TOURISM_CARDS: TourismCard[] = [
+  {
+    id: "tour-card-1",
+    title: "Airport Transfers",
+    tripType: "Airport Transfer",
+    description:
+      "Punctual meet-and-greet pickups and drop-offs at Bandaranaike International Airport (CMB), day or night.",
+    image: "/images/toyota-aqua.jpg",
+    order: 1,
+  },
+  {
+    id: "tour-card-2",
+    title: "Hotel Transfers",
+    tripType: "Hotel Transfer",
+    description:
+      "Direct, air-conditioned point-to-point transfers between Colombo, coastal resorts, and hill-country stays.",
+    image: "/images/destinations/hero/galle-fort.webp",
+    order: 2,
+  },
+  {
+    id: "tour-card-3",
+    title: "Private Day Tours",
+    tripType: "Private Day Tour",
+    description:
+      "Flexible single-day excursions tailored to your pace with an experienced local chauffeur.",
+    image: "/images/destinations/destinations/kandy-temple.webp",
+    order: 3,
+  },
+  {
+    id: "tour-card-4",
+    title: "Family Trips",
+    tripType: "Family Trip",
+    description:
+      "Generous cabin seating and luggage space for relaxed multi-generational travel across the island.",
+    image: "/images/toyota-hiace.jpg",
+    order: 4,
+  },
+  {
+    id: "tour-card-5",
+    title: "Multi-Day Tours",
+    tripType: "Multi-Day Tour",
+    description:
+      "Custom multi-stop itineraries connecting cultural heritage, misty tea estates, and golden beaches.",
+    image: "/images/tourism-highlands.jpg",
+    order: 5,
+  },
+  {
+    id: "tour-card-6",
+    title: "Island-Wide Transport",
+    tripType: "Island-Wide Transport",
+    description:
+      "Dedicated chauffeur-driven transport available across every province with transparent route quotations.",
+    image: "/images/destinations/hero/sigiriya.webp",
+    order: 6,
+  },
+];
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 import { createDefaultSiteContentState } from "@/lib/siteContent";
 
@@ -88,6 +145,7 @@ export function createSeedDatabase(): Database {
       { id: "gallery-preview", label: "Gallery Preview", visible: true, order: 7 },
       { id: "contact", label: "Contact Section", visible: true, order: 8 },
     ],
+    tourismCards: structuredClone(DEFAULT_TOURISM_CARDS),
     services: [
       {
         slug: "rent-a-car",

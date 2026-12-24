@@ -3,6 +3,7 @@ import type {
   DestinationEntry,
   GalleryItem,
   ServiceContent,
+  TourismCard,
   Vehicle,
 } from "@/types/cms";
 
@@ -348,4 +349,41 @@ export async function sqlSyncDestinations(
     sort_order: i + 1,
   }));
   return pgSyncTable("destinations", "slug", rows);
+}
+
+interface TourismCardRow {
+  id: string;
+  title: string;
+  trip_type: string;
+  description: string;
+  image_url: string;
+  sort_order: number;
+}
+
+export async function sqlListTourismCards(): Promise<TourismCard[] | null> {
+  const rows = await pgSelect<TourismCardRow>(
+    "tourism_cards",
+    "select=*&order=sort_order.asc,title.asc"
+  );
+  if (!rows) return null;
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    tripType: r.trip_type || r.title,
+    description: r.description || "",
+    image: r.image_url || "",
+    order: r.sort_order ?? 0,
+  }));
+}
+
+export async function sqlSyncTourismCards(cards: TourismCard[]): Promise<boolean> {
+  const rows = cards.map((c, i) => ({
+    id: c.id,
+    title: c.title,
+    trip_type: c.tripType || c.title,
+    description: c.description || "",
+    image_url: c.image || "",
+    sort_order: c.order || i + 1,
+  }));
+  return pgSyncTable("tourism_cards", "id", rows);
 }

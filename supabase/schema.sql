@@ -197,3 +197,35 @@ insert into public.destinations (slug, name, area, description, image_url, hero_
 insert into public.destinations (slug, name, area, description, image_url, hero_image_url, highlights, nearby, sort_order) values ('kandy-temple', 'Temple of the Tooth', 'Kandy', 'Beside Kandy Lake, this active Buddhist temple houses a relic traditionally venerated as a tooth of the Buddha. Its shrine rooms and courtyards are part of Kandy’s historic royal precinct.', '/images/destinations/destinations/kandy-temple.webp', '/images/destinations/hero/kandy-temple.webp', '["Sacred shrine", "Temple architecture", "Kandy Lake"]'::jsonb, '["Royal Palace of Kandy", "Royal Botanic Gardens, Peradeniya"]'::jsonb, 6) on conflict (slug) do nothing;
 insert into public.destinations (slug, name, area, description, image_url, hero_image_url, highlights, nearby, sort_order) values ('horton-plains', 'Horton Plains', 'Central Highlands', 'Walk through open montane grassland and cloud forest on the high plateau. The trail takes in the World’s End escarpment and Baker’s Falls.', '/images/destinations/destinations/horton-plains.webp', '/images/destinations/hero/horton-plains.webp', '["World’s End", "Baker’s Falls", "Cloud forest"]'::jsonb, '["Ohiya", "Pattipola"]'::jsonb, 7) on conflict (slug) do nothing;
 insert into public.destinations (slug, name, area, description, image_url, hero_image_url, highlights, nearby, sort_order) values ('yala-national-park', 'Yala National Park', 'Southern Sri Lanka', 'Explore dry woodland, open grassland and lagoons on a guided safari. The park supports elephants, leopards and many bird species, with sightings varying by visit.', '/images/destinations/destinations/yala-national-park.webp', '/images/destinations/hero/yala-national-park.webp', '["Guided safaris", "Wildlife viewing", "Lagoons and scrubland"]'::jsonb, '["Kataragama", "Tissamaharama"]'::jsonb, 8) on conflict (slug) do nothing;
+
+-- =============================================================================
+-- 8. TOURISM CARDS ("Your Journey, Your Way" cards on /tourism)
+-- =============================================================================
+create table if not exists public.tourism_cards (
+  id          text primary key,
+  title       text not null,
+  trip_type   text not null default '',
+  description text not null default '',
+  image_url   text not null default '',
+  sort_order  integer not null default 0,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create index if not exists idx_tourism_cards_order on public.tourism_cards (sort_order, title);
+
+alter table public.tourism_cards enable row level security;
+grant select, insert, update, delete on public.tourism_cards to service_role;
+
+drop trigger if exists trg_tourism_cards_updated_at on public.tourism_cards;
+create trigger trg_tourism_cards_updated_at
+  before update on public.tourism_cards
+  for each row execute function public.set_updated_at();
+
+-- Seed: tourism_cards
+insert into public.tourism_cards (id, title, trip_type, description, image_url, sort_order) values ('tour-card-1', 'Airport Transfers', 'Airport Transfer', 'Punctual meet-and-greet pickups and drop-offs at Bandaranaike International Airport (CMB), day or night.', '/images/toyota-aqua.jpg', 1) on conflict (id) do nothing;
+insert into public.tourism_cards (id, title, trip_type, description, image_url, sort_order) values ('tour-card-2', 'Hotel Transfers', 'Hotel Transfer', 'Direct, air-conditioned point-to-point transfers between Colombo, coastal resorts, and hill-country stays.', '/images/destinations/hero/galle-fort.webp', 2) on conflict (id) do nothing;
+insert into public.tourism_cards (id, title, trip_type, description, image_url, sort_order) values ('tour-card-3', 'Private Day Tours', 'Private Day Tour', 'Flexible single-day excursions tailored to your pace with an experienced local chauffeur.', '/images/destinations/destinations/kandy-temple.webp', 3) on conflict (id) do nothing;
+insert into public.tourism_cards (id, title, trip_type, description, image_url, sort_order) values ('tour-card-4', 'Family Trips', 'Family Trip', 'Generous cabin seating and luggage space for relaxed multi-generational travel across the island.', '/images/toyota-hiace.jpg', 4) on conflict (id) do nothing;
+insert into public.tourism_cards (id, title, trip_type, description, image_url, sort_order) values ('tour-card-5', 'Multi-Day Tours', 'Multi-Day Tour', 'Custom multi-stop itineraries connecting cultural heritage, misty tea estates, and golden beaches.', '/images/tourism-highlands.jpg', 5) on conflict (id) do nothing;
+insert into public.tourism_cards (id, title, trip_type, description, image_url, sort_order) values ('tour-card-6', 'Island-Wide Transport', 'Island-Wide Transport', 'Dedicated chauffeur-driven transport available across every province with transparent route quotations.', '/images/destinations/hero/sigiriya.webp', 6) on conflict (id) do nothing;

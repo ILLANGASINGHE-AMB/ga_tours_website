@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Car,
   Briefcase,
+  Compass,
   MapPin,
   FileEdit,
   Image as ImageIcon,
@@ -26,6 +27,7 @@ import { useSiteImage } from "@/components/SiteImagesProvider";
 import { ChangePasswordButton } from "@/components/admin/ChangePassword";
 import { FleetEditor } from "@/components/admin/FleetEditor";
 import { ServicesEditor } from "@/components/admin/ServicesEditor";
+import { TourismCardsEditor } from "@/components/admin/TourismCardsEditor";
 import { DestinationsEditor } from "@/components/admin/DestinationsEditor";
 import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { ContentEditor } from "@/components/admin/ContentEditor";
@@ -46,6 +48,7 @@ type Tab =
   | "dashboard"
   | "fleet"
   | "services"
+  | "tourism-cards"
   | "destinations"
   | "cms"
   | "appearance"
@@ -241,6 +244,7 @@ export function AdminClient() {
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "fleet", label: "Fleet", icon: Car },
     { id: "services", label: "Services", icon: Briefcase },
+    { id: "tourism-cards", label: "Tourism Cards", icon: Compass },
     { id: "destinations", label: "Destinations", icon: MapPin },
     { id: "gallery", label: "Gallery", icon: ImageIcon },
     { id: "cms", label: "Homepage & CMS", icon: FileEdit },
@@ -490,6 +494,17 @@ export function AdminClient() {
             }
             onSave={(services, summary) =>
               saveSection("services", services, summary || "Services saved and live.")
+            }
+          />
+        )}
+
+        {/* TOURISM CARDS */}
+        {tab === "tourism-cards" && (
+          <TourismCardsEditor
+            cards={data.tourismCards ?? []}
+            onChange={(tourismCards) => setData({ ...data, tourismCards })}
+            onSave={(tourismCards, summary) =>
+              saveSection("tourismCards", tourismCards, summary || "Tourism cards saved and live.")
             }
           />
         )}

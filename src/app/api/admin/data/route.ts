@@ -7,10 +7,12 @@ import {
   sqlListDestinations,
   sqlListGallery,
   sqlListServices,
+  sqlListTourismCards,
   sqlListVehicles,
   sqlSyncDestinations,
   sqlSyncGallery,
   sqlSyncServices,
+  sqlSyncTourismCards,
   sqlSyncVehicles,
 } from "@/lib/sqlCatalog";
 import type {
@@ -18,6 +20,7 @@ import type {
   DestinationEntry,
   GalleryItem,
   ServiceContent,
+  TourismCard,
   Vehicle,
 } from "@/types/cms";
 import { z } from "zod";
@@ -122,14 +125,29 @@ const destinationsSchema = z.array(
   "Duplicate destination slug."
 );
 
+const tourismCardsSchema = z.array(
+  z.object({
+    id: str(80).min(1),
+    title: str(100).min(1),
+    tripType: str(80),
+    description: str(500),
+    image: optionalAsset,
+    order: z.number(),
+  })
+).refine(
+  (items) => new Set(items.map((x) => x.id)).size === items.length,
+  "Duplicate tourism card id."
+);
+
 export const dynamic = "force-dynamic";
 
 async function hydrateFromSqlTables(db: Database) {
-  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations] = await Promise.all([
+  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards] = await Promise.all([
     sqlListVehicles(),
     sqlListGallery(),
     sqlListServices(),
     sqlListDestinations(),
+    sqlListTourismCards(),
   ]);
   if (sqlVehicles !== null) db.vehicles = sqlVehicles;
   if (sqlGallery !== null) db.gallery = sqlGallery;
@@ -140,6 +158,7 @@ async function hydrateFromSqlTables(db: Database) {
   if (sqlDestinations !== null && db.siteContent?.published) {
     db.siteContent.published.destinations = sqlDestinations;
   }
+  if (sqlTourismCards !== null) db.tourismCards = sqlTourismCards;
   return db;
 }
 
@@ -182,6 +201,7 @@ export async function PATCH(request: Request) {
       "navigation",
       "vehicles",
       "services",
+      "tourismCards",
       "destinations",
       "faqs",
       "testimonials",
@@ -222,6 +242,13 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: `destinations.${i.path.join(".")}: ${i.message}` }, { status: 400 });
       }
       value = parsed.data;
+    } else if (body.section === "tourismCards") {
+      const parsed = tourismCardsSchema.safeParse(value);
+      if (!parsed.success) {
+        const i = parsed.error.issues[0];
+        return NextResponse.json({ error: `tourismCards.${i.path.join(".")}: ${i.message}` }, { status: 400 });
+      }
+      value = parsed.data;
     }
 
     const db = await hydrateFromSqlTables(await readDb());
@@ -246,6 +273,10 @@ export async function PATCH(request: Request) {
       await sqlSyncDestinations(list);
       db.siteContent.published.destinations = list;
       if (db.siteContent.draft) db.siteContent.draft.destinations = list;
+    } else if (body.section === "tourismCards") {
+      const list = value as TourismCard[];
+      await sqlSyncTourismCards(list);
+      db.tourismCards = list;
     } else {
       (db as unknown as Record<string, unknown>)[body.section] = value;
     }
@@ -279,6 +310,9 @@ export async function PATCH(request: Request) {
       revalidatePath("/");
       revalidatePath("/destinations");
       revalidatePath("/destinations/[slug]", "page");
+      revalidatePath("/tourism");
+    } else if (body.section === "tourismCards") {
+      revalidatePath("/tourism");
     }
 
     const { users: _users, ...safeDb } = db;

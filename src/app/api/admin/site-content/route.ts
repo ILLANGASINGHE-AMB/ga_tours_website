@@ -104,5 +104,6 @@ export async function POST(request: Request) {
   revalidatePath("/destinations");
   revalidatePath("/destinations/[slug]", "page");
   revalidatePath("/services/[slug]", "page");
+  revalidatePath("/tourism");
   return NextResponse.json({ siteContent: state });
 }
