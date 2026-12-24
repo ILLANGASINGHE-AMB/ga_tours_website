@@ -47,8 +47,8 @@ export function ScrollRevealObserver() {
         });
       },
       {
-        threshold: 0.12,
-        rootMargin: "0px 0px -48px 0px",
+        threshold: 0.01,
+        rootMargin: "0px 0px 40px 0px",
       }
     );
 
@@ -133,18 +133,11 @@ export function ScrollRevealObserver() {
         registerSection(section, index === 0 && hasHeroChild);
       });
 
-      // Gently reveal footer
+      // Keep footer always visible so scrolling to the bottom never shows blank space
       const footer = document.querySelector("footer");
-      if (footer && (footer as HTMLElement).dataset.gaRevealInit !== "1") {
-        (footer as HTMLElement).dataset.gaRevealInit = "1";
-        footer.classList.add("ga-reveal-section");
-        const vh = window.innerHeight || 800;
-        if (footer.getBoundingClientRect().top < vh * 0.96) {
-          requestAnimationFrame(() => footer.classList.add("ga-in-view"));
-        } else {
-          io.observe(footer);
-          observedElements.add(footer);
-        }
+      if (footer) {
+        footer.classList.remove("ga-reveal-section");
+        footer.classList.add("ga-in-view");
       }
     };
 
@@ -163,7 +156,8 @@ export function ScrollRevealObserver() {
       const vh = window.innerHeight || 800;
       observedElements.forEach((el) => {
         if (el.classList.contains("ga-in-view")) return;
-        if (el.getBoundingClientRect().top < vh * 0.95) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh + 40 || rect.bottom < vh) {
           el.classList.add("ga-in-view");
           io.unobserve(el);
         }
