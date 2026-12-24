@@ -4,9 +4,11 @@ import { getAdminSession } from "@/lib/auth";
 import { addActivity, readDb, writeDb } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
+  sqlGetAboutSection,
   sqlGetExploreSection,
   sqlListDestinations,
   sqlListServices,
+  sqlSaveAboutSection,
   sqlSaveExploreSection,
   sqlSyncDestinations,
   sqlSyncServices,
@@ -21,13 +23,15 @@ const unauthorized = () => NextResponse.json({ error: "Unauthorized" }, { status
 export async function GET() {
   if (!(await getAdminSession())) return unauthorized();
   const db = await readDb();
-  const [sqlServices, sqlDestinations, sqlExplore] = await Promise.all([
+  const [sqlServices, sqlDestinations, sqlExplore, sqlAbout] = await Promise.all([
     sqlListServices(),
     sqlListDestinations(),
     sqlGetExploreSection(),
+    sqlGetAboutSection(),
   ]);
   if (sqlServices !== null) db.siteContent.published.services = sqlServices;
   if (sqlDestinations !== null) db.siteContent.published.destinations = sqlDestinations;
+  if (sqlAbout !== null) db.siteContent.published.aboutPage = sqlAbout;
   if (sqlExplore !== null && db.siteContent.published.home) {
     db.siteContent.published.home.exploreHeading = sqlExplore.heading;
     db.siteContent.published.home.exploreViewAllLabel = sqlExplore.viewAllLabel;
@@ -80,6 +84,7 @@ export async function POST(request: Request) {
           heading: state.published.home.exploreHeading,
           viewAllLabel: state.published.home.exploreViewAllLabel,
         }),
+        sqlSaveAboutSection(state.published.aboutPage),
       ]);
       addActivity(db, session.name, "Published", "Site Content", "Published page-content changes live.");
       break;
@@ -99,6 +104,7 @@ export async function POST(request: Request) {
           heading: state.published.home.exploreHeading,
           viewAllLabel: state.published.home.exploreViewAllLabel,
         }),
+        sqlSaveAboutSection(state.published.aboutPage),
       ]);
       addActivity(db, session.name, "Rolled Back", "Site Content", "Restored previous published page content.");
       break;
@@ -120,5 +126,6 @@ export async function POST(request: Request) {
   revalidatePath("/destinations/[slug]", "page");
   revalidatePath("/services/[slug]", "page");
   revalidatePath("/tourism");
+  revalidatePath("/about");
   return NextResponse.json({ siteContent: state });
 }

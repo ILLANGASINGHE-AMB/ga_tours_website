@@ -8,6 +8,7 @@ import {
   Briefcase,
   Compass,
   MapPin,
+  Info,
   FileEdit,
   Image as ImageIcon,
   MessageSquareHeart,
@@ -30,6 +31,7 @@ import { ServicesEditor } from "@/components/admin/ServicesEditor";
 import { TourismCardsEditor } from "@/components/admin/TourismCardsEditor";
 import { DestinationsEditor } from "@/components/admin/DestinationsEditor";
 import { GalleryEditor } from "@/components/admin/GalleryEditor";
+import { AboutEditor } from "@/components/admin/AboutEditor";
 import { ContentEditor } from "@/components/admin/ContentEditor";
 import { AppearanceEditor } from "@/components/admin/AppearanceEditor";
 import type {
@@ -43,13 +45,14 @@ import {
 } from "@/lib/utils";
 
 type AdminData = Omit<Database, "users">;
-type SaveSection = keyof Omit<AdminData, "activityLogs"> | "destinations" | "exploreSection";
+type SaveSection = keyof Omit<AdminData, "activityLogs"> | "destinations" | "exploreSection" | "aboutSection";
 type Tab =
   | "dashboard"
   | "fleet"
   | "services"
   | "tourism-cards"
   | "destinations"
+  | "about"
   | "cms"
   | "appearance"
   | "content"
@@ -247,6 +250,7 @@ export function AdminClient() {
     { id: "tourism-cards", label: "Tourism Cards", icon: Compass },
     { id: "destinations", label: "Explore Sri Lanka", icon: MapPin },
     { id: "gallery", label: "Gallery", icon: ImageIcon },
+    { id: "about", label: "About", icon: Info },
     { id: "cms", label: "Homepage & CMS", icon: FileEdit },
     { id: "appearance", label: "Appearance", icon: Palette },
     { id: "content", label: "Pages & Sections", icon: LayoutTemplate },
@@ -674,6 +678,16 @@ export function AdminClient() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* ABOUT */}
+        {tab === "about" && data.siteContent?.published?.aboutPage && (
+          <AboutEditor
+            about={data.siteContent.published.aboutPage}
+            onSave={(about, summary) =>
+              saveSection("aboutSection", about, summary || "About page saved and live.")
+            }
+          />
         )}
 
         {/* GALLERY */}

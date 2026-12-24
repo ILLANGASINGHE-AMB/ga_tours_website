@@ -1,5 +1,7 @@
 import { USE_SUPABASE, supabaseHeaders, supabaseUrl } from "@/lib/backend";
 import type {
+  AboutPageContent,
+  AboutPhoto,
   DestinationEntry,
   GalleryItem,
   ServiceContent,
@@ -436,6 +438,78 @@ export async function sqlSaveExploreSection(
     const txt = await res.text().catch(() => "");
     if (isMissingTable(res.status, txt)) return false;
     throw new Error(`Supabase upsert explore_section failed (${res.status}): ${txt}`);
+  }
+  return true;
+}
+
+interface AboutSectionRow {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  story: string;
+  coverage_title: string;
+  cta_label: string;
+  stats: { label: string; value: string }[];
+  photos: AboutPhoto[];
+}
+
+export async function sqlGetAboutSection(): Promise<AboutPageContent | null> {
+  const rows = await pgSelect<AboutSectionRow>(
+    "about_section",
+    "select=*&id=eq.default&limit=1"
+  );
+  if (!rows || rows.length === 0) return null;
+  const r = rows[0];
+  const photos = Array.isArray(r.photos) ? r.photos.slice(0, 5) : [];
+  const front = photos[0];
+  const back = photos[1] ?? photos[0];
+  return {
+    eyebrow: r.eyebrow || "Our Story",
+    headline: r.headline || "",
+    story: r.story || "",
+    coverageTitle: r.coverage_title || "Service Coverage",
+    ctaLabel: r.cta_label || "Explore Our Fleet",
+    stats: Array.isArray(r.stats) ? r.stats : [],
+    photos,
+    photoFront: front?.url || "",
+    photoFrontAlt: front?.alt || "",
+    photoBack: back?.url || "",
+    photoBackAlt: back?.alt || "",
+  };
+}
+
+export async function sqlSaveAboutSection(about: AboutPageContent): Promise<boolean> {
+  if (!USE_SUPABASE) return false;
+  const photos = (about.photos ?? [
+    ...(about.photoFront ? [{ url: about.photoFront, alt: about.photoFrontAlt }] : []),
+    ...(about.photoBack ? [{ url: about.photoBack, alt: about.photoBackAlt }] : []),
+  ]).slice(0, 5);
+
+  const base = `${supabaseUrl()}/rest/v1/about_section`;
+  const res = await fetch(`${base}?on_conflict=id`, {
+    method: "POST",
+    headers: supabaseHeaders({
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal",
+    }),
+    body: JSON.stringify([
+      {
+        id: "default",
+        eyebrow: about.eyebrow,
+        headline: about.headline,
+        story: about.story,
+        coverage_title: about.coverageTitle,
+        cta_label: about.ctaLabel,
+        stats: about.stats,
+        photos,
+      },
+    ]),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    if (isMissingTable(res.status, txt)) return false;
+    throw new Error(`Supabase upsert about_section failed (${res.status}): ${txt}`);
   }
   return true;
 }

@@ -317,6 +317,11 @@ export interface HomeContent {
   aboutImageAlt: string;
 }
 
+export interface AboutPhoto {
+  url: string;
+  alt: string;
+}
+
 export interface AboutPageContent {
   eyebrow: string;
   headline: string;
@@ -328,6 +333,7 @@ export interface AboutPageContent {
   photoBackAlt: string;
   photoFront: string;
   photoFrontAlt: string;
+  photos?: AboutPhoto[];
 }
 
 export interface SiteContent {

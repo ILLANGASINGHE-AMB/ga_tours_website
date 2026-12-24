@@ -3,6 +3,7 @@ import { getAdminSession } from "@/lib/auth";
 import { readDbCached } from "@/lib/store";
 import { PREVIEW_COOKIE } from "@/lib/siteConfig";
 import {
+  sqlGetAboutSection,
   sqlGetExploreSection,
   sqlListDestinations,
   sqlListServices,
@@ -10,15 +11,17 @@ import {
 import type { SiteContent } from "@/types/cms";
 
 async function overlaySqlTables(content: SiteContent): Promise<SiteContent> {
-  const [sqlServices, sqlDestinations, sqlExplore] = await Promise.all([
+  const [sqlServices, sqlDestinations, sqlExplore, sqlAbout] = await Promise.all([
     sqlListServices(),
     sqlListDestinations(),
     sqlGetExploreSection(),
+    sqlGetAboutSection(),
   ]);
   return {
     ...content,
     services: sqlServices ?? content.services,
     destinations: sqlDestinations ?? content.destinations,
+    aboutPage: sqlAbout ?? content.aboutPage,
     home: sqlExplore
       ? {
           ...content.home,

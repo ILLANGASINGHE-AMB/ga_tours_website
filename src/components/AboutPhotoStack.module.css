@@ -1,0 +1,221 @@
+.wrap {
+  width: 100%;
+  user-select: none;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 12px 0 30px;
+}
+
+.stageInteractive {
+  cursor: pointer;
+}
+
+.stageInteractive:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 8px;
+  border-radius: 24px;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  border: 6px solid #ffffff;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(29, 26, 28, 0.14);
+  transform-origin: center center;
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Front card */
+.depth0 {
+  z-index: 5;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(1.5deg) scale(1);
+  box-shadow: 0 22px 50px rgba(29, 26, 28, 0.18);
+}
+
+.stageInteractive:hover .depth0 {
+  transform: translate3d(0, -4px, 0) rotate(0deg) scale(1.015);
+  box-shadow: 0 28px 60px rgba(29, 26, 28, 0.22);
+}
+
+/* Stacked cards behind (up to 5 total) */
+.depth1 {
+  z-index: 4;
+  opacity: 0.96;
+  transform: translate3d(-14px, 12px, 0) rotate(-4.5deg) scale(0.95);
+}
+
+.depth2 {
+  z-index: 3;
+  opacity: 0.9;
+  transform: translate3d(14px, 18px, 0) rotate(4.5deg) scale(0.91);
+}
+
+.depth3 {
+  z-index: 2;
+  opacity: 0.82;
+  transform: translate3d(-18px, 24px, 0) rotate(-7deg) scale(0.87);
+}
+
+.depth4 {
+  z-index: 1;
+  opacity: 0.72;
+  transform: translate3d(18px, 28px, 0) rotate(7deg) scale(0.83);
+}
+
+.stageInteractive:hover .depth1 {
+  transform: translate3d(-20px, 14px, 0) rotate(-6.5deg) scale(0.95);
+}
+
+.stageInteractive:hover .depth2 {
+  transform: translate3d(20px, 20px, 0) rotate(6.5deg) scale(0.91);
+}
+
+/* Card toss animations when cycling */
+@keyframes tossNext {
+  0% {
+    z-index: 6;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(1.5deg) scale(1);
+  }
+  42% {
+    z-index: 6;
+    opacity: 0.96;
+    transform: translate3d(52%, -10%, 0) rotate(14deg) scale(0.92);
+  }
+  43% {
+    z-index: 0;
+  }
+  100% {
+    z-index: 0;
+    opacity: 0.72;
+    transform: translate3d(0, 20px, 0) rotate(-5deg) scale(0.86);
+  }
+}
+
+@keyframes tossPrev {
+  0% {
+    z-index: 6;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(1.5deg) scale(1);
+  }
+  42% {
+    z-index: 6;
+    opacity: 0.96;
+    transform: translate3d(-52%, -10%, 0) rotate(-14deg) scale(0.92);
+  }
+  43% {
+    z-index: 0;
+  }
+  100% {
+    z-index: 0;
+    opacity: 0.72;
+    transform: translate3d(0, 20px, 0) rotate(5deg) scale(0.86);
+  }
+}
+
+.exitNext {
+  animation: tossNext 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.exitPrev {
+  animation: tossPrev 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Controls below stack */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-soft);
+  background: #ffffff;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.navBtn:hover:not(:disabled) {
+  border-color: var(--color-ink);
+  transform: scale(1.05);
+}
+
+.navBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dotsWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  border: 0;
+  padding: 0;
+  background: rgba(44, 39, 34, 0.22);
+  cursor: pointer;
+  transition: width 0.28s ease, background-color 0.28s ease;
+}
+
+.dotActive {
+  width: 22px;
+  background: var(--color-accent);
+}
+
+.counter {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .dot,
+  .navBtn {
+    transition: none !important;
+    animation: none !important;
+  }
+}

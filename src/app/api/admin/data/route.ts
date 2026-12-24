@@ -4,12 +4,14 @@ import { getAdminSession } from "@/lib/auth";
 import { readDb, writeDb, addActivity } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
+  sqlGetAboutSection,
   sqlGetExploreSection,
   sqlListDestinations,
   sqlListGallery,
   sqlListServices,
   sqlListTourismCards,
   sqlListVehicles,
+  sqlSaveAboutSection,
   sqlSaveExploreSection,
   sqlSyncDestinations,
   sqlSyncGallery,
@@ -18,6 +20,7 @@ import {
   sqlSyncVehicles,
 } from "@/lib/sqlCatalog";
 import type {
+  AboutPageContent,
   Database,
   DestinationEntry,
   GalleryItem,
@@ -146,16 +149,27 @@ const exploreSectionSchema = z.object({
   viewAllLabel: str(40),
 });
 
+const aboutSectionSchema = z.object({
+  eyebrow: str(40),
+  headline: str(200).min(1),
+  story: str(6000),
+  coverageTitle: str(60),
+  ctaLabel: str(40),
+  stats: z.array(z.object({ label: str(40), value: str(40) })).max(6),
+  photos: z.array(z.object({ url: assetPath, alt: str(200) })).max(5),
+});
+
 export const dynamic = "force-dynamic";
 
 async function hydrateFromSqlTables(db: Database) {
-  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore] = await Promise.all([
+  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore, sqlAbout] = await Promise.all([
     sqlListVehicles(),
     sqlListGallery(),
     sqlListServices(),
     sqlListDestinations(),
     sqlListTourismCards(),
     sqlGetExploreSection(),
+    sqlGetAboutSection(),
   ]);
   if (sqlVehicles !== null) db.vehicles = sqlVehicles;
   if (sqlGallery !== null) db.gallery = sqlGallery;
@@ -170,6 +184,9 @@ async function hydrateFromSqlTables(db: Database) {
   if (sqlExplore !== null && db.siteContent?.published?.home) {
     db.siteContent.published.home.exploreHeading = sqlExplore.heading;
     db.siteContent.published.home.exploreViewAllLabel = sqlExplore.viewAllLabel;
+  }
+  if (sqlAbout !== null && db.siteContent?.published) {
+    db.siteContent.published.aboutPage = sqlAbout;
   }
   return db;
 }
@@ -191,7 +208,8 @@ export async function GET() {
 type AllowedSection =
   | keyof Omit<Database, "users" | "activityLogs">
   | "destinations"
-  | "exploreSection";
+  | "exploreSection"
+  | "aboutSection";
 
 export async function PATCH(request: Request) {
   const session = await getAdminSession();
@@ -217,6 +235,7 @@ export async function PATCH(request: Request) {
       "tourismCards",
       "destinations",
       "exploreSection",
+      "aboutSection",
       "faqs",
       "testimonials",
       "gallery",
@@ -270,6 +289,13 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: `exploreSection.${i.path.join(".")}: ${i.message}` }, { status: 400 });
       }
       value = parsed.data;
+    } else if (body.section === "aboutSection") {
+      const parsed = aboutSectionSchema.safeParse(value);
+      if (!parsed.success) {
+        const i = parsed.error.issues[0];
+        return NextResponse.json({ error: `aboutSection.${i.path.join(".")}: ${i.message}` }, { status: 400 });
+      }
+      value = parsed.data;
     }
 
     const db = await hydrateFromSqlTables(await readDb());
@@ -309,6 +335,28 @@ export async function PATCH(request: Request) {
         db.siteContent.draft.home.exploreHeading = cfg.heading;
         db.siteContent.draft.home.exploreViewAllLabel = cfg.viewAllLabel;
       }
+    } else if (body.section === "aboutSection") {
+      const input = value as {
+        eyebrow: string;
+        headline: string;
+        story: string;
+        coverageTitle: string;
+        ctaLabel: string;
+        stats: { label: string; value: string }[];
+        photos: { url: string; alt: string }[];
+      };
+      const front = input.photos[0];
+      const back = input.photos[1] ?? input.photos[0];
+      const nextAbout: AboutPageContent = {
+        ...input,
+        photoFront: front?.url || "",
+        photoFrontAlt: front?.alt || "",
+        photoBack: back?.url || "",
+        photoBackAlt: back?.alt || "",
+      };
+      await sqlSaveAboutSection(nextAbout);
+      if (db.siteContent?.published) db.siteContent.published.aboutPage = nextAbout;
+      if (db.siteContent?.draft) db.siteContent.draft.aboutPage = nextAbout;
     } else {
       (db as unknown as Record<string, unknown>)[body.section] = value;
     }
@@ -347,6 +395,8 @@ export async function PATCH(request: Request) {
       revalidatePath("/tourism");
     } else if (body.section === "exploreSection") {
       revalidatePath("/");
+    } else if (body.section === "aboutSection") {
+      revalidatePath("/about");
     }
 
     const { users: _users, ...safeDb } = db;

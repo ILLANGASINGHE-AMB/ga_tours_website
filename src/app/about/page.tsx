@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
+import { AboutPhotoStack } from "@/components/AboutPhotoStack";
 import { getPublicData } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
 
@@ -70,18 +71,16 @@ export default async function AboutPage() {
           </div>
 
           <div className="lg:col-span-5 space-y-6">
-            <div className="ga-photo-stack">
-              <img
-                src={about.photoBack}
-                alt={about.photoBackAlt}
-                className="ga-stack-back"
-              />
-              <img
-                src={about.photoFront}
-                alt={about.photoFrontAlt}
-                className="ga-stack-front"
-              />
-            </div>
+            <AboutPhotoStack
+              photos={
+                about.photos && about.photos.length > 0
+                  ? about.photos
+                  : [
+                      ...(about.photoFront ? [{ url: about.photoFront, alt: about.photoFrontAlt }] : []),
+                      ...(about.photoBack ? [{ url: about.photoBack, alt: about.photoBackAlt }] : []),
+                    ]
+              }
+            />
             <div className="grid grid-cols-2 gap-4">
               {about.stats.map((st) => (
                 <div

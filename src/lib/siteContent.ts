@@ -177,6 +177,10 @@ export function createDefaultSiteContent(
       photoBackAlt: "GA Tours white vehicle fleet",
       photoFront: "/images/tourism-highlands.jpg",
       photoFrontAlt: "Scenic Sri Lanka tourism landscape",
+      photos: [
+        { url: "/images/tourism-highlands.jpg", alt: "Scenic Sri Lanka tourism landscape" },
+        { url: "/images/hero-sri-lanka.jpg", alt: "GA Tours white vehicle fleet" },
+      ],
     },
   };
 }
@@ -364,5 +368,6 @@ export const siteContentSchema = z.object({
     photoBackAlt: t(200),
     photoFront: assetPath,
     photoFrontAlt: t(200),
+    photos: z.array(z.object({ url: assetPath, alt: t(200) })).max(5).optional(),
   }),
 });
