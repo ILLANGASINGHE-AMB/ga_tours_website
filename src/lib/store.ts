@@ -5,12 +5,14 @@ import type { Database } from "@/types/cms";
 import { generateId } from "@/lib/utils";
 import { mergeTourismPage } from "@/lib/tourismPage";
 import { mergeRentCarPage } from "@/lib/rentCarPage";
+import { mergeEventsPage } from "@/lib/eventsPage";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 import { DEFAULT_FREIGHT, DEFAULT_HERO, DEFAULT_MARQUEE, DEFAULT_NAV, DEFAULT_WHY, createDefaultSiteContentState } from "@/lib/siteContent";
 import {
   mergeSqlDestinations,
   mergeSqlServices,
   sqlListDestinations,
+  sqlGetEventsPage,
   sqlGetRentCarPage,
   sqlGetTourismPage,
   sqlListFaqs,
@@ -102,7 +104,8 @@ export function addActivity(
 }
 
 export const getPublicData = cache(async () => {
-  const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlFeedbacks, sqlTourismPage, sqlFaqs, sqlRentCarPage] = await Promise.all([
+  const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlFeedbacks, sqlTourismPage, sqlFaqs, sqlRentCarPage, sqlEventsPage] = await Promise.all([
+
     readDbCached(),
     sqlListVehicles(),
     sqlListGallery(),
@@ -113,6 +116,7 @@ export const getPublicData = cache(async () => {
     sqlGetTourismPage(),
     sqlListFaqs(),
     sqlGetRentCarPage(),
+    sqlGetEventsPage(),
   ]);
   const vehicles = sqlVehicles ?? db.vehicles;
   const gallery = sqlGallery ?? db.gallery;
@@ -124,6 +128,7 @@ export const getPublicData = cache(async () => {
     db.siteContent.published.destinations;
   const tourismCards = sqlTourismCards ?? db.tourismCards ?? [];
   const faqs = sqlFaqs ?? db.faqs;
+  const eventsPage = sqlEventsPage ?? mergeEventsPage(db.eventsPage as unknown as Record<string, unknown> | undefined);
   const rentCarPage = sqlRentCarPage ?? mergeRentCarPage(db.rentCarPage as unknown as Record<string, unknown> | undefined);
   const tourismPage = sqlTourismPage ?? mergeTourismPage(db.tourismPage as unknown as Record<string, unknown> | undefined);
   const rawTestimonials = sqlFeedbacks ?? db.testimonials;
@@ -147,6 +152,7 @@ export const getPublicData = cache(async () => {
     vehicles: [...vehicles].filter((v) => v.active && !v.archived).sort((a, b) => a.order - b.order),
     tourismPage,
     rentCarPage,
+    eventsPage,
     faqs: [...faqs].filter((f) => f.visible).sort((a, b) => a.order - b.order),
     testimonials: publicTestimonials,
     gallery: [...gallery].filter((g) => g.visible).sort((a, b) => a.order - b.order),

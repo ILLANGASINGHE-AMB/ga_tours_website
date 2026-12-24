@@ -15,6 +15,7 @@ import {
 import type { FAQItem, ServiceContent, Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { resolveServiceSections } from "@/lib/serviceDefaults";
+import { DEFAULT_EVENTS_PAGE, type EventsPageContent } from "@/lib/eventsPage";
 import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "../tourism/Tourism.module.css";
 
@@ -77,15 +78,6 @@ const EVENT_OCCASIONS = [
 
 const EVENT_TYPE_OPTIONS = EVENT_OCCASIONS.map((o) => o.title);
 
-const DURATION_OPTIONS = [
-  "4 Hours",
-  "6 Hours",
-  "8 Hours",
-  "Full Day",
-  "Multi-Day",
-  "Not decided yet",
-];
-
 interface SubmittedResult {
   reference: string;
   whatsappMessage: string;
@@ -96,12 +88,15 @@ export function WeddingEventsExperience({
   vehicles,
   faqs,
   whatsappFallback,
+  content,
 }: {
   service?: ServiceContent;
   vehicles: Vehicle[];
   faqs: FAQItem[];
   whatsappFallback: string;
+  content?: EventsPageContent;
 }) {
+  const t = content ?? DEFAULT_EVENTS_PAGE;
   const cutout = useCutout();
   const siteImg = useSiteImage();
   const occasionSections = useMemo(
@@ -112,6 +107,10 @@ export function WeddingEventsExperience({
     const names = occasionSections.map((o) => o.title.trim()).filter(Boolean);
     return names.length > 0 ? names : EVENT_TYPE_OPTIONS;
   }, [occasionSections]);
+  const durationOptions = useMemo(() => {
+    const list = t.durationOptions.split("\n").map((x) => x.trim()).filter(Boolean);
+    return list.length > 0 ? list : DEFAULT_EVENTS_PAGE.durationOptions.split("\n");
+  }, [t.durationOptions]);
   // Preload transparent cutouts
   useEffect(() => {
     vehicles.forEach((v) => {
@@ -144,11 +143,11 @@ export function WeddingEventsExperience({
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
-  const [eventType, setEventType] = useState<string>("Wedding Car Hire");
+  const [eventType, setEventType] = useState<string>("");
   const [pickupDate, setPickupDate] = useState("");
   const [eventLocation, setEventLocation] = useState("");
   const [pickupLocation, setPickupLocation] = useState("");
-  const [duration, setDuration] = useState("8 Hours");
+  const [duration, setDuration] = useState("");
   const [notes, setNotes] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
@@ -178,6 +177,10 @@ export function WeddingEventsExperience({
     [vehicles, vehicleId]
   );
 
+  const eventTypeValue = eventType || eventTypeOptions[0] || "";
+  const durationValue =
+    duration || (durationOptions.includes(t.durationDefault) ? t.durationDefault : durationOptions[0] || "");
+
   function getVehicleCopy(v: Vehicle): EventHeroCopy {
     const copy = EVENT_HERO_BY_SLUG[v.slug];
     const manufacturer = (v.manufacturer || v.name.trim().split(/\s+/)[0] || copy?.manufacturer || "GA TOURS").toUpperCase();
@@ -186,7 +189,7 @@ export function WeddingEventsExperience({
     return {
       manufacturer,
       backdropWord,
-      headline: v.name || copy?.headline || "Arrive in Elegance.",
+      headline: v.heroHeadline || v.name || copy?.headline || "Arrive in Elegance.",
       description: v.tagline || copy?.description || "",
       specs: liveSpecs.length > 0 ? liveSpecs : copy?.specs || [],
       cutout: v.cutoutImage || cutout(v.slug, v.image),
@@ -301,26 +304,26 @@ export function WeddingEventsExperience({
     setError(null);
 
     if (!customerName.trim() || !customerPhone.trim()) {
-      setError("Please enter your full name and phone or WhatsApp number.");
+      setError(t.requiredError);
       return;
     }
 
     setSubmitting(true);
     try {
-      const reference = `GAT-EVT-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+      const reference = `${t.referencePrefix.trim() || "GAT-EVT"}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
       const whatsappMessage = [
-        `Hello GA Tours, I would like a wedding / event quotation.`,
-        `Ref: ${reference}`,
-        selectedQuoteVehicle?.name ? `Vehicle: ${selectedQuoteVehicle.name}` : "",
-        `Occasion: ${eventType}`,
-        pickupDate ? `Date: ${pickupDate}` : "",
-        duration ? `Duration: ${duration}` : "",
-        pickupLocation.trim() ? `Pickup: ${pickupLocation.trim()}` : "",
-        eventLocation.trim() ? `Venue: ${eventLocation.trim()}` : "",
-        `Name: ${customerName.trim()}`,
-        `Phone: ${customerPhone.trim()}`,
-        customerEmail.trim() ? `Email: ${customerEmail.trim()}` : "",
-        notes.trim() ? `Notes: ${notes.trim()}` : "",
+        t.whatsappGreeting,
+        `${t.msgRef}: ${reference}`,
+        selectedQuoteVehicle?.name ? `${t.msgVehicle}: ${selectedQuoteVehicle.name}` : "",
+        `${t.msgOccasion}: ${eventTypeValue}`,
+        pickupDate ? `${t.msgDate}: ${pickupDate}` : "",
+        durationValue ? `${t.msgDuration}: ${durationValue}` : "",
+        pickupLocation.trim() ? `${t.msgPickup}: ${pickupLocation.trim()}` : "",
+        eventLocation.trim() ? `${t.msgVenue}: ${eventLocation.trim()}` : "",
+        `${t.msgName}: ${customerName.trim()}`,
+        `${t.msgPhone}: ${customerPhone.trim()}`,
+        customerEmail.trim() ? `${t.msgEmail}: ${customerEmail.trim()}` : "",
+        notes.trim() ? `${t.msgNotes}: ${notes.trim()}` : "",
       ]
         .filter(Boolean)
         .join("\n");
@@ -341,7 +344,7 @@ export function WeddingEventsExperience({
           ================================================================== */}
       <section
         className={styles.showroom}
-        aria-label="GA Tours Weddings and Events Vehicle Showcase"
+        aria-label={t.ariaShowcase}
         tabIndex={0}
         onKeyDown={handleShowroomKeyDown}
         style={{
@@ -374,7 +377,7 @@ export function WeddingEventsExperience({
                 type="button"
                 onClick={handlePrev}
                 disabled={isTransitioning}
-                aria-label="Previous event vehicle"
+                aria-label={t.ariaPrev}
                 className={`${styles.navArrow} ${styles.navPrev}`}
               >
                 <ChevronLeft size={22} />
@@ -415,7 +418,7 @@ export function WeddingEventsExperience({
                 type="button"
                 onClick={handleNext}
                 disabled={isTransitioning}
-                aria-label="Next event vehicle"
+                aria-label={t.ariaNext}
                 className={`${styles.navArrow} ${styles.navNext}`}
               >
                 <ChevronRight size={22} />
@@ -427,7 +430,7 @@ export function WeddingEventsExperience({
             <div
               className={styles.vehicleSwitcher}
               role="tablist"
-              aria-label="Choose event vehicle"
+              aria-label={t.ariaChoose}
             >
               {vehicles.map((v, idx) => (
                 <button
@@ -468,7 +471,7 @@ export function WeddingEventsExperience({
               onClick={handleRequestQuoteFromHero}
               className={styles.primaryBtn}
             >
-              Request a Quote
+              {t.heroCtaLabel}
               <ArrowRight size={16} />
             </button>
           </div>
@@ -495,14 +498,14 @@ export function WeddingEventsExperience({
           <div className={styles.destinationsHeader}>
             <div>
               <h2 id="occasions-heading" className={styles.sectionDisplay}>
-                Every Special Occasion
+                {t.occasionsHeading}
               </h2>
             </div>
             <div className={styles.galleryControls}>
               <button
                 type="button"
                 onClick={() => scrollGallery("left")}
-                aria-label="Scroll occasions left"
+                aria-label={t.ariaScrollLeft}
                 className={styles.galleryArrowBtn}
               >
                 <ChevronLeft size={18} />
@@ -510,7 +513,7 @@ export function WeddingEventsExperience({
               <button
                 type="button"
                 onClick={() => scrollGallery("right")}
-                aria-label="Scroll occasions right"
+                aria-label={t.ariaScrollRight}
                 className={styles.galleryArrowBtn}
               >
                 <ChevronRight size={18} />
@@ -557,7 +560,7 @@ export function WeddingEventsExperience({
                     className={styles.destAction}
                     style={{ color: "#8a734c" }}
                   >
-                    Inquire for this occasion
+                    {t.occasionCtaLabel}
                     <ArrowRight size={15} />
                   </button>
                 </div>
@@ -578,11 +581,10 @@ export function WeddingEventsExperience({
       >
         <div className={styles.container}>
           <h2 id="plan-day-heading" className={styles.sectionDisplay}>
-            Plan Your Special Day
+            {t.planHeading}
           </h2>
           <p className={styles.sectionLead}>
-            Tell us about your occasion, and we&apos;ll prepare a personalized
-            transport quotation.
+            {t.planLead}
           </p>
 
           {result ? (
@@ -590,7 +592,7 @@ export function WeddingEventsExperience({
               <div className={styles.inquiryLeft}>
                 <div>
                   <h3 className="font-serif text-2xl font-extrabold uppercase text-neutral-900">
-                    Reference {result.reference}
+                    {t.successRefLabel} {result.reference}
                   </h3>
                 </div>
                 <div className={styles.inquiryPhotoWrap}>
@@ -603,8 +605,7 @@ export function WeddingEventsExperience({
                   />
                 </div>
                 <div className={styles.quoteNotice}>
-                  Your quotation message is ready. Send it via WhatsApp below to
-                  receive a tailored quote from our team.
+                  {t.successNotice}
                 </div>
               </div>
 
@@ -613,11 +614,10 @@ export function WeddingEventsExperience({
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <h3 className="font-serif text-2xl font-extrabold uppercase text-neutral-900">
-                  Your quotation request is ready
+                  {t.successTitle}
                 </h3>
                 <p className="text-sm leading-relaxed text-neutral-600">
-                  Open WhatsApp with your prefilled event schedule so our team can
-                  share a tailored quotation for your occasion.
+                  {t.successText}
                 </p>
 
                 <div className="mt-2 flex flex-wrap gap-3">
@@ -628,7 +628,7 @@ export function WeddingEventsExperience({
                     className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-whatsapp px-6 text-sm font-semibold text-white transition hover:brightness-105"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    Continue on WhatsApp
+                    {t.whatsappButtonLabel}
                   </a>
                 </div>
               </div>
@@ -642,8 +642,10 @@ export function WeddingEventsExperience({
                     {selectedQuoteVehicle.name}
                   </h3>
                   <p className="mt-1 text-sm text-neutral-600">
-                    {quoteCopy.specs.join(" / ")} /{" "}
-                    {selectedQuoteVehicle.specs.driverOption}
+                    {[...quoteCopy.specs, selectedQuoteVehicle.specs.driverOption]
+                      .map((x) => (x ?? "").trim())
+                      .filter(Boolean)
+                      .join(" / ")}
                   </p>
                 </div>
 
@@ -659,15 +661,14 @@ export function WeddingEventsExperience({
                 </div>
 
                 <div className={styles.quoteNotice}>
-                  Quotations are tailored to your ceremony timing, venue route,
-                  waiting hours, and optional ribbon presentation.
+                  {t.quoteNotice}
                 </div>
               </div>
 
               {/* Right: Clean quotation form */}
               <div className={styles.inquiryRight}>
                 <div>
-                  <span className={styles.fieldLabel}>Preferred Vehicle</span>
+                  <span className={styles.fieldLabel}>{t.vehicleLabel}</span>
                   <div className={styles.vehicleSelectGrid}>
                     {vehicles.map((v) => {
                       const active = v.id === selectedQuoteVehicle.id;
@@ -688,7 +689,7 @@ export function WeddingEventsExperience({
                             {v.name}
                           </strong>
                           <span className="block text-[11px] text-neutral-500">
-                            {v.specs.capacity} / {v.specs.color}
+                            {[v.specs.capacity, v.specs.color].map((x) => (x ?? "").trim()).filter(Boolean).join(" / ")}
                           </span>
                         </button>
                       );
@@ -699,7 +700,7 @@ export function WeddingEventsExperience({
                 <div className={styles.formGrid}>
                   <div>
                     <label htmlFor="ev-name" className={styles.fieldLabel}>
-                      Full Name *
+                      {t.nameLabel}
                     </label>
                     <input
                       ref={nameRef}
@@ -708,13 +709,13 @@ export function WeddingEventsExperience({
                       required
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="Your full name"
+                      placeholder={t.namePlaceholder}
                       className={styles.input}
                     />
                   </div>
                   <div>
                     <label htmlFor="ev-phone" className={styles.fieldLabel}>
-                      Phone / WhatsApp *
+                      {t.phoneLabel}
                     </label>
                     <input
                       ref={phoneRef}
@@ -723,31 +724,31 @@ export function WeddingEventsExperience({
                       required
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      placeholder="+94 7X XXX XXXX"
+                      placeholder={t.phonePlaceholder}
                       className={styles.input}
                     />
                   </div>
 
                   <div>
                     <label htmlFor="ev-email" className={styles.fieldLabel}>
-                      Email Address
+                      {t.emailLabel}
                     </label>
                     <input
                       id="ev-email"
                       type="email"
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder={t.emailPlaceholder}
                       className={styles.input}
                     />
                   </div>
                   <div>
                     <label htmlFor="ev-type" className={styles.fieldLabel}>
-                      Event Type
+                      {t.eventTypeLabel}
                     </label>
                     <select
                       id="ev-type"
-                      value={eventType}
+                      value={eventTypeValue}
                       onChange={(e) => setEventType(e.target.value)}
                       className={styles.input}
                     >
@@ -761,7 +762,7 @@ export function WeddingEventsExperience({
 
                   <div>
                     <label htmlFor="ev-date" className={styles.fieldLabel}>
-                      Event Date
+                      {t.dateLabel}
                     </label>
                     <input
                       ref={eventDateRef}
@@ -775,15 +776,15 @@ export function WeddingEventsExperience({
                   </div>
                   <div>
                     <label htmlFor="ev-duration" className={styles.fieldLabel}>
-                      Required Duration
+                      {t.durationLabel}
                     </label>
                     <select
                       id="ev-duration"
-                      value={duration}
+                      value={durationValue}
                       onChange={(e) => setDuration(e.target.value)}
                       className={styles.input}
                     >
-                      {DURATION_OPTIONS.map((opt) => (
+                      {durationOptions.map((opt) => (
                         <option key={opt} value={opt}>
                           {opt}
                         </option>
@@ -793,7 +794,7 @@ export function WeddingEventsExperience({
 
                   <div>
                     <label htmlFor="ev-venue" className={styles.fieldLabel}>
-                      Event Venue
+                      {t.venueLabel}
                     </label>
                     <input
                       ref={venueRef}
@@ -801,13 +802,13 @@ export function WeddingEventsExperience({
                       type="text"
                       value={eventLocation}
                       onChange={(e) => setEventLocation(e.target.value)}
-                      placeholder="Hotel, hall, or ceremony venue"
+                      placeholder={t.venuePlaceholder}
                       className={styles.input}
                     />
                   </div>
                   <div>
                     <label htmlFor="ev-pickup" className={styles.fieldLabel}>
-                      Pickup Location
+                      {t.pickupLabel}
                     </label>
                     <input
                       ref={pickupRef}
@@ -815,21 +816,21 @@ export function WeddingEventsExperience({
                       type="text"
                       value={pickupLocation}
                       onChange={(e) => setPickupLocation(e.target.value)}
-                      placeholder="Residence, dressing venue, or hotel"
+                      placeholder={t.pickupPlaceholder}
                       className={styles.input}
                     />
                   </div>
 
                   <div className={styles.fullSpan}>
                     <label htmlFor="ev-notes" className={styles.fieldLabel}>
-                      Special Arrangements &amp; Ribbon Styling
+                      {t.notesLabel}
                     </label>
                     <textarea
                       id="ev-notes"
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Preferred ribbon color, photography stops, multiple pickups..."
+                      placeholder={t.notesPlaceholder}
                       className={`${styles.input} ${styles.textarea}`}
                     />
                   </div>
@@ -853,11 +854,11 @@ export function WeddingEventsExperience({
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Sending Request...
+                      {t.submittingLabel}
                     </>
                   ) : (
                     <>
-                      Request a Quotation
+                      {t.submitLabel}
                       <ArrowRight size={16} />
                     </>
                   )}
@@ -878,7 +879,7 @@ export function WeddingEventsExperience({
       >
         <div className={styles.container} style={{ maxWidth: 920 }}>
           <h2 id="events-faq-heading" className={styles.sectionDisplay}>
-            Frequently Asked Questions
+            {t.faqHeading}
           </h2>
 
           <div className={styles.faqList}>

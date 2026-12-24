@@ -54,6 +54,7 @@ export default async function WeddingAndEventsPage() {
         service={service}
         vehicles={vehicles}
         faqs={faqs}
+        content={data.eventsPage}
         whatsappFallback={service.whatsappNumber || data.settings.whatsappEvents || data.settings.whatsappDefault}
       />
     </PublicShell>

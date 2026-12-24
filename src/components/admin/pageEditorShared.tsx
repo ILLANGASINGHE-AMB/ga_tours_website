@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
-import type { FAQItem } from "@/types/cms";
+import type { FAQItem, Vehicle } from "@/types/cms";
 import { cn, generateId } from "@/lib/utils";
 import { useAdminUi } from "@/components/admin/AdminUi";
 import { TextField, inputCls, labelCls } from "@/components/admin/shared";
@@ -218,6 +218,69 @@ export function FaqPanel({
         </div>
       ))}
       <SaveBar dirty={dirty} saving={saving} onSave={save} label="Save FAQs" />
+    </div>
+  );
+}
+
+/** Hero text for every vehicle of one service (title, description, brand word, backdrop word). */
+export function VehicleHeroPanel({
+  vehicles,
+  service,
+  onChange,
+  onSave,
+  goTo,
+}: {
+  vehicles: Vehicle[];
+  service: string;
+  onChange: (next: Vehicle[]) => void;
+  onSave: (next: Vehicle[], summary?: string) => Promise<boolean>;
+  goTo: (tab: "fleet") => void;
+}) {
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const list = vehicles.filter((v) => v.service === service);
+
+  const patch = (id: string, fn: (v: Vehicle) => Vehicle) => {
+    onChange(vehicles.map((v) => (v.id === id ? fn(v) : v)));
+    setDirty(true);
+  };
+
+  async function save() {
+    setSaving(true);
+    try {
+      if (await onSave(vehicles, "Vehicle hero text saved and live.")) setDirty(false);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className={cn(card, "space-y-4")}>
+        <div>
+          <h2 className="font-semibold">Hero text for each vehicle</h2>
+          <p className="mt-1 text-xs text-ink-muted">
+            The big title and the line under it change when visitors switch vehicles. Leave the title empty to show the vehicle name.
+          </p>
+        </div>
+        {list.length === 0 && <p className="text-sm text-ink-muted">No vehicles for this service yet. Add one in Services or Our Fleet.</p>}
+        {list.map((v) => (
+          <div key={v.id} className="space-y-3 rounded-xl border border-border-soft p-3">
+            <p className="text-sm font-bold">{v.name}</p>
+            <TextField label="Hero title" value={v.heroHeadline ?? ""} onChange={(val) => patch(v.id, (x) => ({ ...x, heroHeadline: val }))} hint="Example: Arrive in Elegance." />
+            <TextField label="Hero description (tagline)" multiline rows={2} value={v.tagline} onChange={(val) => patch(v.id, (x) => ({ ...x, tagline: val }))} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField label="Small brand word above the title" value={v.manufacturer ?? ""} onChange={(val) => patch(v.id, (x) => ({ ...x, manufacturer: val }))} hint="Empty = first word of the vehicle name" />
+              <TextField label="Big faded word behind the vehicle" value={v.backdropWord ?? ""} onChange={(val) => patch(v.id, (x) => ({ ...x, backdropWord: val }))} />
+            </div>
+          </div>
+        ))}
+        <p className="text-[11px] text-ink-muted">
+          Photos, specs and prices live in{" "}
+          <button type="button" onClick={() => goTo("fleet")} className="font-semibold underline">Our Fleet</button>.
+        </p>
+      </div>
+      <SaveBar dirty={dirty} saving={saving} onSave={save} label="Save hero text" />
     </div>
   );
 }

@@ -173,7 +173,7 @@ export function VehicleDetailExperience({
                 href={`/wedding-and-events?vehicle=${encodedId}#plan-special-day`}
                 className={styles.primaryBtn}
               >
-                <span>Request a Quote</span>
+                <span>{labels?.vdCtaLabel ?? "Request a Quote"}</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             )}

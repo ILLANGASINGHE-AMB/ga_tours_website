@@ -8,6 +8,7 @@ import {
   Briefcase,
   Compass,
   KeyRound,
+  PartyPopper,
   MapPin,
   Info,
   Image as ImageIcon,
@@ -33,6 +34,8 @@ import { TourismPageEditor } from "@/components/admin/TourismPageEditor";
 import { mergeTourismPage } from "@/lib/tourismPage";
 import { RentCarPageEditor } from "@/components/admin/RentCarPageEditor";
 import { mergeRentCarPage } from "@/lib/rentCarPage";
+import { EventsPageEditor } from "@/components/admin/EventsPageEditor";
+import { mergeEventsPage } from "@/lib/eventsPage";
 import { DestinationsEditor } from "@/components/admin/DestinationsEditor";
 import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { AboutEditor } from "@/components/admin/AboutEditor";
@@ -56,6 +59,7 @@ type Tab =
   | "services"
   | "tourism"
   | "rent-a-car-page"
+  | "events-page"
   | "destinations"
   | "about"
   | "appearance"
@@ -294,6 +298,7 @@ export function AdminClient() {
       items: [
         { id: "content", label: "Homepage", icon: LayoutTemplate, hint: "Hero, text, menus, section order, Moments, site images" },
         { id: "rent-a-car-page", label: "Rent a Car Page", icon: KeyRound, hint: "Showroom, calculator, reservation form, FAQs" },
+        { id: "events-page", label: "Wedding & Events Page", icon: PartyPopper, hint: "Hero, occasions, quotation form, FAQs" },
         { id: "services", label: "Services", icon: Briefcase, hint: "Rent a Car, Tourism, Weddings & vehicles" },
         { id: "fleet", label: "Our Fleet", icon: Car, hint: "All vehicles" },
         { id: "tourism", label: "Tourism Page", icon: Compass, hint: "Hero, journey cards, destinations, form text, FAQs" },
@@ -655,6 +660,22 @@ export function AdminClient() {
         )}
 
         {/* TOURISM CARDS */}
+        {tab === "events-page" && (
+          <EventsPageEditor
+            content={mergeEventsPage(data.eventsPage as unknown as Record<string, unknown> | undefined)}
+            faqs={data.faqs}
+            vehicles={data.vehicles}
+            goTo={(next) => {
+              setTab(next);
+              window.scrollTo({ top: 0 });
+            }}
+            onChangeVehicles={(vehicles) => setData({ ...data, vehicles })}
+            onSaveVehicles={(vehicles, summary) => saveSection("vehicles", vehicles, summary || "Vehicles saved and live.")}
+            onSaveContent={(next, summary) => saveSection("eventsPage", next, summary || "Wedding & Events page saved and live.")}
+            onSaveFaqs={(faqs, summary) => saveSection("faqs", faqs, summary || "FAQs saved and live.")}
+          />
+        )}
+
         {tab === "rent-a-car-page" && (
           <RentCarPageEditor
             content={mergeRentCarPage(data.rentCarPage as unknown as Record<string, unknown> | undefined)}

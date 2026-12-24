@@ -2,6 +2,7 @@ import { cache } from "react";
 import { USE_SUPABASE, supabaseHeaders, supabaseUrl } from "@/lib/backend";
 import { mergeTourismPage, type TourismPageContent } from "@/lib/tourismPage";
 import { mergeRentCarPage, type RentCarPageContent } from "@/lib/rentCarPage";
+import { mergeEventsPage, type EventsPageContent } from "@/lib/eventsPage";
 import type {
   AboutPageContent,
   AboutPhoto,
@@ -768,6 +769,34 @@ export async function sqlSaveRentCarPage(content: RentCarPageContent): Promise<b
     const txt = await res.text().catch(() => "");
     if (isMissingTable(res.status, txt)) return false;
     throw new Error(`Supabase upsert rent_a_car_page failed (${res.status}): ${txt}`);
+  }
+  return true;
+}
+
+/* ---------- /wedding-and-events page wording (migration 12) ---------- */
+
+export const sqlGetEventsPage = cache(async (): Promise<EventsPageContent | null> => {
+  const rows = await pgSelect<TourismPageRow>("events_page", "select=*&id=eq.default&limit=1");
+  if (!rows) return null;
+  return mergeEventsPage(rows[0]?.content);
+});
+
+export async function sqlSaveEventsPage(content: EventsPageContent): Promise<boolean> {
+  if (!USE_SUPABASE) return false;
+  invalidateSqlCache("events_page");
+  const res = await fetch(`${supabaseUrl()}/rest/v1/events_page?on_conflict=id`, {
+    method: "POST",
+    headers: supabaseHeaders({
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal",
+    }),
+    body: JSON.stringify([{ id: "default", content }]),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    if (isMissingTable(res.status, txt)) return false;
+    throw new Error(`Supabase upsert events_page failed (${res.status}): ${txt}`);
   }
   return true;
 }

@@ -1,0 +1,449 @@
+{
+ "heroCtaLabel": {
+  "v": "Request a Quote",
+  "l": "Button label",
+  "t": "hero",
+  "g": "Hero button"
+ },
+ "occasionsHeading": {
+  "v": "Every Special Occasion",
+  "l": "Heading",
+  "t": "occasions",
+  "g": "Occasions section"
+ },
+ "occasionCtaLabel": {
+  "v": "Inquire for this occasion",
+  "l": "Button on each occasion card",
+  "t": "occasions",
+  "g": "Occasions section"
+ },
+ "planHeading": {
+  "v": "Plan Your Special Day",
+  "l": "Quotation section heading",
+  "t": "texts",
+  "g": "Section headings"
+ },
+ "planLead": {
+  "v": "Tell us about your occasion, and we'll prepare a personalized transport quotation.",
+  "l": "Line under that heading",
+  "t": "texts",
+  "g": "Section headings",
+  "m": true
+ },
+ "faqHeading": {
+  "v": "Frequently Asked Questions",
+  "l": "FAQ heading",
+  "t": "texts",
+  "g": "Section headings"
+ },
+ "quoteNotice": {
+  "v": "Quotations are tailored to your ceremony timing, venue route, waiting hours, and optional ribbon presentation.",
+  "l": "Notice text",
+  "t": "texts",
+  "g": "Quotation notice (beside the form)",
+  "m": true
+ },
+ "successRefLabel": {
+  "v": "Reference",
+  "l": "“Reference” word",
+  "t": "texts",
+  "g": "After the visitor submits the form"
+ },
+ "referencePrefix": {
+  "v": "GAT-EVT",
+  "l": "Reference code prefix",
+  "t": "texts",
+  "g": "After the visitor submits the form"
+ },
+ "successTitle": {
+  "v": "Your quotation request is ready",
+  "l": "Title",
+  "t": "texts",
+  "g": "After the visitor submits the form"
+ },
+ "successText": {
+  "v": "Open WhatsApp with your prefilled event schedule so our team can share a tailored quotation for your occasion.",
+  "l": "Message",
+  "t": "texts",
+  "g": "After the visitor submits the form",
+  "m": true
+ },
+ "successNotice": {
+  "v": "Your quotation message is ready. Send it via WhatsApp below to receive a tailored quote from our team.",
+  "l": "Small notice under the vehicle photo",
+  "t": "texts",
+  "g": "After the visitor submits the form",
+  "m": true
+ },
+ "whatsappButtonLabel": {
+  "v": "Continue on WhatsApp",
+  "l": "WhatsApp button label",
+  "t": "texts",
+  "g": "After the visitor submits the form"
+ },
+ "vehicleLabel": {
+  "v": "Preferred Vehicle",
+  "l": "Vehicle picker label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "nameLabel": {
+  "v": "Full Name *",
+  "l": "Name label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "namePlaceholder": {
+  "v": "Your full name",
+  "l": "Name placeholder",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "phoneLabel": {
+  "v": "Phone / WhatsApp *",
+  "l": "Phone label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "phonePlaceholder": {
+  "v": "+94 7X XXX XXXX",
+  "l": "Phone placeholder",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "emailLabel": {
+  "v": "Email Address",
+  "l": "Email label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "emailPlaceholder": {
+  "v": "you@example.com",
+  "l": "Email placeholder",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "eventTypeLabel": {
+  "v": "Event Type",
+  "l": "Event type label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "dateLabel": {
+  "v": "Event Date",
+  "l": "Event date label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "durationLabel": {
+  "v": "Required Duration",
+  "l": "Duration label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "venueLabel": {
+  "v": "Event Venue",
+  "l": "Venue label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "venuePlaceholder": {
+  "v": "Hotel, hall, or ceremony venue",
+  "l": "Venue placeholder",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "pickupLabel": {
+  "v": "Pickup Location",
+  "l": "Pickup label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "pickupPlaceholder": {
+  "v": "Residence, dressing venue, or hotel",
+  "l": "Pickup placeholder",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "notesLabel": {
+  "v": "Special Arrangements & Ribbon Styling",
+  "l": "Notes label",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "notesPlaceholder": {
+  "v": "Preferred ribbon color, photography stops, multiple pickups...",
+  "l": "Notes placeholder",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "submitLabel": {
+  "v": "Request a Quotation",
+  "l": "Submit button",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "submittingLabel": {
+  "v": "Sending Request...",
+  "l": "Submit button while sending",
+  "t": "form",
+  "g": "Inquiry form labels"
+ },
+ "requiredError": {
+  "v": "Please enter your full name and phone or WhatsApp number.",
+  "l": "Error when name/phone is missing",
+  "t": "form",
+  "g": "Inquiry form labels",
+  "m": true
+ },
+ "durationOptions": {
+  "v": "4 Hours\n6 Hours\n8 Hours\nFull Day\nMulti-Day\nNot decided yet",
+  "l": "Choices in the “Required Duration” list (one per line)",
+  "t": "form",
+  "g": "Duration choices",
+  "m": true
+ },
+ "durationDefault": {
+  "v": "8 Hours",
+  "l": "Choice selected by default (must match one line above)",
+  "t": "form",
+  "g": "Duration choices"
+ },
+ "whatsappGreeting": {
+  "v": "Hello GA Tours, I would like a wedding / event quotation.",
+  "l": "First line",
+  "t": "message",
+  "g": "WhatsApp message wording",
+  "m": true
+ },
+ "msgRef": {
+  "v": "Ref",
+  "l": "Reference line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgVehicle": {
+  "v": "Vehicle",
+  "l": "Vehicle line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgOccasion": {
+  "v": "Occasion",
+  "l": "Occasion line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgDate": {
+  "v": "Date",
+  "l": "Date line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgDuration": {
+  "v": "Duration",
+  "l": "Duration line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgPickup": {
+  "v": "Pickup",
+  "l": "Pickup line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgVenue": {
+  "v": "Venue",
+  "l": "Venue line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgName": {
+  "v": "Name",
+  "l": "Name line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgPhone": {
+  "v": "Phone",
+  "l": "Phone line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgEmail": {
+  "v": "Email",
+  "l": "Email line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "msgNotes": {
+  "v": "Notes",
+  "l": "Notes line",
+  "t": "message",
+  "g": "WhatsApp message wording"
+ },
+ "vdBackLabel": {
+  "v": "Back to Wedding & Events",
+  "l": "“Back” link",
+  "t": "detail",
+  "g": "Top and buttons"
+ },
+ "vdCtaLabel": {
+  "v": "Request a Quote",
+  "l": "Main button",
+  "t": "detail",
+  "g": "Top and buttons"
+ },
+ "vdWhatsappLabel": {
+  "v": "WhatsApp Inquiry",
+  "l": "WhatsApp button",
+  "t": "detail",
+  "g": "Top and buttons"
+ },
+ "vdWhatsappMessage": {
+  "v": "Hello {company}, I would like to inquire about the {vehicle}.",
+  "l": "WhatsApp message ({company} and {vehicle} are filled in automatically)",
+  "t": "detail",
+  "g": "Top and buttons",
+  "m": true
+ },
+ "vdNoPriceLabel": {
+  "v": "Custom Quotation",
+  "l": "Text when there is no starting price",
+  "t": "detail",
+  "g": "Top and buttons"
+ },
+ "vdSpecsHeading": {
+  "v": "Specifications",
+  "l": "Specifications heading",
+  "t": "detail",
+  "g": "Headings"
+ },
+ "vdFeaturesHeading": {
+  "v": "Features",
+  "l": "Features heading",
+  "t": "detail",
+  "g": "Headings"
+ },
+ "vdAboutHeading": {
+  "v": "About This Vehicle",
+  "l": "About heading",
+  "t": "detail",
+  "g": "Headings"
+ },
+ "vdRelatedHeading": {
+  "v": "More in Wedding & Events",
+  "l": "“More vehicles” heading",
+  "t": "detail",
+  "g": "Headings"
+ },
+ "vdSpecCapacity": {
+  "v": "Passenger Capacity",
+  "l": "Capacity",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecTransmission": {
+  "v": "Transmission",
+  "l": "Transmission",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecFuel": {
+  "v": "Fuel Type",
+  "l": "Fuel",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecColor": {
+  "v": "Exterior Color",
+  "l": "Color",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecLuggage": {
+  "v": "Luggage",
+  "l": "Luggage",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecAc": {
+  "v": "Air Conditioning",
+  "l": "Air conditioning",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecDriver": {
+  "v": "Driver Option",
+  "l": "Driver option",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdSpecYear": {
+  "v": "Model Year",
+  "l": "Model year",
+  "t": "detail",
+  "g": "Specification names"
+ },
+ "vdNotFoundTitle": {
+  "v": "Vehicle not found",
+  "l": "Title",
+  "t": "detail",
+  "g": "Vehicle not found"
+ },
+ "vdNotFoundText": {
+  "v": "This vehicle may be archived or unavailable.",
+  "l": "Message",
+  "t": "detail",
+  "g": "Vehicle not found",
+  "m": true
+ },
+ "vdNotFoundButton": {
+  "v": "Back to Fleet",
+  "l": "Button",
+  "t": "detail",
+  "g": "Vehicle not found"
+ },
+ "vdDetailsAria": {
+  "v": "Vehicle details",
+  "l": "Details section (screen reader)",
+  "t": "detail",
+  "g": "Vehicle not found"
+ },
+ "ariaShowcase": {
+  "v": "GA Tours Weddings and Events Vehicle Showcase",
+  "l": "Hero section",
+  "t": "access",
+  "g": "Screen-reader labels (not visible on screen)"
+ },
+ "ariaPrev": {
+  "v": "Previous event vehicle",
+  "l": "Previous-vehicle button",
+  "t": "access",
+  "g": "Screen-reader labels (not visible on screen)"
+ },
+ "ariaNext": {
+  "v": "Next event vehicle",
+  "l": "Next-vehicle button",
+  "t": "access",
+  "g": "Screen-reader labels (not visible on screen)"
+ },
+ "ariaChoose": {
+  "v": "Choose event vehicle",
+  "l": "Vehicle switcher",
+  "t": "access",
+  "g": "Screen-reader labels (not visible on screen)"
+ },
+ "ariaScrollLeft": {
+  "v": "Scroll occasions left",
+  "l": "Occasion rail: left arrow",
+  "t": "access",
+  "g": "Screen-reader labels (not visible on screen)"
+ },
+ "ariaScrollRight": {
+  "v": "Scroll occasions right",
+  "l": "Occasion rail: right arrow",
+  "t": "access",
+  "g": "Screen-reader labels (not visible on screen)"
+ }
+}

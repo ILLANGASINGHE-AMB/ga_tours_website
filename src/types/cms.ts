@@ -224,6 +224,7 @@ export interface Database {
   tourismCards?: TourismCard[];
   tourismPage?: import("@/lib/tourismPage").TourismPageContent;
   rentCarPage?: import("@/lib/rentCarPage").RentCarPageContent;
+  eventsPage?: import("@/lib/eventsPage").EventsPageContent;
   whyChooseUs: WhyChooseUsItem[];
   navigation: NavigationItem[];
   vehicles: Vehicle[];

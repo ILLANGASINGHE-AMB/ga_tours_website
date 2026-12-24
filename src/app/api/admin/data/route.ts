@@ -8,8 +8,10 @@ import {
   mergeSqlDestinations,
   mergeSqlServices,
   sqlGetAboutSection,
+  sqlGetEventsPage,
   sqlGetRentCarPage,
   sqlGetTourismPage,
+  sqlSaveEventsPage,
   sqlSaveRentCarPage,
   sqlListFaqs,
   sqlSaveTourismPage,
@@ -46,6 +48,7 @@ import { USE_SUPABASE } from "@/lib/backend";
 import { assetPath } from "@/lib/siteConfig";
 import { TOURISM_PAGE_KEYS, type TourismPageContent } from "@/lib/tourismPage";
 import { RENT_CAR_PAGE_KEYS, type RentCarPageContent } from "@/lib/rentCarPage";
+import { EVENTS_PAGE_KEYS, type EventsPageContent } from "@/lib/eventsPage";
 
 const str = (max: number) => z.string().trim().max(max);
 const slugStr = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80);
@@ -297,6 +300,13 @@ const rentCarPageSchema = z.object(
   >
 );
 
+const eventsPageSchema = z.object(
+  Object.fromEntries(EVENTS_PAGE_KEYS.map((k) => [k, str(1200).min(1)])) as Record<
+    (typeof EVENTS_PAGE_KEYS)[number],
+    z.ZodString
+  >
+);
+
 const exploreSectionSchema = z.object({
   heading: str(80).min(1),
   viewAllLabel: str(40),
@@ -334,7 +344,8 @@ const testimonialsSchema = z.array(
 export const dynamic = "force-dynamic";
 
 async function hydrateFromSqlTables(db: Database) {
-  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore, sqlAbout, sqlFeedbacks, sqlTourismPage, sqlFaqs, sqlRentCarPage] = await Promise.all([
+  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore, sqlAbout, sqlFeedbacks, sqlTourismPage, sqlFaqs, sqlRentCarPage, sqlEventsPage] = await Promise.all([
+
     sqlListVehicles(),
     sqlListGallery(),
     sqlListServices(),
@@ -346,6 +357,7 @@ async function hydrateFromSqlTables(db: Database) {
     sqlGetTourismPage(),
     sqlListFaqs(),
     sqlGetRentCarPage(),
+    sqlGetEventsPage(),
   ]);
   if (sqlVehicles !== null) db.vehicles = sqlVehicles;
   if (sqlGallery !== null) db.gallery = sqlGallery;
@@ -377,6 +389,7 @@ async function hydrateFromSqlTables(db: Database) {
   }
   if (sqlTourismPage !== null) db.tourismPage = sqlTourismPage;
   if (sqlRentCarPage !== null) db.rentCarPage = sqlRentCarPage;
+  if (sqlEventsPage !== null) db.eventsPage = sqlEventsPage;
   if (sqlFaqs !== null) db.faqs = sqlFaqs;
   return db;
 }
@@ -465,6 +478,7 @@ export async function PATCH(request: Request) {
       "faqs",
       "tourismPage",
       "rentCarPage",
+      "eventsPage",
       "testimonials",
       "gallery",
       "seo",
@@ -489,6 +503,7 @@ export async function PATCH(request: Request) {
       tourismCards: tourismCardsSchema,
       tourismPage: tourismPageSchema,
       rentCarPage: rentCarPageSchema,
+      eventsPage: eventsPageSchema,
       exploreSection: exploreSectionSchema,
       aboutSection: aboutSectionSchema,
       testimonials: testimonialsSchema,
@@ -585,6 +600,15 @@ export async function PATCH(request: Request) {
         );
       }
       db.rentCarPage = content;
+    } else if (body.section === "eventsPage") {
+      const content = value as EventsPageContent;
+      const saved = await sqlSaveEventsPage(content);
+      if (!saved && USE_SUPABASE) {
+        throw new Error(
+          "The events_page table was not found. Run supabase/migrations/20261224_12_events_page.sql in the Supabase SQL Editor, then save again."
+        );
+      }
+      db.eventsPage = content;
     } else if (body.section === "faqs") {
       const list = value as FAQItem[];
       await sqlSyncFaqs(list);
@@ -634,6 +658,9 @@ export async function PATCH(request: Request) {
     } else if (body.section === "rentCarPage") {
       revalidatePath("/rent-a-car");
       revalidatePath("/rent-a-car/[slug]", "page");
+    } else if (body.section === "eventsPage") {
+      revalidatePath("/wedding-and-events");
+      revalidatePath("/wedding-and-events/[slug]", "page");
     } else if (body.section === "faqs") {
       revalidatePath("/tourism");
       revalidatePath("/rent-a-car");
@@ -656,7 +683,7 @@ export async function PATCH(request: Request) {
   } catch (e) {
     console.error("Admin PATCH /api/admin/data error:", e);
     const msg =
-      e instanceof Error && (e.message.includes("20261224_08_editable_services.sql") || e.message.includes("20261224_10_tourism_page.sql") || e.message.includes("20261224_11_rent_a_car_page.sql"))
+      e instanceof Error && (e.message.includes("20261224_08_editable_services.sql") || e.message.includes("20261224_10_tourism_page.sql") || e.message.includes("20261224_11_rent_a_car_page.sql") || e.message.includes("20261224_12_events_page.sql"))
         ? e.message
         : "Failed to save changes.";
     return NextResponse.json(

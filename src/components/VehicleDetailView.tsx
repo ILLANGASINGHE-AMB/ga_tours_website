@@ -7,6 +7,7 @@ import { buildWhatsAppUrl } from "@/lib/utils";
 import type { ServiceSlug } from "@/types/cms";
 import { mergeTourismPage } from "@/lib/tourismPage";
 import { mergeRentCarPage } from "@/lib/rentCarPage";
+import { mergeEventsPage } from "@/lib/eventsPage";
 
 export async function VehicleDetailView({
   service,
@@ -26,7 +27,9 @@ export async function VehicleDetailView({
       ? mergeTourismPage(data.tourismPage as unknown as Record<string, unknown>)
       : service === "rent-a-car"
         ? mergeRentCarPage(data.rentCarPage as unknown as Record<string, unknown>)
-        : undefined;
+        : service === "wedding-and-events"
+          ? mergeEventsPage(data.eventsPage as unknown as Record<string, unknown>)
+          : undefined;
   const notFound = labels as
     | { vdNotFoundTitle?: string; vdNotFoundText?: string; vdNotFoundButton?: string; vdWhatsappMessage?: string }
     | undefined;
