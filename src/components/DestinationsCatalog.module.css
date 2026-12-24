@@ -44,18 +44,18 @@
   }
 }
 
-/* Full-screen animated destination overlay */
+/* Full-page destination view portaled to document.body */
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 90;
   overflow-y: auto;
   background: var(--color-surface, #faf6f0);
-  animation: overlayIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: overlayIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .overlayClosing {
-  animation: overlayOut 0.38s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: overlayOut 0.34s cubic-bezier(0.4, 0, 1, 1) both;
   pointer-events: none;
 }
 
@@ -92,7 +92,7 @@
 
 .flight {
   position: fixed;
-  z-index: 70;
+  z-index: 95;
   overflow: hidden;
   border-radius: 1rem;
   box-shadow: 0 24px 54px rgba(29, 26, 28, 0.25);

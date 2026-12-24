@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { ArrowLeft, ArrowRight, Compass, MapPin, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass, MapPin } from "lucide-react";
 import type { DestinationEntry } from "@/types/cms";
 import styles from "./DestinationsCatalog.module.css";
 
@@ -14,6 +15,11 @@ export function DestinationsCatalog({
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
   const [flying, setFlying] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const mainPhotoRef = useRef<HTMLDivElement>(null);
@@ -206,51 +212,40 @@ export function DestinationsCatalog({
         ))}
       </div>
 
-      {active && (
+      {mounted && active && createPortal(
         <>
           <div
             ref={panelRef}
-            role="dialog"
-            aria-modal="true"
+            data-sl-theme="destinations"
+            role="region"
             aria-labelledby="dest-overlay-title"
-            className={`${styles.overlay} ${closing ? styles.overlayClosing : ""}`}
+            className={`${styles.overlay} ga-inner-page ${closing ? styles.overlayClosing : ""}`}
           >
-            <div className={styles.topBar}>
-              <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+            <section className="ga-sl-hero py-12 text-ink sm:py-16">
+              <div key={active.slug} className={`${styles.revealCopy} mx-auto max-w-7xl px-4 sm:px-6 lg:px-8`}>
                 <button
                   type="button"
                   onClick={closeOverlay}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border-soft bg-white px-4 py-1.5 text-xs font-semibold text-ink transition hover:border-ink"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/75 transition hover:text-ink"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <ArrowLeft className="h-4 w-4" />
                   All Destinations
                 </button>
-                <button
-                  type="button"
-                  onClick={closeOverlay}
-                  aria-label="Close destination details"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-soft bg-white text-ink transition hover:border-ink"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            <div key={active.slug} className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-              <div className={styles.revealCopy}>
-                <h2
+                <h1
                   id="dest-overlay-title"
-                  className="font-serif text-3xl font-normal text-ink sm:text-5xl"
+                  className="mt-4 font-serif text-4xl font-normal text-ink sm:text-5xl"
                 >
                   {active.name}
-                </h2>
+                </h1>
                 <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted">
                   <MapPin className="h-4 w-4 text-accent" />
                   {active.area}, Sri Lanka
                 </p>
               </div>
+            </section>
 
-              <div className="mt-8 grid gap-10 lg:grid-cols-12">
+            <div key={`${active.slug}-body`} className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+              <div className="grid gap-10 lg:grid-cols-12">
                 <div className="lg:col-span-6">
                   <div
                     ref={mainPhotoRef}
@@ -273,9 +268,9 @@ export function DestinationsCatalog({
                 <div className={`${styles.revealCopy} flex flex-col justify-between gap-8 lg:col-span-6`}>
                   <div className="space-y-6">
                     <div>
-                      <h3 className="font-serif text-2xl font-semibold text-ink">
+                      <h2 className="font-serif text-2xl font-semibold text-ink">
                         About the Destination
-                      </h3>
+                      </h2>
                       <p className="mt-3 text-base leading-relaxed text-ink-muted">
                         {active.description}
                       </p>
@@ -283,9 +278,9 @@ export function DestinationsCatalog({
 
                     {active.highlights.length > 0 && (
                       <div>
-                        <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
                           Travel Highlights
-                        </h4>
+                        </h3>
                         <div className="mt-3 grid gap-3 sm:grid-cols-3">
                           {active.highlights.map((highlight) => (
                             <div
@@ -302,9 +297,9 @@ export function DestinationsCatalog({
 
                     {active.nearby.length > 0 && (
                       <div className="rounded-2xl border border-border-soft bg-white p-5">
-                        <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-ink-muted">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-ink-muted">
                           Nearby Attractions
-                        </h4>
+                        </h3>
                         <p className="mt-1.5 text-sm font-medium text-ink">
                           {active.nearby.join(" / ")}
                         </p>
@@ -331,10 +326,10 @@ export function DestinationsCatalog({
               </div>
 
               {related.length > 0 && (
-                <div className={`${styles.revealStagger} mt-16`}>
-                  <h3 className="font-serif text-2xl font-semibold text-ink sm:text-3xl">
+                <div className={`${styles.revealStagger} mt-20`}>
+                  <h2 className="font-serif text-3xl font-semibold text-ink">
                     More Destinations
-                  </h3>
+                  </h2>
                   <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     {related.map((item) => (
                       <Link
@@ -355,9 +350,9 @@ export function DestinationsCatalog({
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                           <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-                            <h4 className="font-serif text-lg font-medium leading-tight">
+                            <h3 className="font-serif text-lg font-medium leading-tight">
                               {item.name}
-                            </h4>
+                            </h3>
                             <p className="mt-1 flex items-center gap-1 text-xs text-white/85">
                               <MapPin className="h-3.5 w-3.5 shrink-0" />
                               {item.area}
@@ -377,7 +372,8 @@ export function DestinationsCatalog({
               <img src={active.heroImage || active.image} alt={active.name} />
             </div>
           )}
-        </>
+        </>,
+        document.body
       )}
     </>
   );
