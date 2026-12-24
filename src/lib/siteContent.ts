@@ -199,9 +199,17 @@ export function createDefaultSiteContentState(
 }
 
 const t = (max: number) => z.string().trim().max(max);
-const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(60);
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80);
 const category = z.enum(["Vehicles", "Tourism", "Weddings", "Events", "Company"]);
 const list = (max: number, n: number) => z.array(t(max).min(1)).max(n);
+const optionalAssetPath = z.union([z.literal(""), assetPath]);
+const serviceSectionSchema = z.object({
+  id: t(80).min(1),
+  title: t(140).min(1),
+  description: t(1200),
+  image: optionalAssetPath.optional(),
+  points: z.array(t(200)).max(12).optional(),
+});
 
 export const siteContentSchema = z.object({
   images: z
@@ -226,32 +234,35 @@ export const siteContentSchema = z.object({
     .array(
       z.object({
         slug,
-        title: t(80).min(1),
-        shortTitle: t(40),
-        badge: t(40),
-        summary: t(300),
-        description: t(2000),
-        image: assetPath,
-        highlights: list(120, 12),
-        useCases: list(120, 12),
-        requirements: list(160, 12).optional(),
-        whatsappNumber: t(30),
-        ctaLabel: t(40),
-        href: z.string().startsWith("/").max(100),
+        title: t(100).min(1),
+        shortTitle: t(60),
+        badge: t(60),
+        summary: t(400),
+        description: t(3000),
+        image: optionalAssetPath,
+        highlights: z.array(t(160)).max(20),
+        useCases: z.array(t(160)).max(20),
+        requirements: z.array(t(200)).max(20).optional(),
+        sections: z.array(serviceSectionSchema).max(20).optional(),
+        whatsappNumber: t(40),
+        ctaLabel: t(60),
+        href: z.string().startsWith("/").max(120),
       })
     )
-    .max(12)
+    .max(24)
     .refine((v) => new Set(v.map((x) => x.slug)).size === v.length, "Duplicate service."),
   destinations: z
     .array(
       z.object({
         slug,
-        name: t(60).min(1),
-        area: t(60),
-        description: t(1200),
-        highlights: list(60, 8),
-        nearby: list(60, 8),
-        image: assetPath,
+        name: t(80).min(1),
+        area: t(80),
+        description: t(2000),
+        highlights: z.array(t(120)).max(20),
+        nearby: z.array(t(120)).max(20),
+        image: optionalAssetPath,
+        heroImage: optionalAssetPath.optional(),
+        galleryImages: z.array(assetPath).max(12).optional(),
       })
     )
     .min(1)

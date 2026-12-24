@@ -6,6 +6,8 @@ import { generateId } from "@/lib/utils";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 import { DEFAULT_FREIGHT, DEFAULT_HERO, DEFAULT_MARQUEE, DEFAULT_NAV, DEFAULT_WHY, createDefaultSiteContentState } from "@/lib/siteContent";
 import {
+  mergeSqlDestinations,
+  mergeSqlServices,
   sqlListDestinations,
   sqlListFeedbacks,
   sqlListGallery,
@@ -106,8 +108,12 @@ export const getPublicData = cache(async () => {
   ]);
   const vehicles = sqlVehicles ?? db.vehicles;
   const gallery = sqlGallery ?? db.gallery;
-  const services = sqlServices ?? db.siteContent.published.services;
-  const destinations = sqlDestinations ?? db.siteContent.published.destinations;
+  const services =
+    mergeSqlServices(sqlServices, db.siteContent.published.services) ??
+    db.siteContent.published.services;
+  const destinations =
+    mergeSqlDestinations(sqlDestinations, db.siteContent.published.destinations) ??
+    db.siteContent.published.destinations;
   const tourismCards = sqlTourismCards ?? db.tourismCards ?? [];
   const rawTestimonials = sqlFeedbacks ?? db.testimonials;
   // Strip visitor email addresses before exposing testimonials publicly

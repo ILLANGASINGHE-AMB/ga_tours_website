@@ -1,4 +1,8 @@
 import { hashPassword } from "@/lib/password";
+import {
+  DEFAULT_RENT_A_CAR_SECTIONS,
+  DEFAULT_WEDDING_SECTIONS,
+} from "@/lib/serviceDefaults";
 import type { Database, TourismCard } from "@/types/cms";
 
 export const DEFAULT_TOURISM_CARDS: TourismCard[] = [
@@ -175,6 +179,7 @@ export function createSeedDatabase(): Database {
           "Contactable local phone number and residential address",
           "Refundable security deposit (details confirmed at quotation)",
         ],
+        sections: structuredClone(DEFAULT_RENT_A_CAR_SECTIONS),
         whatsappNumber: "+39 393 499 1100",
         ctaLabel: "Request a Rental",
         href: "/rent-a-car",
@@ -231,6 +236,7 @@ export function createSeedDatabase(): Database {
           "Corporate Events",
           "Anniversaries & Special Occasions",
         ],
+        sections: structuredClone(DEFAULT_WEDDING_SECTIONS),
         whatsappNumber: "+39 393 499 1100",
         ctaLabel: "Request a Quotation",
         href: "/wedding-and-events",

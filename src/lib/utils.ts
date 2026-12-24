@@ -15,7 +15,11 @@ export function formatServiceName(slug: ServiceSlug): string {
     case "wedding-and-events":
       return "Wedding & Events";
     default:
-      return slug;
+      return slug
+        .split("-")
+        .filter(Boolean)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ");
   }
 }
 

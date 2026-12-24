@@ -12,7 +12,7 @@ import {
   Loader2,
   MessageCircle,
 } from "lucide-react";
-import type { DestinationEntry, FAQItem, TourismCard, Vehicle } from "@/types/cms";
+import type { DestinationEntry, FAQItem, ServiceContent, TourismCard, Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { useCutout } from "@/components/SiteImagesProvider";
 import styles from "./Tourism.module.css";
@@ -59,12 +59,14 @@ interface SubmittedResult {
 }
 
 export function TourismExperience({
+  service,
   vehicles,
   tourismCards,
   destinations,
   faqs,
   whatsappFallback,
 }: {
+  service?: ServiceContent;
   vehicles: Vehicle[];
   tourismCards: TourismCard[];
   destinations: DestinationEntry[];
@@ -149,12 +151,12 @@ export function TourismExperience({
 
   function getVehicleCopy(v: Vehicle): HeroVehicleCopy {
     const copy = HERO_COPY_BY_SLUG[v.slug];
-    const manufacturer = (v.manufacturer || copy?.manufacturer || v.name.split(" ")[0] || "GA TOURS").toUpperCase();
-    const backdropWord = (v.backdropWord || copy?.backdropWord || v.shortName || v.name).toUpperCase();
+    const manufacturer = (v.manufacturer || v.name.trim().split(/\s+/)[0] || copy?.manufacturer || "GA TOURS").toUpperCase();
+    const backdropWord = (v.backdropWord || v.shortName || v.name || copy?.backdropWord || "").toUpperCase();
     return {
       manufacturer,
       backdropWord,
-      headline: copy?.headline || v.name,
+      headline: v.name || copy?.headline || "Explore Sri Lanka",
       description: v.tagline || copy?.description || "",
       cutout: v.cutoutImage || cutout(v.slug, v.image),
     };
@@ -491,6 +493,39 @@ export function TourismExperience({
                   </div>
                   <p className={styles.serviceDesc}>{svc.description}</p>
                 </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ==================================================================
+          02B. CUSTOM SERVICE SECTIONS (EDITABLE IN ADMIN -> SERVICES)
+          ================================================================== */}
+      {service?.sections && service.sections.length > 0 && (
+        <section className={styles.servicesSection} aria-label="Service highlights">
+          <div className={styles.container}>
+            <div className={styles.servicesGrid}>
+              {service.sections.map((sec) => (
+                <article key={sec.id} className="overflow-hidden rounded-2xl border border-black/10 bg-white/80 p-5 text-left">
+                  {sec.image && (
+                    <div className="relative mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl bg-neutral-100">
+                      <img src={sec.image} alt={sec.title} className="h-full w-full object-cover" loading="lazy" />
+                    </div>
+                  )}
+                  <h3 className={styles.serviceTitle}>{sec.title}</h3>
+                  {sec.description && <p className={styles.serviceDesc}>{sec.description}</p>}
+                  {sec.points && sec.points.length > 0 && (
+                    <ul className="mt-3 space-y-1.5 text-xs text-neutral-700">
+                      {sec.points.map((pt, i) => (
+                        <li key={`${sec.id}-${i}`} className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
               ))}
             </div>
           </div>

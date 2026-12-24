@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Compass, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
+import { DestinationPhotoGallery } from "@/components/DestinationPhotoGallery";
 import { DestinationTripPlanner } from "@/components/DestinationTripPlanner";
 import { getSiteContent } from "@/lib/content";
 import { getPublicData } from "@/lib/store";
@@ -65,19 +66,7 @@ export default async function DestinationDetailPage({
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6 ga-hero-enter">
-            <div className="overflow-hidden rounded-3xl border border-border-soft bg-white shadow-sm">
-              {entry.heroImage || entry.image ? (
-                <img
-                  src={entry.heroImage || entry.image}
-                  alt={entry.name}
-                  className="aspect-[4/3] w-full object-cover"
-                />
-              ) : (
-                <div className="flex aspect-[4/3] w-full items-center justify-center bg-surface-alt text-sm text-ink-muted">
-                  No image uploaded yet
-                </div>
-              )}
-            </div>
+            <DestinationPhotoGallery destination={entry} />
           </div>
 
           <div className="lg:col-span-6 flex flex-col justify-between gap-8 ga-hero-enter-delay">
@@ -91,31 +80,35 @@ export default async function DestinationDetailPage({
                 </p>
               </div>
 
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
-                  Travel Highlights
-                </h3>
-                <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  {entry.highlights.map((highlight) => (
-                    <div
-                      key={highlight}
-                      className="flex items-center gap-2 rounded-2xl border border-border-soft bg-white p-3.5 text-sm font-medium text-ink"
-                    >
-                      <Compass className="h-4 w-4 shrink-0 text-forest" />
-                      <span>{highlight}</span>
-                    </div>
-                  ))}
+              {entry.highlights.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
+                    Travel Highlights
+                  </h3>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                    {entry.highlights.map((highlight) => (
+                      <div
+                        key={highlight}
+                        className="flex items-center gap-2 rounded-2xl border border-border-soft bg-white p-3.5 text-sm font-medium text-ink"
+                      >
+                        <Compass className="h-4 w-4 shrink-0 text-forest" />
+                        <span>{highlight}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <div className="rounded-2xl border border-border-soft bg-white p-5">
-                <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-ink-muted">
-                  Nearby Attractions
-                </h3>
-                <p className="mt-1.5 text-sm font-medium text-ink">
-                  {entry.nearby.join(" / ")}
-                </p>
-              </div>
+              {entry.nearby.length > 0 && (
+                <div className="rounded-2xl border border-border-soft bg-white p-5">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-ink-muted">
+                    Nearby Attractions
+                  </h3>
+                  <p className="mt-1.5 text-sm font-medium text-ink">
+                    {entry.nearby.join(" / ")}
+                  </p>
+                </div>
+              )}
             </div>
 
             <DestinationTripPlanner

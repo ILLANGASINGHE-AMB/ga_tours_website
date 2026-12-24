@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { CheckCircle2, MapPin } from "lucide-react";
+import { CheckCircle2, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { InquiryCta } from "@/components/InquiryCta";
 import { getSiteContent } from "@/lib/content";
 import { getPublicData } from "@/lib/store";
+import { buildWhatsAppUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,12 @@ export default async function ServicePage({ params }: Props) {
   if (!service) notFound();
   // Services with their own dedicated page keep it.
   if (!service.href.startsWith("/services/")) redirect(service.href);
-  const { settings } = await getPublicData();
+
+  const { settings, vehicles } = await getPublicData();
+  const serviceVehicles = vehicles.filter((v) => v.service === service.slug);
+  const whatsapp = service.whatsappNumber || settings.whatsappDefault;
+  const sections = service.sections || [];
+  const requirements = service.requirements || [];
 
   return (
     <PublicShell theme="tourism">
@@ -37,20 +43,30 @@ export default async function ServicePage({ params }: Props) {
                 {service.badge}
               </span>
             )}
-            <h1 className="mt-4 font-serif text-4xl font-normal text-ink sm:text-5xl">{service.title}</h1>
-            <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-ink-muted">{service.description || service.summary}</p>
-            <ul className="mt-6 space-y-2.5 text-sm text-ink/90">
-              {service.highlights.map((h) => (
-                <li key={h} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
-                  {h}
-                </li>
-              ))}
-            </ul>
+            <h1 className="mt-4 font-serif text-4xl font-normal text-ink sm:text-5xl">
+              {service.title}
+            </h1>
+            <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-ink-muted">
+              {service.description || service.summary}
+            </p>
+            {service.highlights.length > 0 && (
+              <ul className="mt-6 space-y-2.5 text-sm text-ink/90">
+                {service.highlights.map((h) => (
+                  <li key={h} className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <div className="overflow-hidden rounded-3xl shadow-2xl ga-hero-enter-delay">
             {service.image ? (
-              <img src={service.image} alt={service.title} className="aspect-[4/3] w-full object-cover" />
+              <img
+                src={service.image}
+                alt={service.title}
+                className="aspect-[4/3] w-full object-cover"
+              />
             ) : (
               <div className="flex aspect-[4/3] w-full items-center justify-center bg-surface-alt text-sm text-ink-muted">
                 No image uploaded yet
@@ -60,13 +76,128 @@ export default async function ServicePage({ params }: Props) {
         </div>
       </section>
 
+      {sections.length > 0 && (
+        <section className="mx-auto max-w-7xl space-y-10 px-4 py-16 sm:px-6 lg:px-8">
+          {sections.map((sec, idx) => (
+            <div
+              key={sec.id || `${sec.title}-${idx}`}
+              className="grid items-center gap-8 rounded-3xl border border-border-soft bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-12"
+            >
+              {sec.image && (
+                <div className={`overflow-hidden rounded-2xl lg:col-span-5 ${idx % 2 === 1 ? "lg:order-2" : ""}`}>
+                  <img
+                    src={sec.image}
+                    alt={sec.title}
+                    className="aspect-[4/3] w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              )}
+              <div className={sec.image ? "lg:col-span-7" : "lg:col-span-12"}>
+                <h2 className="font-serif text-2xl font-semibold text-ink sm:text-3xl">
+                  {sec.title}
+                </h2>
+                {sec.description && (
+                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-muted sm:text-base">
+                    {sec.description}
+                  </p>
+                )}
+                {sec.points && sec.points.length > 0 && (
+                  <ul className="mt-4 space-y-2 text-sm text-ink/90">
+                    {sec.points.map((pt, pIdx) => (
+                      <li key={`${sec.id}-pt-${pIdx}`} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {serviceVehicles.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <h2 className="font-serif text-3xl font-semibold text-ink">
+            Available Vehicles
+          </h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {serviceVehicles.map((v) => {
+              const waHref = buildWhatsAppUrl(
+                whatsapp,
+                `Hello GA Tours, I would like to inquire about ${v.name} under ${service.title}.`,
+              );
+              return (
+                <article
+                  key={v.id}
+                  className="flex flex-col overflow-hidden rounded-3xl border border-border-soft bg-white shadow-sm"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-surface-alt">
+                    {v.image ? (
+                      <img
+                        src={v.image}
+                        alt={v.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-xs text-ink-muted">
+                        No image
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="font-serif text-xl font-semibold text-ink">
+                        {v.name}
+                      </h3>
+                      {v.startingPrice && (
+                        <span className="text-xs font-bold text-accent">
+                          {v.startingPrice}
+                        </span>
+                      )}
+                    </div>
+                    {v.tagline && (
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                        {v.tagline}
+                      </p>
+                    )}
+                    <p className="mt-3 text-[11px] font-medium text-ink-muted">
+                      {[v.specs.capacity, v.specs.transmission, v.specs.fuelType]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-105"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Inquire on WhatsApp
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {service.useCases.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="rounded-3xl border border-border-soft bg-white p-7">
-            <h3 className="font-serif text-2xl font-semibold text-ink">What we offer</h3>
+            <h2 className="font-serif text-2xl font-semibold text-ink">
+              What we offer
+            </h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {service.useCases.map((uc) => (
-                <div key={uc} className="flex items-center gap-2.5 rounded-xl bg-surface px-4 py-3 text-sm font-medium text-ink">
+                <div
+                  key={uc}
+                  className="flex items-center gap-2.5 rounded-xl bg-surface px-4 py-3 text-sm font-medium text-ink"
+                >
                   <MapPin className="h-4 w-4 shrink-0 text-forest" />
                   {uc}
                 </div>
@@ -76,10 +207,28 @@ export default async function ServicePage({ params }: Props) {
         </section>
       )}
 
+      {requirements.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-border-soft bg-white p-7">
+            <h2 className="font-serif text-2xl font-semibold text-ink">
+              Requirements &amp; Conditions
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm text-ink/90">
+              {requirements.map((req) => (
+                <li key={req} className="flex items-start gap-2.5">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <span>{req}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       <section className="bg-surface-alt py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <InquiryCta
-            whatsapp={service.whatsappNumber || settings.whatsappDefault}
+            whatsapp={whatsapp}
             subject={service.shortTitle || service.title}
           />
         </div>

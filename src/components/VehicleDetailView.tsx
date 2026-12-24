@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { PublicShell } from "@/components/PublicShell";
+import { PublicShell, type PageTheme } from "@/components/PublicShell";
 import { VehicleDetailExperience } from "@/components/VehicleDetailExperience";
 import { getPublicData } from "@/lib/store";
 import { buildWhatsAppUrl } from "@/lib/utils";
@@ -18,9 +18,14 @@ export async function VehicleDetailView({
     data.vehicles.find((v) => v.service === service && v.slug === slug) ||
     data.vehicles.find((v) => v.slug === slug);
 
+  const pageTheme: PageTheme =
+    service === "rent-a-car" || service === "tourism" || service === "wedding-and-events"
+      ? service
+      : "our-fleet";
+
   if (!vehicle) {
     return (
-      <PublicShell theme={service}>
+      <PublicShell theme={pageTheme}>
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
           <h1 className="font-serif text-3xl font-semibold text-ink">
             Vehicle not found
@@ -57,7 +62,7 @@ export async function VehicleDetailView({
   );
 
   return (
-    <PublicShell theme={service}>
+    <PublicShell theme={pageTheme}>
       <VehicleDetailExperience
         service={service}
         vehicle={vehicle}

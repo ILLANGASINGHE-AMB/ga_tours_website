@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ServiceSlug, Vehicle } from "@/types/cms";
+import { formatServiceName } from "@/lib/utils";
 import { useCutout } from "@/components/SiteImagesProvider";
 import styles from "./FleetExplorer.module.css";
 
 type FleetFilter = "all" | ServiceSlug;
 
-const FILTERS: readonly { label: string; value: FleetFilter }[] = [
+const BASE_FILTERS: readonly { label: string; value: FleetFilter }[] = [
   { label: "All Vehicles", value: "all" },
   { label: "Rent a Car", value: "rent-a-car" },
   { label: "Tourism", value: "tourism" },
@@ -57,10 +58,26 @@ function getVehicleAction(vehicle: Vehicle): { label: string; href: string } {
         label: "Request a Quote",
         href: `/wedding-and-events?vehicle=${encodedId}#plan-special-day`,
       };
+    default:
+      return {
+        label: "Explore Service",
+        href: `/services/${vehicle.service}`,
+      };
   }
 }
 
 export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
+  const FILTERS = useMemo(() => {
+    const known = new Set<string>(BASE_FILTERS.map((f) => f.value));
+    const extras: { label: string; value: FleetFilter }[] = [];
+    for (const v of vehicles) {
+      if (v.service && !known.has(v.service)) {
+        known.add(v.service);
+        extras.push({ label: formatServiceName(v.service), value: v.service });
+      }
+    }
+    return [...BASE_FILTERS, ...extras];
+  }, [vehicles]);
   const [filter, setFilter] = useState<FleetFilter>("all");
   const [activeIndex, setActiveIndex] = useState(0);
   const [phase, setPhase] = useState<"idle" | "exiting" | "entering">("idle");

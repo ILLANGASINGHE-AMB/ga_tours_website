@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from
 import { ArrowLeft, Compass, MapPin } from "lucide-react";
 import type { DestinationEntry } from "@/types/cms";
 import { DestinationTripPlanner } from "./DestinationTripPlanner";
+import { getDestinationPhotos } from "./DestinationPhotoGallery";
 import styles from "./DestinationsCatalog.module.css";
 
 export function DestinationsCatalog({
@@ -16,6 +17,7 @@ export function DestinationsCatalog({
   whatsappNumber: string;
 }) {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [photoIdx, setPhotoIdx] = useState(0);
   const [closing, setClosing] = useState(false);
   const [flying, setFlying] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -35,6 +37,8 @@ export function DestinationsCatalog({
   const active = selectedSlug
     ? destinations.find((d) => d.slug === selectedSlug) ?? null
     : null;
+  const activePhotos = active ? getDestinationPhotos(active) : [];
+  const activeMainPhoto = activePhotos[photoIdx] || activePhotos[0] || "";
 
   const related = active
     ? destinations.filter((d) => d.slug !== active.slug).slice(0, 4)
@@ -145,6 +149,7 @@ export function DestinationsCatalog({
     }
 
     setSelectedSlug(entry.slug);
+    setPhotoIdx(0);
     if (!pushedUrlRef.current) {
       window.history.pushState({ destination: entry.slug }, "", `/destinations/${entry.slug}`);
       pushedUrlRef.current = true;
@@ -255,14 +260,15 @@ export function DestinationsCatalog({
 
             <div key={`${active.slug}-body`} className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
               <div className="grid gap-10 lg:grid-cols-12">
-                <div className="lg:col-span-6">
+                <div className="lg:col-span-6 space-y-4">
                   <div
                     ref={mainPhotoRef}
                     className={`${styles.mainPhoto} ${flying ? styles.mainPhotoFlying : ""}`}
                   >
-                    {active.heroImage || active.image ? (
+                    {activeMainPhoto ? (
                       <img
-                        src={active.heroImage || active.image}
+                        key={activeMainPhoto}
+                        src={activeMainPhoto}
                         alt={active.name}
                         className="aspect-[4/3] w-full object-cover"
                       />
@@ -272,6 +278,31 @@ export function DestinationsCatalog({
                       </div>
                     )}
                   </div>
+                  {activePhotos.length > 1 && (
+                    <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                      {activePhotos.map((src, idx) => (
+                        <button
+                          key={`${src}-${idx}`}
+                          type="button"
+                          aria-label={`View ${active.name} photo ${idx + 1}`}
+                          aria-pressed={idx === photoIdx}
+                          onClick={() => setPhotoIdx(idx)}
+                          className={`overflow-hidden rounded-xl border transition ${
+                            idx === photoIdx
+                              ? "border-accent ring-2 ring-accent/40"
+                              : "border-border-soft opacity-80 hover:opacity-100"
+                          }`}
+                        >
+                          <img
+                            src={src}
+                            alt={`${active.name} photo ${idx + 1}`}
+                            className="aspect-[4/3] w-full object-cover"
+                            loading="lazy"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className={`${styles.revealCopy} flex flex-col justify-between gap-8 lg:col-span-6`}>

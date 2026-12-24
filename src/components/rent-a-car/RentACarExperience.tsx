@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import type { FAQItem, ServiceContent, Vehicle } from "@/types/cms";
+import { resolveServiceSections } from "@/lib/serviceDefaults";
 import { GuidedRentalReservation } from "./GuidedRentalReservation";
 import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./RentACar.module.css";
@@ -352,6 +353,22 @@ export function RentACarExperience({
 
   if (!activeVehicle) return null;
 
+  const effectiveWhatsapp = service.whatsappNumber || whatsappFallback;
+  const brandEyebrow = (
+    activeVehicle.manufacturer ||
+    activeVehicle.name.trim().split(/\s+/)[0] ||
+    "GA TOURS"
+  ).toUpperCase();
+  const backdropWord = (
+    activeVehicle.backdropWord ||
+    activeVehicle.shortName ||
+    activeVehicle.name
+  ).toUpperCase();
+  const storySections = resolveServiceSections(service.slug, service.sections);
+  const storyFallbackImgs = [siteImg("rentWagon1"), siteImg("rentWagon2"), siteImg("rentHero")];
+  const storyBandClasses = [styles.storyBandA, styles.storyBandB, styles.storyBandC];
+  const storyReveals = [story1Reveal, story2Reveal, story3Reveal];
+
   return (
     <div className={styles.pageRoot}>
       {/* ==================================================================
@@ -359,13 +376,13 @@ export function RentACarExperience({
           ================================================================== */}
       <section
         className={styles.showroom}
-        aria-label="Suzuki Wagon R Interactive Showroom"
+        aria-label={`${activeVehicle.name} Interactive Showroom`}
         tabIndex={0}
         onKeyDown={handleShowroomKeyDown}
       >
         <div className={`${styles.container} ${styles.showroomInner}`}>
           <p className={styles.brandEyebrow}>
-            <span>SUZUKI</span>
+            <span>{brandEyebrow}</span>
           </p>
 
           <div
@@ -374,7 +391,7 @@ export function RentACarExperience({
             onTouchEnd={handleTouchEnd}
           >
             <div className={styles.backdropTitleWrap} aria-hidden="true">
-              <h1 className={styles.backdropTitle}>WAGON R</h1>
+              <h1 className={styles.backdropTitle}>{backdropWord}</h1>
             </div>
 
             {vehicles.length > 1 && (
@@ -715,130 +732,56 @@ export function RentACarExperience({
       </section>
 
       {/* ==================================================================
-          05. WHY RENT WITH GA TOURS — WIDE EDITORIAL COMPOSITIONS
+          05. WHY RENT WITH GA TOURS — EDITABLE EDITORIAL SECTIONS (FROM DB)
           ================================================================== */}
-      <section
-        ref={story1Reveal.ref}
-        className={`${styles.storyBand} ${styles.storyBandA} ${
-          story1Reveal.visible ? styles.inView : ""
-        }`}
-      >
-        <div className={`${styles.container} ${styles.storyGrid}`}>
-          <div className={styles.storyMedia}>
-            <img
-              src={siteImg("rentWagon1")}
-              alt="Pearl White Suzuki Wagon R prepared for city and island travel"
-              className={styles.storyImg}
-              loading="lazy"
-            />
-          </div>
-          <div className={styles.storyCopy}>
-            <h2 className={styles.storyHeading}>COMFORT FOR EVERY JOURNEY</h2>
-            <p className={styles.storyText}>
-              Every Suzuki Wagon R in our fleet is thoroughly inspected,
-              mechanically serviced, and freshly detailed before handover—offering
-              a quiet hybrid cabin, cold air conditioning, and easy city
-              maneuvering.
-            </p>
-            <ul className={styles.storyPoints}>
-              <li>
-                <Check size={16} className="text-[#4b5642]" />
-                Automatic transmission & cold climate-control AC
-              </li>
-              <li>
-                <Check size={16} className="text-[#4b5642]" />
-                Fuel-efficient hybrid powertrain for daily commutes
-              </li>
-              <li>
-                <Check size={16} className="text-[#4b5642]" />
-                Sanitized interior with Bluetooth audio & reverse camera
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section
-        ref={story2Reveal.ref}
-        className={`${styles.storyBand} ${styles.storyBandB} ${
-          story2Reveal.visible ? styles.inView : ""
-        }`}
-      >
-        <div
-          className={`${styles.container} ${styles.storyGrid} ${styles.storyReverse}`}
-        >
-          <div className={styles.storyMedia}>
-            <img
-              src={siteImg("rentWagon2")}
-              alt="Silver Metallic Suzuki Wagon R for flexible self-drive travel"
-              className={styles.storyImg}
-              loading="lazy"
-            />
-          </div>
-          <div className={styles.storyCopy}>
-            <h2 className={styles.storyHeading}>FREEDOM TO EXPLORE</h2>
-            <p className={styles.storyText}>
-              Move on your own schedule across Ambalangoda, Colombo, Galle, and
-              coastal routes without waiting on fixed transport windows. Ideal for
-              business visits, errands, and relaxed weekend escapes.
-            </p>
-            <ul className={styles.storyPoints}>
-              <li>
-                <Check size={16} className="text-[#4b5642]" />
-                Flexible daily, multi-day, and weekly rental durations
-              </li>
-              <li>
-                <Check size={16} className="text-[#4b5642]" />
-                Spacious folding rear seats for luggage & errands
-              </li>
-              <li>
-                <Check size={16} className="text-[#4b5642]" />
-                Direct local support from our Ambalangoda & Colombo team
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section
-        ref={story3Reveal.ref}
-        className={`${styles.storyBand} ${styles.storyBandC} ${
-          story3Reveal.visible ? styles.inView : ""
-        }`}
-      >
-        <div className={`${styles.container} ${styles.storyGrid}`}>
-          <div className={styles.storyMedia}>
-            <img
-              src={siteImg("rentHero")}
-              alt="GA Tours rental fleet ready for handover"
-              className={styles.storyImg}
-              loading="lazy"
-            />
-          </div>
-          <div className={styles.storyCopy}>
-            <h2 className={styles.storyHeading}>SIMPLE RENTAL PROCESS</h2>
-            <p className={styles.storyText}>
-              Estimate your trip below, submit your reservation request with
-              private ID verification, and confirm handover directly via WhatsApp
-              with clear, upfront terms.
-            </p>
-            <ul className={styles.storyPoints}>
-              <li>
-                <Check size={16} className="text-[#4b5642]" />
-                Private, access-controlled NIC & passport verification
-              </li>
-              <li>
-                <Check size={16} className="text-[#4b5642]" />
-                Instant booking reference & branded PDF summary
-              </li>
-              <li>
-                <Check size={16} className="text-[#4b5642]" />
-                Transparent quotation confirmed before collection
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      {storySections.map((sec, idx) => {
+        const rev = storyReveals[idx];
+        const bandClass = storyBandClasses[idx % storyBandClasses.length];
+        const isReversed = idx % 2 === 1;
+        const imgSrc = sec.image || storyFallbackImgs[idx % storyFallbackImgs.length];
+        return (
+          <section
+            key={sec.id || `${sec.title}-${idx}`}
+            ref={rev?.ref}
+            className={`${styles.storyBand} ${bandClass} ${
+              !rev || rev.visible ? styles.inView : ""
+            }`}
+          >
+            <div
+              className={`${styles.container} ${styles.storyGrid} ${
+                isReversed ? styles.storyReverse : ""
+              }`}
+            >
+              <div className={styles.storyMedia}>
+                {imgSrc ? (
+                  <img
+                    src={imgSrc}
+                    alt={sec.title}
+                    className={styles.storyImg}
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="h-full min-h-[240px] w-full bg-surface-alt" />
+                )}
+              </div>
+              <div className={styles.storyCopy}>
+                <h2 className={styles.storyHeading}>{sec.title}</h2>
+                {sec.description && <p className={styles.storyText}>{sec.description}</p>}
+                {sec.points && sec.points.length > 0 && (
+                  <ul className={styles.storyPoints}>
+                    {sec.points.map((pt, pIdx) => (
+                      <li key={`${sec.id}-pt-${pIdx}`}>
+                        <Check size={16} className="text-[#4b5642]" />
+                        {pt}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </section>
+        );
+      })}
 
       {/* ==================================================================
           06. INTERACTIVE RENTAL PRICE CALCULATOR (ESTIMATE TRANSPORT)
@@ -1043,7 +986,7 @@ export function RentACarExperience({
               const idx = vehicles.findIndex((v) => v.id === id);
               if (idx >= 0) setActiveIndex(idx);
             }}
-            whatsappFallback={whatsappFallback}
+            whatsappFallback={effectiveWhatsapp}
           />
         </div>
       </section>

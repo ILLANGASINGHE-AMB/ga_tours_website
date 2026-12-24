@@ -510,6 +510,7 @@ export function AdminClient() {
         {tab === "fleet" && (
           <FleetEditor
             vehicles={data.vehicles}
+            services={data.services ?? data.siteContent?.published?.services ?? []}
             onChange={(vehicles) => setData({ ...data, vehicles })}
             onSave={(vehicles) => saveSection("vehicles", vehicles, "Fleet saved and live.")}
           />
@@ -519,6 +520,8 @@ export function AdminClient() {
         {tab === "services" && (
           <ServicesEditor
             services={data.services ?? data.siteContent?.published?.services ?? []}
+            vehicles={data.vehicles}
+            defaultWhatsapp={data.settings.whatsappDefault}
             onChange={(services) =>
               setData({
                 ...data,
@@ -531,8 +534,12 @@ export function AdminClient() {
                   : data.siteContent,
               })
             }
+            onVehiclesChange={(vehicles) => setData({ ...data, vehicles })}
             onSave={(services, summary) =>
               saveSection("services", services, summary || "Services saved and live.")
+            }
+            onSaveVehicles={(vehicles, summary) =>
+              saveSection("vehicles", vehicles, summary || "Service vehicles saved and live.")
             }
           />
         )}

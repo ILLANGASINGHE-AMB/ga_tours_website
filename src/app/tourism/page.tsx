@@ -51,11 +51,12 @@ export default async function TourismPage() {
         />
       )}
       <TourismExperience
+        service={service}
         vehicles={vehicles}
         tourismCards={data.tourismCards}
         destinations={destinations}
         faqs={faqs}
-        whatsappFallback={data.settings.whatsappTourism || data.settings.whatsappDefault}
+        whatsappFallback={service.whatsappNumber || data.settings.whatsappTourism || data.settings.whatsappDefault}
       />
     </PublicShell>
   );

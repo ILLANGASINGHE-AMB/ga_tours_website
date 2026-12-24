@@ -12,8 +12,9 @@ import {
   Loader2,
   MessageCircle,
 } from "lucide-react";
-import type { FAQItem, Vehicle } from "@/types/cms";
+import type { FAQItem, ServiceContent, Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import { resolveServiceSections } from "@/lib/serviceDefaults";
 import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "../tourism/Tourism.module.css";
 
@@ -91,16 +92,26 @@ interface SubmittedResult {
 }
 
 export function WeddingEventsExperience({
+  service,
   vehicles,
   faqs,
   whatsappFallback,
 }: {
+  service?: ServiceContent;
   vehicles: Vehicle[];
   faqs: FAQItem[];
   whatsappFallback: string;
 }) {
   const cutout = useCutout();
   const siteImg = useSiteImage();
+  const occasionSections = useMemo(
+    () => resolveServiceSections(service?.slug || "wedding-and-events", service?.sections),
+    [service],
+  );
+  const eventTypeOptions = useMemo(() => {
+    const names = occasionSections.map((o) => o.title.trim()).filter(Boolean);
+    return names.length > 0 ? names : EVENT_TYPE_OPTIONS;
+  }, [occasionSections]);
   // Preload transparent cutouts
   useEffect(() => {
     vehicles.forEach((v) => {
@@ -169,14 +180,15 @@ export function WeddingEventsExperience({
 
   function getVehicleCopy(v: Vehicle): EventHeroCopy {
     const copy = EVENT_HERO_BY_SLUG[v.slug];
-    const manufacturer = (v.manufacturer || copy?.manufacturer || v.name.split(" ")[0] || "GA TOURS").toUpperCase();
-    const backdropWord = (v.backdropWord || copy?.backdropWord || v.shortName || v.name).toUpperCase();
+    const manufacturer = (v.manufacturer || v.name.trim().split(/\s+/)[0] || copy?.manufacturer || "GA TOURS").toUpperCase();
+    const backdropWord = (v.backdropWord || v.shortName || v.name || copy?.backdropWord || "").toUpperCase();
+    const liveSpecs = [v.specs.capacity, v.specs.transmission, v.specs.fuelType].filter(Boolean);
     return {
       manufacturer,
       backdropWord,
-      headline: copy?.headline || v.name,
+      headline: v.name || copy?.headline || "Arrive in Elegance.",
       description: v.tagline || copy?.description || "",
-      specs: copy?.specs || [v.specs.capacity, v.specs.transmission, v.specs.fuelType],
+      specs: liveSpecs.length > 0 ? liveSpecs : copy?.specs || [],
       cutout: v.cutoutImage || cutout(v.slug, v.image),
     };
   }
@@ -508,34 +520,50 @@ export function WeddingEventsExperience({
         </div>
 
         <div ref={galleryRailRef} className={styles.galleryRail}>
-          {EVENT_OCCASIONS.map((occasion, occasionIndex) => (
-            <article key={occasion.title} className={styles.destCard}>
-              <div className={styles.destImageWrap}>
-                <Image
-                  src={siteImg(`eventOccasion${occasionIndex + 1}`)}
-                  alt={occasion.title}
-                  fill
-                  sizes="(max-width: 767px) 82vw, 350px"
-                  className={styles.destImage}
-                />
-              </div>
-              <div className={styles.destBody}>
-                <div>
-                  <h3 className={styles.destName}>{occasion.title}</h3>
-                  <p className={styles.destDesc}>{occasion.description}</p>
+          {occasionSections.map((occasion, occasionIndex) => {
+            const imgSrc =
+              occasion.image ||
+              siteImg(`eventOccasion${(occasionIndex % 6) + 1}`);
+            return (
+              <article key={occasion.id || occasion.title} className={styles.destCard}>
+                <div className={styles.destImageWrap}>
+                  {imgSrc ? (
+                    <Image
+                      src={imgSrc}
+                      alt={occasion.title}
+                      fill
+                      sizes="(max-width: 767px) 82vw, 350px"
+                      className={styles.destImage}
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-surface-alt" />
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleSelectOccasion(occasion.title)}
-                  className={styles.destAction}
-                  style={{ color: "#8a734c" }}
-                >
-                  Inquire for this occasion
-                  <ArrowRight size={15} />
-                </button>
-              </div>
-            </article>
-          ))}
+                <div className={styles.destBody}>
+                  <div>
+                    <h3 className={styles.destName}>{occasion.title}</h3>
+                    <p className={styles.destDesc}>{occasion.description}</p>
+                    {occasion.points && occasion.points.length > 0 && (
+                      <ul className="mt-2 space-y-1 text-xs text-neutral-600">
+                        {occasion.points.map((pt, i) => (
+                          <li key={`${occasion.id}-pt-${i}`}>• {pt}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectOccasion(occasion.title)}
+                    className={styles.destAction}
+                    style={{ color: "#8a734c" }}
+                  >
+                    Inquire for this occasion
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -723,7 +751,7 @@ export function WeddingEventsExperience({
                       onChange={(e) => setEventType(e.target.value)}
                       className={styles.input}
                     >
-                      {EVENT_TYPE_OPTIONS.map((opt) => (
+                      {eventTypeOptions.map((opt) => (
                         <option key={opt} value={opt}>
                           {opt}
                         </option>

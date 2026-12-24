@@ -5,6 +5,7 @@ import { MapPin, ChevronRight, Heart, Minus, Plus, Compass, MessageCircle, Check
 import type { DestinationEntry, HomeHeroContent, NavContent } from "@/types/cms";
 import type { HeroStatItem } from "@/lib/heroStats";
 import { buildDestinationWhatsAppUrl } from "@/lib/destinationWhatsApp";
+import { getDestinationPhotos } from "./DestinationPhotoGallery";
 import { Header } from "./Header";
 import { HeroStatsBar } from "./HeroStatsBar";
 import { MobileHero } from "./MobileHero";
@@ -434,12 +435,13 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
   }
 
 
-  const gallery = detail ? [
-    { src: detail.image, label: "Destination overview", crop: "" },
-    { src: detail.image, label: "Closer view", crop: "is-close" },
-    { src: detail.image, label: "Scenic detail", crop: "is-front" },
-  ] : [];
-  const activePhoto = gallery[photoIndex];
+  const gallery = detail
+    ? getDestinationPhotos(detail).map((src, idx) => ({
+        src,
+        label: `Photo ${idx + 1}`,
+      }))
+    : [];
+  const activePhoto = gallery[photoIndex] || gallery[0] || null;
 
   return <><div className="ga-cinematic" ref={root} onKeyDown={event => {
     if (event.key !== "Escape") return;
@@ -515,10 +517,17 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
           <div className="ga-detail-columns">
             <div>
               <div className={"ga-main-photo" + (flying ? " is-flying" : "")} ref={mainPhoto}>
-                <img src={activePhoto.src} className={activePhoto.crop} alt={`${detail.name} — ${activePhoto.label}`} />{heart(detail.id)}
+                {activePhoto ? (
+                  <img src={activePhoto.src} alt={`${detail.name} — ${activePhoto.label}`} />
+                ) : (
+                  <div className="flex h-full min-h-[260px] w-full items-center justify-center bg-surface-alt text-sm text-ink-muted">No photo uploaded</div>
+                )}
+                {heart(detail.id)}
               </div>
-              <div className="ga-gallery ga-reveal">{gallery.map(({src,label,crop},index) =>
-                <button type="button" key={label} aria-label={"Show " + label.toLowerCase()} aria-pressed={photoIndex === index} onClick={() => setPhotoIndex(index)}><img src={src} className={crop} alt={`${detail.name} ${label}`} /></button>)}</div>
+              {gallery.length > 1 && (
+                <div className="ga-gallery ga-reveal">{gallery.map(({src,label},index) =>
+                  <button type="button" key={`${src}-${index}`} aria-label={"Show " + label.toLowerCase()} aria-pressed={photoIndex === index} onClick={() => setPhotoIndex(index)}><img src={src} alt={`${detail.name} ${label}`} /></button>)}</div>
+              )}
             </div>
             <div className="ga-detail-copy" key={detail.id}>
               <div className="ga-reveal"><h2 id="ga-destination-name" className="ga-detail-heading">{detail.name}</h2><p className="ga-provider"><MapPin size={16} />{detail.area}, Sri Lanka</p></div>
@@ -581,14 +590,18 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
                   )}
                 </a>
               </div>
-              <div className="ga-reviews ga-reveal">
-                <div><span className="font-bold">Nearby Attractions</span><p>{detail.nearby.join(" / ")}</p></div>
-              </div>
-              <div className="ga-specs ga-reveal"><h3>Travel Highlights</h3>
-                <div className="ga-spec-grid">{detail.highlights.map(highlight =>
-                  <div key={highlight}><Compass /><span><span className="ga-spec-text">{highlight}</span></span></div>)}
+              {detail.nearby.length > 0 && (
+                <div className="ga-reviews ga-reveal">
+                  <div><span className="font-bold">Nearby Attractions</span><p>{detail.nearby.join(" / ")}</p></div>
                 </div>
-              </div>
+              )}
+              {detail.highlights.length > 0 && (
+                <div className="ga-specs ga-reveal"><h3>Travel Highlights</h3>
+                  <div className="ga-spec-grid">{detail.highlights.map(highlight =>
+                    <div key={highlight}><Compass /><span><span className="ga-spec-text">{highlight}</span></span></div>)}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
           <section className="ga-similar ga-reveal">

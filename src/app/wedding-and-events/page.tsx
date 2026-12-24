@@ -51,9 +51,10 @@ export default async function WeddingAndEventsPage() {
         />
       )}
       <WeddingEventsExperience
+        service={service}
         vehicles={vehicles}
         faqs={faqs}
-        whatsappFallback={data.settings.whatsappEvents || data.settings.whatsappDefault}
+        whatsappFallback={service.whatsappNumber || data.settings.whatsappEvents || data.settings.whatsappDefault}
       />
     </PublicShell>
   );

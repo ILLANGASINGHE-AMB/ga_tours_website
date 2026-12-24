@@ -5,6 +5,8 @@ import { checkRateLimit, clientIp, rateLimitHeaders } from "@/lib/rateLimit";
 import { addActivity, readDb, writeDb } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
+  mergeSqlDestinations,
+  mergeSqlServices,
   sqlGetAboutSection,
   sqlGetExploreSection,
   sqlListDestinations,
@@ -42,8 +44,10 @@ export async function GET(request: Request) {
     sqlGetExploreSection(),
     sqlGetAboutSection(),
   ]);
-  if (sqlServices !== null) db.siteContent.published.services = sqlServices;
-  if (sqlDestinations !== null) db.siteContent.published.destinations = sqlDestinations;
+  const mergedServices = mergeSqlServices(sqlServices, db.siteContent.published.services);
+  if (mergedServices !== null) db.siteContent.published.services = mergedServices;
+  const mergedDestinations = mergeSqlDestinations(sqlDestinations, db.siteContent.published.destinations);
+  if (mergedDestinations !== null) db.siteContent.published.destinations = mergedDestinations;
   if (sqlAbout !== null) db.siteContent.published.aboutPage = sqlAbout;
   if (sqlExplore !== null && db.siteContent.published.home) {
     db.siteContent.published.home.exploreHeading = sqlExplore.heading;

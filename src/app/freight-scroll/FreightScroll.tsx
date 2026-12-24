@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import type { FreightContent } from "@/types/cms";
+import type { FreightContent, ServiceContent } from "@/types/cms";
 import { useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./freight.module.css";
 
@@ -19,7 +19,13 @@ type RecorderWindow = Window & {
   __recTime?: (video: HTMLVideoElement, seconds: number) => number | null;
 };
 
-export default function FreightScroll({ content }: { content: FreightContent }) {
+export default function FreightScroll({
+  content,
+  services = [],
+}: {
+  content: FreightContent;
+  services?: ServiceContent[];
+}) {
   const img = useSiteImage();
   const POSTER_SRC = img("trainPoster");
   const VIDEO_HD = img("trainVideoHd");
@@ -406,8 +412,17 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
             </header>
 
             <ol className={styles.serviceRows}>
-              {content.serviceRows.map((service) => (
-                <li key={service.href}>
+              {(services.length > 0
+                ? services.map((s) => ({
+                    title: s.title,
+                    subtitle: s.badge || s.shortTitle || s.title,
+                    description: s.summary || s.description,
+                    cta: s.ctaLabel || "Explore Service",
+                    href: s.href || `/services/${s.slug}`,
+                  }))
+                : content.serviceRows
+              ).map((service) => (
+                <li key={service.href + service.title}>
                   <div className={styles.serviceRow}>
                     <div className={styles.serviceLeft}>
                       <span className={styles.serviceTitle}>{service.title}</span>

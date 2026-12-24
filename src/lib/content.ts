@@ -4,6 +4,8 @@ import { getAdminSession } from "@/lib/auth";
 import { readDbCached } from "@/lib/store";
 import { PREVIEW_COOKIE } from "@/lib/siteConfig";
 import {
+  mergeSqlDestinations,
+  mergeSqlServices,
   sqlGetAboutSection,
   sqlGetExploreSection,
   sqlListDestinations,
@@ -18,10 +20,12 @@ async function overlaySqlTables(content: SiteContent): Promise<SiteContent> {
     sqlGetExploreSection(),
     sqlGetAboutSection(),
   ]);
+  const mergedServices = mergeSqlServices(sqlServices, content.services);
+  const mergedDestinations = mergeSqlDestinations(sqlDestinations, content.destinations);
   return {
     ...content,
-    services: sqlServices ?? content.services,
-    destinations: sqlDestinations ?? content.destinations,
+    services: mergedServices ?? content.services,
+    destinations: mergedDestinations ?? content.destinations,
     aboutPage: sqlAbout ?? content.aboutPage,
     home: sqlExplore
       ? {

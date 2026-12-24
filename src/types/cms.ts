@@ -1,4 +1,5 @@
-export type ServiceSlug = "rent-a-car" | "tourism" | "wedding-and-events";
+export type CoreServiceSlug = "rent-a-car" | "tourism" | "wedding-and-events";
+export type ServiceSlug = string;
 
 export type GalleryCategory =
   | "Vehicles"
@@ -70,6 +71,14 @@ export interface HeroContent {
   alignment: "left" | "center";
 }
 
+export interface ServiceInfoSection {
+  id: string;
+  title: string;
+  description: string;
+  image?: string;
+  points?: string[];
+}
+
 export interface ServiceContent {
   slug: string;
   title: string;
@@ -81,6 +90,7 @@ export interface ServiceContent {
   highlights: string[];
   useCases: string[];
   requirements?: string[];
+  sections?: ServiceInfoSection[];
   whatsappNumber: string;
   ctaLabel: string;
   href: string;
@@ -282,6 +292,7 @@ export interface DestinationEntry {
   nearby: string[];
   image: string;
   heroImage?: string;
+  galleryImages?: string[];
 }
 
 export interface MomentPhoto {

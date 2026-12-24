@@ -6,6 +6,7 @@ import type {
   DestinationEntry,
   GalleryItem,
   ServiceContent,
+  ServiceInfoSection,
   Testimonial,
   TourismCard,
   Vehicle,
@@ -266,7 +267,17 @@ export async function sqlSyncVehicles(vehicles: Vehicle[]): Promise<boolean> {
     specs: v.specs,
     sort_order: v.order || i + 1,
   }));
-  return pgSyncTable("vehicles", "id", rows);
+  try {
+    return await pgSyncTable("vehicles", "id", rows);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes("23514") && msg.includes("service")) {
+      throw new Error(
+        "Supabase vehicles table still restricts services to the 3 original slugs. Run supabase/migrations/20261224_08_editable_services.sql in Supabase SQL Editor, then save again."
+      );
+    }
+    throw err;
+  }
 }
 
 interface ServiceRow {
@@ -280,6 +291,7 @@ interface ServiceRow {
   highlights: string[];
   use_cases: string[];
   requirements: string[];
+  sections?: ServiceInfoSection[];
   whatsapp_number: string;
   cta_label: string;
   href: string;
@@ -303,14 +315,29 @@ export const sqlListServices = cache(async (): Promise<ServiceContent[] | null> 
     highlights: Array.isArray(r.highlights) ? r.highlights : [],
     useCases: Array.isArray(r.use_cases) ? r.use_cases : [],
     requirements: Array.isArray(r.requirements) ? r.requirements : [],
+    sections: Array.isArray(r.sections) ? r.sections : undefined,
     whatsappNumber: r.whatsapp_number || "",
     ctaLabel: r.cta_label || "Explore Service",
     href: r.href || `/${r.slug}`,
   }));
 });
 
+/** Preserve `sections` from site_data when the live Postgres table has not run migration 08 yet. */
+export function mergeSqlServices(
+  sqlServices: ServiceContent[] | null,
+  fallbackServices: ServiceContent[] = []
+): ServiceContent[] | null {
+  if (sqlServices === null) return null;
+  const bySlug = new Map(fallbackServices.map((s) => [s.slug, s]));
+  return sqlServices.map((s) => {
+    if (Array.isArray(s.sections)) return s;
+    const prev = bySlug.get(s.slug);
+    return prev?.sections ? { ...s, sections: prev.sections } : s;
+  });
+}
+
 export async function sqlSyncServices(services: ServiceContent[]): Promise<boolean> {
-  const rows = services.map((s, i) => ({
+  const rowsWithSections = services.map((s, i) => ({
     slug: s.slug,
     title: s.title,
     short_title: s.shortTitle || s.title,
@@ -321,12 +348,26 @@ export async function sqlSyncServices(services: ServiceContent[]): Promise<boole
     highlights: s.highlights || [],
     use_cases: s.useCases || [],
     requirements: s.requirements || [],
+    sections: s.sections || [],
     whatsapp_number: s.whatsappNumber || "",
     cta_label: s.ctaLabel || "Explore Service",
     href: s.href || `/${s.slug}`,
     sort_order: i + 1,
   }));
-  return pgSyncTable("services", "slug", rows);
+  try {
+    return await pgSyncTable("services", "slug", rowsWithSections);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes("sections") && (msg.includes("PGRST204") || msg.includes("42703") || msg.includes("Could not find"))) {
+      // Migration 08 not applied yet on live Supabase: save core columns to SQL and keep sections in site_data
+      const rowsWithoutSections = rowsWithSections.map(({ sections: _sections, ...rest }) => {
+        void _sections;
+        return rest;
+      });
+      return pgSyncTable("services", "slug", rowsWithoutSections);
+    }
+    throw err;
+  }
 }
 
 interface DestinationRow {
@@ -336,6 +377,7 @@ interface DestinationRow {
   description: string;
   image_url: string;
   hero_image_url: string;
+  gallery_images?: string[];
   highlights: string[];
   nearby: string[];
   sort_order: number;
@@ -354,26 +396,59 @@ export const sqlListDestinations = cache(async (): Promise<DestinationEntry[] | 
     description: r.description || "",
     image: r.image_url || "",
     heroImage: r.hero_image_url || r.image_url || "",
+    galleryImages: Array.isArray(r.gallery_images) ? r.gallery_images : undefined,
     highlights: Array.isArray(r.highlights) ? r.highlights : [],
     nearby: Array.isArray(r.nearby) ? r.nearby : [],
   }));
 });
 
+/** Preserve `galleryImages` from site_data when migration 09 has not been run on live Postgres yet. */
+export function mergeSqlDestinations(
+  sqlDestinations: DestinationEntry[] | null,
+  fallbackDestinations: DestinationEntry[] = []
+): DestinationEntry[] | null {
+  if (sqlDestinations === null) return null;
+  const bySlug = new Map(fallbackDestinations.map((d) => [d.slug, d]));
+  return sqlDestinations.map((d) => {
+    if (Array.isArray(d.galleryImages)) return d;
+    const prev = bySlug.get(d.slug);
+    return prev?.galleryImages ? { ...d, galleryImages: prev.galleryImages } : d;
+  });
+}
+
 export async function sqlSyncDestinations(
   destinations: DestinationEntry[]
 ): Promise<boolean> {
-  const rows = destinations.map((d, i) => ({
+  const rowsWithGallery = destinations.map((d, i) => ({
     slug: d.slug,
     name: d.name,
     area: d.area || "",
     description: d.description || "",
     image_url: d.image || "",
     hero_image_url: d.heroImage || d.image || "",
+    gallery_images: d.galleryImages || [],
     highlights: d.highlights || [],
     nearby: d.nearby || [],
     sort_order: i + 1,
   }));
-  return pgSyncTable("destinations", "slug", rows);
+  try {
+    return await pgSyncTable("destinations", "slug", rowsWithGallery);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (
+      msg.includes("gallery_images") &&
+      (msg.includes("PGRST204") || msg.includes("42703") || msg.includes("Could not find"))
+    ) {
+      const rowsWithoutGallery = rowsWithGallery.map(
+        ({ gallery_images: _gallery, ...rest }) => {
+          void _gallery;
+          return rest;
+        }
+      );
+      return pgSyncTable("destinations", "slug", rowsWithoutGallery);
+    }
+    throw err;
+  }
 }
 
 interface TourismCardRow {

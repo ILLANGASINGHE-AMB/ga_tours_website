@@ -2,14 +2,14 @@
 
 import { useRef, useState } from "react";
 import { Archive, ChevronDown, Eye, EyeOff, ImagePlus, Plus, Star, Trash2, X } from "lucide-react";
-import type { ServiceSlug, Vehicle } from "@/types/cms";
+import type { ServiceContent, ServiceSlug, Vehicle } from "@/types/cms";
 import { cn, formatServiceName } from "@/lib/utils";
 import { useAdminUi } from "@/components/admin/AdminUi";
 import { uploadImages } from "@/components/admin/shared";
 
 const input = "w-full rounded-lg border border-border-soft bg-white px-3 py-1.5 text-sm";
 const label = "block text-[11px] font-semibold text-ink-muted";
-const SERVICES: ServiceSlug[] = ["rent-a-car", "tourism", "wedding-and-events"];
+const DEFAULT_SERVICES: ServiceSlug[] = ["rent-a-car", "tourism", "wedding-and-events"];
 
 function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
@@ -46,21 +46,27 @@ function blankVehicle(name: string, service: ServiceSlug, order: number, slugs: 
 
 export function FleetEditor({
   vehicles,
+  services = [],
   onChange,
   onSave,
 }: {
   vehicles: Vehicle[];
+  services?: ServiceContent[];
   onChange: (v: Vehicle[]) => void;
   onSave: (v: Vehicle[]) => Promise<boolean>;
 }) {
   const { notify, confirmDelete } = useAdminUi();
+  const serviceOptions: { slug: string; title: string }[] =
+    services.length > 0
+      ? services.map((s) => ({ slug: s.slug, title: s.title }))
+      : DEFAULT_SERVICES.map((slug) => ({ slug, title: formatServiceName(slug) }));
   const [dirty, setDirty] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [cutoutBusyId, setCutoutBusyId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState("");
-  const [newService, setNewService] = useState<ServiceSlug>("rent-a-car");
+  const [newService, setNewService] = useState<ServiceSlug>(serviceOptions[0]?.slug || "rent-a-car");
 
   const edit = (next: Vehicle[]) => { onChange(next); setDirty(true); };
   const patch = (id: string, fn: (v: Vehicle) => Vehicle) => edit(vehicles.map((v) => (v.id === id ? fn(v) : v)));
@@ -178,7 +184,7 @@ export function FleetEditor({
           <div>
             <label className={cn(label, "hidden lg:block")}>Service</label>
             <select className={cn(input, "py-2.5 text-base lg:py-1.5 lg:text-sm")} value={newService} onChange={(e) => setNewService(e.target.value as ServiceSlug)}>
-              {SERVICES.map((s) => <option key={s} value={s}>{formatServiceName(s)}</option>)}
+              {serviceOptions.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}
             </select>
           </div>
           <button type="button" onClick={addVehicle} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white lg:px-4 lg:py-2 lg:text-xs"><Plus className="h-3.5 w-3.5" /> Add</button>
@@ -191,6 +197,7 @@ export function FleetEditor({
           <FleetCard
             key={v.id}
             v={v}
+            serviceOptions={serviceOptions}
             open={expanded === v.id}
             busy={busyId === v.id}
             cutoutBusy={cutoutBusyId === v.id}
@@ -218,9 +225,9 @@ export function FleetEditor({
 }
 
 function FleetCard({
-  v, open, busy, cutoutBusy, onToggleOpen, onPatch, onAddPhotos, onUploadCutout, onRemoveCutout, onRemovePhoto, onDelete,
+  v, serviceOptions, open, busy, cutoutBusy, onToggleOpen, onPatch, onAddPhotos, onUploadCutout, onRemoveCutout, onRemovePhoto, onDelete,
 }: {
-  v: Vehicle; open: boolean; busy: boolean; cutoutBusy: boolean;
+  v: Vehicle; serviceOptions: { slug: string; title: string }[]; open: boolean; busy: boolean; cutoutBusy: boolean;
   onToggleOpen: () => void;
   onPatch: (fn: (v: Vehicle) => Vehicle) => void;
   onAddPhotos: (f: FileList | null) => void;
@@ -244,7 +251,32 @@ function FleetCard({
           <div className="flex h-24 w-32 shrink-0 items-center justify-center rounded-xl bg-surface-alt text-center text-[11px] text-ink-muted">No photo yet</div>
         )}
         <div className="min-w-0 flex-1 space-y-2">
-          <input className={cn(input, "font-bold")} value={v.name} onChange={(e) => onPatch((x) => ({ ...x, name: e.target.value, shortName: x.shortName === x.name ? e.target.value : x.shortName }))} />
+          <input
+            className={cn(input, "font-bold")}
+            value={v.name}
+            onChange={(e) => {
+              const nextName = e.target.value;
+              onPatch((x) => {
+                const prevFirst = (x.name.trim().split(/\s+/)[0] || "").toUpperCase();
+                const nextFirst = (nextName.trim().split(/\s+/)[0] || "").toUpperCase();
+                const prevRest = (x.name.trim().split(/\s+/).slice(1).join(" ") || x.name.trim()).toUpperCase();
+                const nextRest = (nextName.trim().split(/\s+/).slice(1).join(" ") || nextName.trim()).toUpperCase();
+                return {
+                  ...x,
+                  name: nextName,
+                  shortName: !x.shortName || x.shortName === x.name ? nextName : x.shortName,
+                  manufacturer: !x.manufacturer || x.manufacturer.toUpperCase() === prevFirst ? nextFirst : x.manufacturer,
+                  backdropWord:
+                    !x.backdropWord ||
+                    x.backdropWord.toUpperCase() === x.name.trim().toUpperCase() ||
+                    x.backdropWord.toUpperCase() === (x.shortName || "").trim().toUpperCase() ||
+                    x.backdropWord.toUpperCase() === prevRest
+                      ? nextRest.slice(0, 40)
+                      : x.backdropWord,
+                };
+              });
+            }}
+          />
           <div className="flex gap-2">
             <input className={cn(input, "w-1/2 !py-1 text-xs")} value={v.startingPrice || ""} placeholder="Price / Quote" onChange={(e) => set("startingPrice", e.target.value)} />
             <span className="inline-flex items-center rounded-lg bg-surface-alt px-2.5 py-1 text-[11px] font-semibold text-ink-muted">{formatServiceName(v.service)}</span>
@@ -352,7 +384,10 @@ function FleetCard({
           <div className="grid gap-3 sm:grid-cols-2">
             <div><label className={label}>Service</label>
               <select className={input} value={v.service} onChange={(e) => set("service", e.target.value as ServiceSlug)}>
-                {SERVICES.map((s) => <option key={s} value={s}>{formatServiceName(s)}</option>)}
+                {serviceOptions.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}
+                {!serviceOptions.some((s) => s.slug === v.service) && (
+                  <option value={v.service}>{formatServiceName(v.service)}</option>
+                )}
               </select></div>
             <div><label className={label}>Category label</label><input className={input} value={v.categoryLabel} onChange={(e) => set("categoryLabel", e.target.value)} /></div>
             <div><label className={label}>Brand eyebrow (e.g. TOYOTA)</label><input className={input} value={v.manufacturer || ""} placeholder={v.name.split(" ")[0]?.toUpperCase() || "BRAND"} onChange={(e) => set("manufacturer", e.target.value.toUpperCase())} /></div>
@@ -377,7 +412,7 @@ function FleetCard({
             <div><label className={label}>Year</label><input className={input} value={v.specs.year} onChange={(e) => setSpec("year", e.target.value)} /></div>
             <div><label className={label}>Color</label><input className={input} value={v.specs.color} onChange={(e) => setSpec("color", e.target.value)} /></div>
           </div>
-          <p className="text-[11px] text-ink-muted">Page address: /{v.service === "rent-a-car" ? "rent-a-car" : v.service === "tourism" ? "tourism" : "wedding-and-events"}/{v.slug}</p>
+          <p className="text-[11px] text-ink-muted">Page address: {v.service === "rent-a-car" || v.service === "tourism" || v.service === "wedding-and-events" ? `/${v.service}/${v.slug}` : `/services/${v.service}`}</p>
         </div>
       )}
     </div>

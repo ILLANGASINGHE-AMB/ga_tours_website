@@ -5,6 +5,8 @@ import { checkRateLimit, clientIp, rateLimitHeaders } from "@/lib/rateLimit";
 import { readDb, writeDb, addActivity } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
+  mergeSqlDestinations,
+  mergeSqlServices,
   sqlGetAboutSection,
   sqlGetExploreSection,
   sqlListDestinations,
@@ -131,7 +133,7 @@ const navigationSchema = z.array(
 const faqsSchema = z.array(
   z.object({
     id: str(80).min(1),
-    service: z.enum(["rent-a-car", "tourism", "wedding-and-events", "general"]),
+    service: slugStr,
     question: str(300).min(1),
     answer: str(2000).min(1),
     order: z.number(),
@@ -156,7 +158,7 @@ const vehiclesSchema = z.array(
     slug: slugStr,
     name: str(80).min(1),
     shortName: str(60),
-    service: z.enum(["rent-a-car", "tourism", "wedding-and-events"]),
+    service: slugStr,
     categoryLabel: str(60),
     manufacturer: str(60).optional(),
     backdropWord: str(40).optional(),
@@ -168,7 +170,7 @@ const vehiclesSchema = z.array(
     featured: z.boolean(),
     active: z.boolean(),
     archived: z.boolean(),
-    image: assetPath,
+    image: optionalAsset,
     cutoutImage: optionalAsset.optional(),
     galleryImages: z.array(assetPath).max(20),
     features: z.array(str(120)).max(30),
@@ -208,6 +210,14 @@ const gallerySchema = z.array(
   "Duplicate gallery item id."
 );
 
+const serviceSectionSchema = z.object({
+  id: str(80).min(1),
+  title: str(140).min(1),
+  description: str(1200),
+  image: optionalAsset.optional(),
+  points: z.array(str(200)).max(12).optional(),
+});
+
 const servicesSchema = z.array(
   z.object({
     slug: slugStr,
@@ -220,11 +230,12 @@ const servicesSchema = z.array(
     highlights: z.array(str(160)).max(20),
     useCases: z.array(str(160)).max(20),
     requirements: z.array(str(200)).max(20).optional(),
+    sections: z.array(serviceSectionSchema).max(20).optional(),
     whatsappNumber: str(40),
     ctaLabel: str(60),
     href: z.string().startsWith("/").max(120),
   })
-).refine(
+).max(24).refine(
   (items) => new Set(items.map((x) => x.slug)).size === items.length,
   "Duplicate service slug."
 );
@@ -237,6 +248,7 @@ const destinationsSchema = z.array(
     description: str(2000),
     image: optionalAsset,
     heroImage: optionalAsset.optional(),
+    galleryImages: z.array(assetPath).max(12).optional(),
     highlights: z.array(str(120)).max(20),
     nearby: z.array(str(120)).max(20),
   })
@@ -280,7 +292,7 @@ const testimonialsSchema = z.array(
     customerName: str(80).min(1),
     email: str(160).optional(),
     location: str(80),
-    service: z.enum(["rent-a-car", "tourism", "wedding-and-events"]),
+    service: slugStr,
     rating: z.number().int().min(1).max(5),
     message: str(1500).min(1),
     status: z.enum(["Pending", "Approved", "Rejected"]),
@@ -308,12 +320,20 @@ async function hydrateFromSqlTables(db: Database) {
   ]);
   if (sqlVehicles !== null) db.vehicles = sqlVehicles;
   if (sqlGallery !== null) db.gallery = sqlGallery;
-  if (sqlServices !== null) {
-    db.services = sqlServices;
-    if (db.siteContent?.published) db.siteContent.published.services = sqlServices;
+  const mergedServices = mergeSqlServices(
+    sqlServices,
+    db.siteContent?.published?.services ?? db.services ?? []
+  );
+  if (mergedServices !== null) {
+    db.services = mergedServices;
+    if (db.siteContent?.published) db.siteContent.published.services = mergedServices;
   }
-  if (sqlDestinations !== null && db.siteContent?.published) {
-    db.siteContent.published.destinations = sqlDestinations;
+  const mergedDestinations = mergeSqlDestinations(
+    sqlDestinations,
+    db.siteContent?.published?.destinations ?? []
+  );
+  if (mergedDestinations !== null && db.siteContent?.published) {
+    db.siteContent.published.destinations = mergedDestinations;
   }
   if (sqlTourismCards !== null) db.tourismCards = sqlTourismCards;
   if (sqlExplore !== null && db.siteContent?.published?.home) {
@@ -535,11 +555,13 @@ export async function PATCH(request: Request) {
       revalidatePath("/rent-a-car");
       revalidatePath("/tourism");
       revalidatePath("/wedding-and-events");
+      revalidatePath("/services/[slug]", "page");
     } else if (body.section === "gallery") {
       revalidatePath("/");
       revalidatePath("/gallery");
     } else if (body.section === "services") {
       revalidatePath("/");
+      revalidatePath("/our-fleet");
       revalidatePath("/rent-a-car");
       revalidatePath("/tourism");
       revalidatePath("/wedding-and-events");
@@ -568,8 +590,12 @@ export async function PATCH(request: Request) {
     );
   } catch (e) {
     console.error("Admin PATCH /api/admin/data error:", e);
+    const msg =
+      e instanceof Error && e.message.includes("20261224_08_editable_services.sql")
+        ? e.message
+        : "Failed to save changes.";
     return NextResponse.json(
-      { error: "Failed to save changes." },
+      { error: msg },
       { status: 400, headers: ADMIN_RESPONSE_HEADERS }
     );
   }
