@@ -26,7 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DestinationsPage() {
-  const { destinations } = await getSiteContent();
+  const [{ destinations }, { settings }] = await Promise.all([
+    getSiteContent(),
+    getPublicData(),
+  ]);
+  const whatsappNumber = settings.whatsappTourism || settings.whatsappDefault;
   return (
     <PublicShell theme="destinations">
       <section className="ga-sl-hero py-16 text-ink lg:py-20">
@@ -44,7 +48,7 @@ export default async function DestinationsPage() {
       </section>
 
       <section data-no-reveal className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <DestinationsCatalog destinations={destinations} />
+        <DestinationsCatalog destinations={destinations} whatsappNumber={whatsappNumber} />
 
         <div className="mt-14 rounded-3xl border border-border-soft bg-white p-8 shadow-sm lg:p-10">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">

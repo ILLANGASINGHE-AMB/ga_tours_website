@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { ArrowLeft, ArrowRight, Compass, MapPin } from "lucide-react";
+import { ArrowLeft, Compass, MapPin } from "lucide-react";
 import type { DestinationEntry } from "@/types/cms";
+import { DestinationTripPlanner } from "./DestinationTripPlanner";
 import styles from "./DestinationsCatalog.module.css";
 
 export function DestinationsCatalog({
   destinations,
+  whatsappNumber,
 }: {
   destinations: DestinationEntry[];
+  whatsappNumber: string;
 }) {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
@@ -313,21 +316,10 @@ export function DestinationsCatalog({
                     )}
                   </div>
 
-                  <div className="flex flex-wrap gap-3">
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-forest"
-                    >
-                      Plan This Trip
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white px-7 py-3.5 text-sm font-semibold text-ink transition hover:border-ink/40"
-                    >
-                      Ask a Question
-                    </Link>
-                  </div>
+                  <DestinationTripPlanner
+                    destination={active}
+                    whatsappNumber={whatsappNumber}
+                  />
                 </div>
               </div>
 

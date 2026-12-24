@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { MapPin, ChevronRight, Heart, Minus, Plus, Compass } from "lucide-react";
+import { MapPin, ChevronRight, Heart, Minus, Plus, Compass, MessageCircle, Check } from "lucide-react";
 import type { DestinationEntry, HomeHeroContent, NavContent } from "@/types/cms";
 import type { HeroStatItem } from "@/lib/heroStats";
+import { buildDestinationWhatsAppUrl } from "@/lib/destinationWhatsApp";
 import { Header } from "./Header";
 import { HeroStatsBar } from "./HeroStatsBar";
 import { MobileHero } from "./MobileHero";
@@ -46,11 +47,12 @@ function Stepper({ label, value, min = 0, max = 20, change }: {
   </div>;
 }
 
-export function CinematicLanding({ nav, services, heroData, destinations: destinationList, exploreHeading, viewAllLabel, afterHero, beforeDestinations, feedback, footer, children: siteContent }: {
+export function CinematicLanding({ nav, services, heroData, destinations: destinationList, whatsappNumber = "", exploreHeading, viewAllLabel, afterHero, beforeDestinations, feedback, footer, children: siteContent }: {
   nav: NavContent;
   services?: { label: string; href: string }[];
   heroData: HomeHeroContent;
   destinations: DestinationEntry[];
+  whatsappNumber?: string;
   exploreHeading: string;
   viewAllLabel: string;
   afterHero: ReactNode;
@@ -80,6 +82,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
   const [closing, setClosing] = useState(false);
   const [passengers, setPassengers] = useState(1);
   const [prepared, setPrepared] = useState(false);
+  const [todayKey, setTodayKey] = useState("");
   const [displayDates, setDisplayDates] = useState<{ pickup: string; ret: string }>({
     pickup: "",
     ret: "",
@@ -87,10 +90,12 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
   const detail = selected === null ? null : entries[selected];
 
   useEffect(() => {
-    const start = new Date();
+    const now = new Date();
+    const start = new Date(now);
     start.setDate(start.getDate() + 1);
     const end = new Date(start);
     end.setDate(end.getDate() + 5);
+    setTodayKey(keyOf(now));
     setDisplayDates({ pickup: keyOf(start), ret: keyOf(end) });
   }, []);
 
@@ -399,6 +404,13 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
   }
   const displayPickup = displayDates.pickup;
   const displayReturn = displayDates.ret;
+  const detailWhatsAppUrl = detail
+    ? buildDestinationWhatsAppUrl(whatsappNumber, detail, {
+        travelDate: displayPickup,
+        returnDate: displayReturn,
+        passengers,
+      })
+    : "";
 
   function heart(id: number) {
     return <button type="button" className="ga-heart" aria-label={"Save " + entries[id].name}
@@ -514,13 +526,60 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
               <div className="ga-booking ga-reveal" id="ga-booking">
                 <span className="ga-quote font-bold">Plan Your Trip</span>
                 <div className="ga-trip-dates">
-                  <div><small>Travel Date</small><span className="font-bold">{shortDate(displayPickup)}</span></div>
-                  <div><small>Return Date</small><span className="font-bold">{shortDate(displayReturn)}</span></div>
+                  <label className="ga-trip-date-field">
+                    <small>Travel Date</small>
+                    <span className="font-bold">{shortDate(displayPickup)}</span>
+                    <input
+                      type="date"
+                      aria-label="Travel Date"
+                      className="ga-trip-date-input"
+                      value={displayPickup}
+                      min={todayKey || undefined}
+                      onClick={e => { try { e.currentTarget.showPicker?.(); } catch {} }}
+                      onChange={e => {
+                        const next = e.target.value;
+                        setDisplayDates(prev => ({
+                          pickup: next,
+                          ret: prev.ret && next && prev.ret < next ? next : prev.ret,
+                        }));
+                        setPrepared(false);
+                      }}
+                    />
+                  </label>
+                  <label className="ga-trip-date-field">
+                    <small>Return Date</small>
+                    <span className="font-bold">{shortDate(displayReturn)}</span>
+                    <input
+                      type="date"
+                      aria-label="Return Date"
+                      className="ga-trip-date-input"
+                      value={displayReturn}
+                      min={displayPickup || todayKey || undefined}
+                      onClick={e => { try { e.currentTarget.showPicker?.(); } catch {} }}
+                      onChange={e => {
+                        const next = e.target.value;
+                        setDisplayDates(prev => ({ ...prev, ret: next }));
+                        setPrepared(false);
+                      }}
+                    />
+                  </label>
                 </div>
                 <div className="ga-booking-passengers"><span>Passengers</span>
                   <Stepper label="passengers" value={passengers} min={1} change={n => {setPassengers(n);setPrepared(false);}} />
                 </div>
-                <button type="button" className={"ga-request" + (prepared ? " is-prepared" : "")} onClick={() => setPrepared(true)}>{prepared ? "Request Prepared ✓" : "Request Trip"}</button>
+                <a
+                  href={detailWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={"ga-request" + (prepared ? " is-prepared" : "")}
+                  onClick={() => setPrepared(true)}
+                >
+                  {prepared ? (
+                    <><Check size={17} /> Opened in WhatsApp — Send Again</>
+                  ) : (
+                    <><MessageCircle size={17} /> Request Trip on WhatsApp</>
+                  )}
+                </a>
               </div>
               <div className="ga-reviews ga-reveal">
                 <div><span className="font-bold">Nearby Attractions</span><p>{detail.nearby.join(" / ")}</p></div>

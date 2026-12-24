@@ -130,6 +130,7 @@ export default async function HomePage() {
     heroData={content.hero}
     services={services.map((s) => ({ label: s.shortTitle || s.title, href: s.href }))}
     destinations={content.destinations}
+    whatsappNumber={settings.whatsappTourism || settings.whatsappDefault}
     exploreHeading={content.home.exploreHeading}
     viewAllLabel={content.home.exploreViewAllLabel}
     afterHero={<FreightScroll content={content.freight} />}

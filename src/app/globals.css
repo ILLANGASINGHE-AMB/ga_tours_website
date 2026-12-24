@@ -140,7 +140,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .ga-reveal-section.ga-in-view {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
   will-change: auto;
 }
 
@@ -155,7 +155,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .ga-reveal-pop.ga-in-view {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
   will-change: auto;
 }
 

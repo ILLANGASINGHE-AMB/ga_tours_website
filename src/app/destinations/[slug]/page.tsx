@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Compass, MapPin } from "lucide-react";
+import { ArrowLeft, Compass, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
+import { DestinationTripPlanner } from "@/components/DestinationTripPlanner";
 import { getSiteContent } from "@/lib/content";
+import { getPublicData } from "@/lib/store";
 
 // Destinations are edited in the admin, so render on demand instead of at build time.
 export const dynamic = "force-dynamic";
@@ -29,11 +31,15 @@ export default async function DestinationDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { destinations } = await getSiteContent();
+  const [{ destinations }, { settings }] = await Promise.all([
+    getSiteContent(),
+    getPublicData(),
+  ]);
   const entry = destinations.find((d) => d.slug === slug);
   if (!entry) notFound();
 
   const related = destinations.filter((d) => d.slug !== entry.slug).slice(0, 4);
+  const whatsappNumber = settings.whatsappTourism || settings.whatsappDefault;
 
   return (
     <PublicShell theme="destinations">
@@ -112,21 +118,10 @@ export default async function DestinationDetailPage({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-forest"
-              >
-                Plan This Trip
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white px-7 py-3.5 text-sm font-semibold text-ink transition hover:border-ink/40"
-              >
-                Ask a Question
-              </Link>
-            </div>
+            <DestinationTripPlanner
+              destination={entry}
+              whatsappNumber={whatsappNumber}
+            />
           </div>
         </div>
 

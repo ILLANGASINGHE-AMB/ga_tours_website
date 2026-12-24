@@ -456,11 +456,14 @@ html:has(.ga-cinematic) { background: var(--color-accent-soft); }
 .ga-booking { padding: 17px; border-radius: 18px; background: white; box-shadow: 0 12px 38px rgba(50,27,21,.13); }
 .ga-quote { font-size: 26px; font-weight: 700; }
 .ga-trip-dates { display: grid; grid-template-columns: 1fr 1fr; margin-block: 10px; padding: 10px 12px; background: #f6f5f5; border-radius: 10px; }
-.ga-trip-dates > div + div { border-left: 1px solid #ded7d8; padding-left: 14px; }
+.ga-trip-dates > div + div,
+.ga-trip-dates > label + label { border-left: 1px solid #ded7d8; padding-left: 14px; }
+.ga-trip-date-field { position: relative; display: block; cursor: pointer; }
+.ga-trip-date-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .ga-booking-passengers { padding: 4px 0 12px; }
-.ga-request { width: 100%; border-radius: 20px; padding: 10px 12px; background: #f39419; font-weight: 700; transition: background .35s,color .35s,transform .25s; }
-.ga-request:hover { filter: brightness(1.05); }
-.ga-request.is-prepared { background: #307848; color: white; animation: ga-confirm .35s var(--out); }
+.ga-request { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border-radius: 20px; padding: 11px 14px; background: #1fa855; color: white; font-weight: 700; text-decoration: none; transition: background .35s,color .35s,transform .25s,filter .25s; }
+.ga-request:hover { filter: brightness(1.06); }
+.ga-request.is-prepared { background: #1c7d42; color: white; animation: ga-confirm .35s var(--out); }
 @keyframes ga-confirm { 45% { transform: scale(.97); } }
 .ga-reviews { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; border-block: 1px solid #e9dfe0; margin-block: 24px; padding-block: 12px; }
 .ga-reviews strong { font-size: 21px; }
