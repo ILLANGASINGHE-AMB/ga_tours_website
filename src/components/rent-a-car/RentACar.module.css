@@ -997,6 +997,7 @@
   background: #f5f1ea;
   border-top: 1px solid rgba(30, 28, 26, 0.08);
   scroll-margin-top: 96px;
+  overflow-anchor: none;
 }
 
 .sectionAnchor {
@@ -1014,6 +1015,7 @@
   border: 1px solid rgba(30, 28, 26, 0.1);
   border-radius: 28px;
   overflow: hidden;
+  overflow-anchor: none;
   box-shadow: 0 20px 56px rgba(30, 28, 26, 0.05);
 }
 
@@ -1085,11 +1087,13 @@
 .calcGrid {
   display: grid;
   grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+  overflow-anchor: none;
 }
 
 .reservationGrid {
   display: grid;
   grid-template-columns: minmax(0, 60%) minmax(0, 40%);
+  overflow-anchor: none;
 }
 
 .reservationCard {

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -16,6 +16,13 @@ import type { DestinationEntry, FAQItem, ServiceContent, TourismCard, Vehicle } 
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { DEFAULT_TOURISM_PAGE, type TourismPageContent } from "@/lib/tourismPage";
 import { useCutout } from "@/components/SiteImagesProvider";
+import {
+  blurActiveFormField,
+  captureFormScrollSnapshot,
+  isMobileOrTouchViewport,
+  stabilizeFormStepScroll,
+  type StepScrollSnapshot,
+} from "@/lib/formScroll";
 import styles from "./Tourism.module.css";
 
 interface HeroVehicleCopy {
@@ -111,6 +118,8 @@ export function TourismExperience({
 
   // Inquiry section & field refs for smart focus
   const inquirySectionRef = useRef<HTMLElement>(null);
+  const inquiryCardWrapRef = useRef<HTMLDivElement>(null);
+  const scrollSnapshotRef = useRef<StepScrollSnapshot | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const pickupRef = useRef<HTMLInputElement>(null);
@@ -234,6 +243,7 @@ export function TourismExperience({
   }
 
   function focusFirstIncompleteField(overrideDestination?: string) {
+    if (isMobileOrTouchViewport()) return;
     setTimeout(() => {
       const currentDest = overrideDestination ?? destination;
       if (!customerName.trim()) {
@@ -310,11 +320,21 @@ export function TourismExperience({
       ]
         .filter(Boolean)
         .join("\n");
+      blurActiveFormField();
+      scrollSnapshotRef.current = captureFormScrollSnapshot(inquiryCardWrapRef.current);
       setResult({ reference, whatsappMessage });
     } finally {
       setSubmitting(false);
     }
   }
+
+  // Keep confirmation card cleanly in view without upward scroll jumps on mobile
+  useLayoutEffect(() => {
+    const snapshot = scrollSnapshotRef.current;
+    if (!snapshot) return;
+    scrollSnapshotRef.current = null;
+    return stabilizeFormStepScroll(inquiryCardWrapRef.current, snapshot);
+  }, [result]);
 
   if (!activeVehicle) return null;
   const heroCopy = getVehicleCopy(activeVehicle);
@@ -630,6 +650,7 @@ export function TourismExperience({
       <section
         id="plan-journey"
         ref={inquirySectionRef}
+        data-no-reveal
         className={styles.inquirySection}
         aria-labelledby="plan-journey-heading"
       >
@@ -638,6 +659,7 @@ export function TourismExperience({
             {t.inquiryHeading}
           </h2>
 
+          <div ref={inquiryCardWrapRef}>
           {result ? (
             <div className={styles.inquiryCard}>
               <div className={styles.inquiryLeft}>
@@ -928,6 +950,7 @@ export function TourismExperience({
               </div>
             </form>
           )}
+          </div>
         </div>
       </section>
 

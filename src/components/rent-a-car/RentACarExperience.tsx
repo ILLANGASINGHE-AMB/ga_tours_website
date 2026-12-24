@@ -15,6 +15,7 @@ import { swatchFor } from "@/lib/vehicleColor";
 import { GuidedRentalReservation } from "./GuidedRentalReservation";
 import { DEFAULT_RENT_CAR_PAGE, fillText, type RentCarPageContent } from "@/lib/rentCarPage";
 import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
+import { isMobileOrTouchViewport } from "@/lib/formScroll";
 import styles from "./RentACar.module.css";
 
 /** Show only the specs that are filled in, so blank ones never leave stray "/" separators. */
@@ -309,14 +310,16 @@ export function RentACarExperience({
     }
     bookingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-    setTimeout(() => {
-      const targetInput = !pickupDate
-        ? pickupInputRef.current
-        : !returnDate
-          ? returnInputRef.current
-          : durationInputRef.current;
-      targetInput?.focus({ preventScroll: true });
-    }, 450);
+    if (!isMobileOrTouchViewport()) {
+      setTimeout(() => {
+        const targetInput = !pickupDate
+          ? pickupInputRef.current
+          : !returnDate
+            ? returnInputRef.current
+            : durationInputRef.current;
+        targetInput?.focus({ preventScroll: true });
+      }, 450);
+    }
   }
 
   // Combine verified rental requirements + FAQs into one clean text accordion
@@ -798,6 +801,7 @@ export function RentACarExperience({
       <section
         id="estimate-transport"
         ref={bookingSectionRef}
+        data-no-reveal
         className={styles.reservationSection}
         aria-labelledby="reservation-heading"
       >

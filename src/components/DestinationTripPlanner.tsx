@@ -82,7 +82,7 @@ export function DestinationTripPlanner({
               }
               setSent(false);
             }}
-            className="mt-1 w-full bg-transparent text-sm font-bold text-ink focus:outline-none"
+            className="mt-1 w-full bg-transparent text-base sm:text-sm font-bold text-ink focus:outline-none"
           />
         </label>
         <label className="block pl-3">
@@ -98,7 +98,7 @@ export function DestinationTripPlanner({
               setReturnDate(e.target.value);
               setSent(false);
             }}
-            className="mt-1 w-full bg-transparent text-sm font-bold text-ink focus:outline-none"
+            className="mt-1 w-full bg-transparent text-base sm:text-sm font-bold text-ink focus:outline-none"
           />
         </label>
       </div>

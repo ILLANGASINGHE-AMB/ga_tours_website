@@ -619,6 +619,7 @@
   background: #faf8f4;
   border-top: 1px solid rgba(30, 28, 26, 0.08);
   scroll-margin-top: 96px;
+  overflow-anchor: none;
 }
 
 .inquiryCard {
@@ -629,6 +630,7 @@
   border: 1px solid rgba(30, 28, 26, 0.1);
   border-radius: 28px;
   overflow: hidden;
+  overflow-anchor: none;
   box-shadow: 0 20px 56px rgba(30, 28, 26, 0.05);
 }
 

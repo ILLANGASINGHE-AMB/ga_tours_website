@@ -57,7 +57,8 @@ export function FeedbackForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-3xl border border-border-soft bg-white p-6 shadow-sm sm:p-8"
+      data-no-reveal
+      className="rounded-3xl border border-border-soft bg-white p-6 shadow-sm sm:p-8 [overflow-anchor:none]"
     >
       <h3 className="font-serif text-2xl font-semibold text-ink">
         Share Your Experience
@@ -103,7 +104,7 @@ export function FeedbackForm() {
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
             placeholder="e.g. Amaya Fernando"
-            className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-sm outline-none focus:border-forest focus:bg-white"
+            className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-base sm:text-sm outline-none focus:border-forest focus:bg-white"
           />
         </div>
         <div>
@@ -116,7 +117,7 @@ export function FeedbackForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="e.g. you@example.com"
-            className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-sm outline-none focus:border-forest focus:bg-white"
+            className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-base sm:text-sm outline-none focus:border-forest focus:bg-white"
           />
         </div>
         <div>
@@ -128,7 +129,7 @@ export function FeedbackForm() {
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="e.g. Colombo / UK"
-            className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-sm outline-none focus:border-forest focus:bg-white"
+            className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-base sm:text-sm outline-none focus:border-forest focus:bg-white"
           />
         </div>
         <div>
@@ -138,7 +139,7 @@ export function FeedbackForm() {
           <select
             value={service}
             onChange={(e) => setService(e.target.value as ServiceSlug)}
-            className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-sm outline-none focus:border-forest focus:bg-white"
+            className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-base sm:text-sm outline-none focus:border-forest focus:bg-white"
           >
             <option value="rent-a-car">Rent a Car</option>
             <option value="tourism">Tourism Transport</option>

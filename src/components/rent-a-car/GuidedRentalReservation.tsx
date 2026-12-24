@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -18,6 +18,12 @@ import type { Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl, formatFileSize } from "@/lib/utils";
 import { swatchFor } from "@/lib/vehicleColor";
 import { DEFAULT_RENT_CAR_PAGE, fillText, type RentCarPageContent } from "@/lib/rentCarPage";
+import {
+  blurActiveFormField,
+  captureFormScrollSnapshot,
+  stabilizeFormStepScroll,
+  type StepScrollSnapshot,
+} from "@/lib/formScroll";
 import styles from "./RentACar.module.css";
 
 const MAX_NIC_PICKER_BYTES = 20 * 1024 * 1024; // Allow phone camera photos up to 20 MB
@@ -217,7 +223,7 @@ function UploadField({
       {!file ? (
         <label
           htmlFor={id}
-          className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white px-3 py-4 text-center transition hover:border-[#4b5642]"
+          className="relative flex cursor-pointer flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white px-3 py-4 text-center transition hover:border-[#4b5642]"
         >
           <Upload className="mb-1.5 h-4 w-4 text-neutral-600" />
           <p className="text-xs font-semibold text-neutral-900">{tapLabel}</p>
@@ -226,7 +232,7 @@ function UploadField({
             id={id}
             type="file"
             accept="image/png,image/jpeg,.png,.jpg,.jpeg"
-            className="hidden"
+            className="sr-only"
             onChange={(e) => {
               const chosen = e.target.files?.[0];
               e.target.value = "";
@@ -323,6 +329,20 @@ export function GuidedRentalReservation({
   const [result, setResult] = useState<SubmittedResult | null>(null);
 
   const uploadedDocsRef = useRef<UploadedDocCache | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const scrollSnapshotRef = useRef<StepScrollSnapshot | null>(null);
+
+  function prepareStepTransition() {
+    blurActiveFormField();
+    scrollSnapshotRef.current = captureFormScrollSnapshot(cardRef.current);
+  }
+
+  useLayoutEffect(() => {
+    const snapshot = scrollSnapshotRef.current;
+    if (!snapshot) return;
+    scrollSnapshotRef.current = null;
+    return stabilizeFormStepScroll(cardRef.current, snapshot);
+  }, [step, result]);
 
   // Keep optional pickup date synced when user updates calculator in Step 1
   useEffect(() => {
@@ -390,6 +410,7 @@ export function GuidedRentalReservation({
   }
 
   function handleContinueFromStep1() {
+    prepareStepTransition();
     setError(null);
     setStep(1);
   }
@@ -400,6 +421,7 @@ export function GuidedRentalReservation({
       setError(err);
       return;
     }
+    prepareStepTransition();
     setError(null);
     setStep(2);
   }
@@ -407,6 +429,7 @@ export function GuidedRentalReservation({
   function handleStepJump(target: 0 | 1 | 2) {
     if (target === step) return;
     if (target < step) {
+      prepareStepTransition();
       setError(null);
       setStep(target);
       return;
@@ -418,10 +441,12 @@ export function GuidedRentalReservation({
     if (target === 2) {
       const err = validateStep2();
       if (err) {
+        prepareStepTransition();
         setStep(1);
         setError(err);
         return;
       }
+      prepareStepTransition();
       setError(null);
       setStep(2);
     }
@@ -634,6 +659,7 @@ export function GuidedRentalReservation({
 
       const waHref = buildWhatsAppUrl(whatsappFallback, whatsappMessage);
 
+      prepareStepTransition();
       setResult({
         reference,
         whatsappMessage,
@@ -659,6 +685,7 @@ export function GuidedRentalReservation({
   }
 
   function handleStartFresh() {
+    prepareStepTransition();
     setResult(null);
     setError(null);
     setStep(0);
@@ -688,7 +715,7 @@ export function GuidedRentalReservation({
      ========================================================================= */
   if (result) {
     return (
-      <div className={styles.unifiedCard}>
+      <div ref={cardRef} className={styles.unifiedCard}>
         <div className={styles.reservationGrid}>
           <div className={styles.resLeft}>
             <div className={styles.resStepAnim}>
@@ -716,7 +743,10 @@ export function GuidedRentalReservation({
                 </a>
                 <button
                   type="button"
-                  onClick={() => setResult(null)}
+                  onClick={() => {
+                    prepareStepTransition();
+                    setResult(null);
+                  }}
                   className={styles.secondaryBtn}
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -786,7 +816,7 @@ export function GuidedRentalReservation({
      UNIFIED SINGLE-SECTION 3-STEP CARD
      ========================================================================= */
   return (
-    <div className={styles.unifiedCard}>
+    <div ref={cardRef} className={styles.unifiedCard}>
       {/* Top Step Bar (always visible, zero page scroll between steps) */}
       <div className={styles.unifiedStepBar}>
         <div className={styles.unifiedStepPills} role="tablist" aria-label="Reservation steps">
@@ -1279,6 +1309,7 @@ export function GuidedRentalReservation({
               <button
                 type="button"
                 onClick={() => {
+                  prepareStepTransition();
                   setError(null);
                   setStep((s) => (s > 0 ? ((s - 1) as 0 | 1 | 2) : 0));
                 }}

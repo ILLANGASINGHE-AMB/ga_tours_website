@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -17,6 +17,13 @@ import { buildWhatsAppUrl } from "@/lib/utils";
 import { resolveServiceSections } from "@/lib/serviceDefaults";
 import { DEFAULT_EVENTS_PAGE, type EventsPageContent } from "@/lib/eventsPage";
 import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
+import {
+  blurActiveFormField,
+  captureFormScrollSnapshot,
+  isMobileOrTouchViewport,
+  stabilizeFormStepScroll,
+  type StepScrollSnapshot,
+} from "@/lib/formScroll";
 import styles from "../tourism/Tourism.module.css";
 
 interface EventHeroCopy {
@@ -132,6 +139,8 @@ export function WeddingEventsExperience({
 
   const galleryRailRef = useRef<HTMLDivElement>(null);
   const quoteSectionRef = useRef<HTMLElement>(null);
+  const quoteCardWrapRef = useRef<HTMLDivElement>(null);
+  const scrollSnapshotRef = useRef<StepScrollSnapshot | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const eventDateRef = useRef<HTMLInputElement>(null);
@@ -259,6 +268,7 @@ export function WeddingEventsExperience({
   }
 
   function focusFirstIncompleteField() {
+    if (isMobileOrTouchViewport()) return;
     setTimeout(() => {
       if (!customerName.trim()) {
         nameRef.current?.focus({ preventScroll: true });
@@ -327,11 +337,21 @@ export function WeddingEventsExperience({
       ]
         .filter(Boolean)
         .join("\n");
+      blurActiveFormField();
+      scrollSnapshotRef.current = captureFormScrollSnapshot(quoteCardWrapRef.current);
       setResult({ reference, whatsappMessage });
     } finally {
       setSubmitting(false);
     }
   }
+
+  // Keep confirmation card cleanly in view without upward scroll jumps on mobile
+  useLayoutEffect(() => {
+    const snapshot = scrollSnapshotRef.current;
+    if (!snapshot) return;
+    scrollSnapshotRef.current = null;
+    return stabilizeFormStepScroll(quoteCardWrapRef.current, snapshot);
+  }, [result]);
 
   if (!activeVehicle) return null;
   const heroCopy = getVehicleCopy(activeVehicle);
@@ -576,6 +596,7 @@ export function WeddingEventsExperience({
       <section
         id="plan-special-day"
         ref={quoteSectionRef}
+        data-no-reveal
         className={styles.inquirySection}
         aria-labelledby="plan-day-heading"
       >
@@ -587,6 +608,7 @@ export function WeddingEventsExperience({
             {t.planLead}
           </p>
 
+          <div ref={quoteCardWrapRef}>
           {result ? (
             <div className={styles.inquiryCard}>
               <div className={styles.inquiryLeft}>
@@ -866,6 +888,7 @@ export function WeddingEventsExperience({
               </div>
             </form>
           )}
+          </div>
         </div>
       </section>
 

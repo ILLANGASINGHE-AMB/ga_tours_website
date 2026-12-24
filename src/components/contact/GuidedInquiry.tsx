@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -27,6 +27,13 @@ import {
   type StepId,
 } from "./inquiryConfig";
 import { InquiryIllustration } from "./InquiryIllustration";
+import {
+  blurActiveFormField,
+  captureFormScrollSnapshot,
+  isMobileOrTouchViewport,
+  stabilizeFormStepScroll,
+  type StepScrollSnapshot,
+} from "@/lib/formScroll";
 import styles from "./GuidedInquiry.module.css";
 
 const METHOD_ICONS: Record<ContactMethod, typeof MessageCircle> = {
@@ -67,7 +74,14 @@ export function GuidedInquiry({
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const scrollSnapshotRef = useRef<StepScrollSnapshot | null>(null);
   const isFirstMount = useRef(true);
+
+  function prepareStepTransition() {
+    blurActiveFormField();
+    scrollSnapshotRef.current = captureFormScrollSnapshot(cardRef.current);
+  }
 
   const stepIds = useMemo(
     () => getFlowStepIds(answers.service, vehicles),
@@ -94,13 +108,24 @@ export function GuidedInquiry({
     ? "success"
     : currentStep.illustration(answers);
 
-  // Move focus cleanly to question heading when changing steps (skip on initial mount)
+  // Keep card viewport position steady across step height changes on mobile
+  useLayoutEffect(() => {
+    const snapshot = scrollSnapshotRef.current;
+    if (!snapshot) return;
+    scrollSnapshotRef.current = null;
+    return stabilizeFormStepScroll(cardRef.current, snapshot);
+  }, [stepId, submitted]);
+
+  // Move focus cleanly to question heading on desktop/keyboard devices only
+  // (programmatic focus on mobile/iOS triggers unwanted upward viewport jumps)
   useEffect(() => {
     if (isFirstMount.current) {
       isFirstMount.current = false;
       return;
     }
-    headingRef.current?.focus({ preventScroll: true });
+    if (!isMobileOrTouchViewport()) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
   }, [stepId, submitted]);
 
   function updateAnswer<K extends keyof InquiryAnswers>(
@@ -190,6 +215,7 @@ export function GuidedInquiry({
   }
 
   function goToStep(nextId: StepId, dir: "forward" | "backward") {
+    prepareStepTransition();
     setStepError(null);
     setSubmitError(null);
     setDirection(dir);
@@ -315,6 +341,7 @@ export function GuidedInquiry({
 
     setSubmitting(true);
     try {
+      prepareStepTransition();
       setWhatsappUrl(buildWhatsAppUrl(targetWhatsapp, fullMessage));
       setSubmitted(true);
     } finally {
@@ -323,6 +350,7 @@ export function GuidedInquiry({
   }
 
   function handleReset() {
+    prepareStepTransition();
     setAnswers({});
     setStepId("service");
     setDirection("forward");
@@ -355,7 +383,7 @@ export function GuidedInquiry({
     e.preventDefault();
     const delta = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
     const nextIdx = (activeIdx + delta + buttons.length) % buttons.length;
-    buttons[nextIdx].focus();
+    buttons[nextIdx].focus({ preventScroll: true });
     buttons[nextIdx].click();
   }
 
@@ -380,7 +408,7 @@ export function GuidedInquiry({
   }, [answers, registry, stepIds]);
 
   return (
-    <section className={styles.pageWrap} aria-label="Guided Inquiry">
+    <section className={styles.pageWrap} data-no-reveal aria-label="Guided Inquiry">
       <div className={styles.headerBlock}>
         <p className={styles.eyebrow}>Contact Us</p>
         <HeadingTag className={styles.pageTitle}>Let&apos;s plan something together.</HeadingTag>
@@ -389,7 +417,7 @@ export function GuidedInquiry({
         </p>
       </div>
 
-      <div className={styles.card} onKeyDown={handleKeyDown}>
+      <div ref={cardRef} className={styles.card} onKeyDown={handleKeyDown}>
         {/* Mobile compact illustration */}
         <div className={styles.mobileIllustration}>
           <InquiryIllustration activeKey={activeIllustration} compact />

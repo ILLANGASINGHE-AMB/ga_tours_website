@@ -2,6 +2,7 @@
   background: linear-gradient(180deg, #faf6f0 0%, #f5efe5 60%, #f2ebe0 100%);
   color: #2c2722;
   padding: clamp(32px, 5vw, 60px) clamp(16px, 4vw, 32px) clamp(56px, 7vw, 88px);
+  overflow-anchor: none;
 }
 
 .headerBlock {
@@ -55,6 +56,7 @@
     0 24px 64px rgba(44, 39, 34, 0.06),
     0 4px 16px rgba(44, 39, 34, 0.03);
   overflow: hidden;
+  overflow-anchor: none;
 }
 
 /* Left conversation pane */
@@ -64,6 +66,7 @@
   justify-content: space-between;
   padding: clamp(28px, 3.6vw, 46px) clamp(24px, 4vw, 52px);
   min-width: 0;
+  overflow-anchor: none;
 }
 
 /* Minimal progress indicator */
@@ -757,7 +760,8 @@
   }
 
   .stepBody {
-    min-height: 0;
+    min-height: 290px;
+    justify-content: flex-start;
   }
 
   .methodRow {
