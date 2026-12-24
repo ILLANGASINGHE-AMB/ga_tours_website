@@ -216,11 +216,11 @@ export function DestinationsCatalog({
         <>
           <div
             ref={panelRef}
-            data-sl-theme="destinations"
             role="region"
             aria-labelledby="dest-overlay-title"
-            className={`${styles.overlay} ga-inner-page ${closing ? styles.overlayClosing : ""}`}
+            className={`${styles.overlay} ${closing ? styles.overlayClosing : ""}`}
           >
+            <div className="ga-inner-page min-h-full" data-sl-theme="destinations">
             <section className="ga-sl-hero py-12 text-ink sm:py-16">
               <div key={active.slug} className={`${styles.revealCopy} mx-auto max-w-7xl px-4 sm:px-6 lg:px-8`}>
                 <button
@@ -364,6 +364,7 @@ export function DestinationsCatalog({
                   </div>
                 </div>
               )}
+            </div>
             </div>
           </div>
 
