@@ -14,7 +14,7 @@ export interface HeroStatItem {
 export const HERO_STATS: readonly HeroStatItem[] = [
   {
     id: "fleet",
-    target: 50,
+    target: 5,
     suffix: "+",
     caption: "Vehicles in Our Fleet",
   },
@@ -27,8 +27,8 @@ export const HERO_STATS: readonly HeroStatItem[] = [
   },
   {
     id: "customers",
-    target: 1000,
-    useGrouping: true,
+    target: 500,
+    useGrouping: false,
     suffix: "+",
     caption: "Happy Customers",
   },

@@ -45,9 +45,9 @@ export const DEFAULT_HERO: HomeHeroContent = {
     { lines: ["PREMIUM", "CAR RENTALS"], mobileTitle: "Premium Car Rentals", subtitle: "Flexible Rent a Car", description: "Enjoy smooth, fuel-efficient city rides and island getaways with flexible daily or weekly rentals.", image: "/images/home-hero/rent-a-car.webp", mobileImage: "/images/home-hero/mobile/rent-a-car.webp", position: "60%" },
   ],
   stats: [
-    { target: 50, decimals: 0, useGrouping: false, suffix: "+", caption: "Vehicles in Our Fleet" },
+    { target: 5, decimals: 0, useGrouping: false, suffix: "+", caption: "Vehicles in Our Fleet" },
     { target: 4.9, decimals: 1, useGrouping: false, suffix: "/5", caption: "Customer Rating" },
-    { target: 1000, decimals: 0, useGrouping: true, suffix: "+", caption: "Happy Customers" },
+    { target: 500, decimals: 0, useGrouping: false, suffix: "+", caption: "Happy Customers" },
     { target: 10, decimals: 0, useGrouping: false, suffix: "+", caption: "Years of Experience" },
   ],
   inquireLabel: "Inquire Now",
