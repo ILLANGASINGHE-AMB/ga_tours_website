@@ -11,7 +11,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const configured = (db.settings.robotsDisallowPaths || []).filter(
     (p) => !/^\/admin\b/i.test(p)
   );
-  const disallow = configured.length ? configured : ["/api/"];
+  const baseDisallow = configured.length ? configured : ["/api/"];
+  const disallow = [...new Set([...baseDisallow, "/nic/"])];
 
   return {
     rules: [

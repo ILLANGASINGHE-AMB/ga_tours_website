@@ -71,6 +71,37 @@ export function signLocalRentalDoc(name: string, expUnixSec: number): string {
     .digest("base64url");
 }
 
+/** Short 96-bit HMAC token for branded /nic/<id>/<side>?k=<token> WhatsApp links. */
+export function signShortNicLink(recordId: string, side: "front" | "back"): string {
+  return crypto
+    .createHmac("sha256", signingSecret())
+    .update(`short-nic:${recordId}:${side}`)
+    .digest("base64url")
+    .slice(0, 16);
+}
+
+export function verifyShortNicLink(
+  recordId: string,
+  side: "front" | "back",
+  token: string | null
+): boolean {
+  if (!recordId || recordId.length > 80 || !token || token.length !== 16) return false;
+  const expected = signShortNicLink(recordId, side);
+  const a = Buffer.from(token);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+export function buildShortNicUrl(
+  origin: string,
+  recordId: string,
+  side: "front" | "back"
+): string {
+  const cleanOrigin = origin.replace(/\/+$/, "");
+  const token = signShortNicLink(recordId, side);
+  return `${cleanOrigin}/nic/${encodeURIComponent(recordId)}/${side}?k=${token}`;
+}
+
 export function verifyLocalRentalDocSignature(
   name: string,
   expRaw: string | null,

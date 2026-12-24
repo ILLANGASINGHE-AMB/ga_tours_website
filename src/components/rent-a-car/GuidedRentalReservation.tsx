@@ -622,8 +622,8 @@ export function GuidedRentalReservation({
         resolvedPickupLocation ? `${t.msgPickup}: ${resolvedPickupLocation}` : "",
         specialNotes.trim() ? `Special Notes: ${specialNotes.trim()}` : "",
         "",
-        `NIC Front Photo: ${nicFrontUrl}`,
-        `NIC Back Photo: ${nicBackUrl}`,
+        `Download NIC Front:\n${nicFrontUrl}`,
+        `Download NIC Back:\n${nicBackUrl}`,
       ]
         .filter((line, idx, arr) => {
           // Remove consecutive blank lines and leading/trailing blanks

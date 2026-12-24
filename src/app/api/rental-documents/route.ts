@@ -1,6 +1,8 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import {
   MAX_NIC_UPLOAD_BYTES,
+  buildShortNicUrl,
   savePrivateRentalDoc,
   verifyAndSignSupabaseDoc,
 } from "@/lib/rentalDocs";
@@ -9,7 +11,6 @@ import {
   getRentalDocSettings,
 } from "@/lib/customerRecords";
 import { checkRateLimit, clientIp, rateLimitHeaders } from "@/lib/rateLimit";
-import { generateId } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -160,7 +161,7 @@ export async function POST(request: Request) {
       };
     }
 
-    const recordId = generateId("cust");
+    const recordId = crypto.randomBytes(5).toString("hex");
     await createCustomerRecord({
       id: recordId,
       reference: cleanStr(meta.reference, 60),
@@ -184,11 +185,15 @@ export async function POST(request: Request) {
       createdAt: now.toISOString(),
     });
 
+    const origin = requestOrigin(request);
+    const shortFrontUrl = origin ? buildShortNicUrl(origin, recordId, "front") : nicFrontUrl;
+    const shortBackUrl = origin ? buildShortNicUrl(origin, recordId, "back") : nicBackUrl;
+
     return NextResponse.json(
       {
         recordId,
-        nicFrontUrl,
-        nicBackUrl,
+        nicFrontUrl: shortFrontUrl,
+        nicBackUrl: shortBackUrl,
         expiresInHours: settings.nicExpiryHours,
         expiresAt,
       },
