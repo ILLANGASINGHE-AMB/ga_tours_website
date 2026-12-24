@@ -186,6 +186,16 @@ body.ga-landing-reveal > :not([role="status"]) {
   animation: gaLandingAppear 0.8s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
+/* Instant dark backdrop before hydration so page refresh and language switches start cleanly from the Loading Screen */
+html.ga-splash-boot:not(:has(.admin-root)) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #0c1112;
+  pointer-events: all;
+}
+
 /* Subtle angled photo stack (About page) — straightens smoothly on hover */
 .ga-photo-stack {
   position: relative;

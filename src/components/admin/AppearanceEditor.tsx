@@ -178,7 +178,7 @@ export function AppearanceEditor() {
       <section className={card}>
         <h2 className="mb-4 font-semibold">Loading screen</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={form.splash.enabled} onChange={(e) => update((d) => { d.splash.enabled = e.target.checked; })} /> Show loading screen on first home visit</label>
+          <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={form.splash.enabled} onChange={(e) => update((d) => { d.splash.enabled = e.target.checked; })} /> Show loading screen on page load &amp; refresh</label>
           <label className="text-xs font-semibold">Duration (seconds)
             <input type="number" min={1.5} max={15} step={0.5} className={input} value={form.splash.durationMs / 1000} onChange={(e) => update((d) => { d.splash.durationMs = Math.round(Number(e.target.value) * 1000); })} />
           </label>
@@ -203,7 +203,7 @@ export function AppearanceEditor() {
           ))}
         </div>
         <button disabled={form.splash.slides.length >= 8} onClick={() => update((d) => { d.splash.slides.push({ src: "/images/hero-sri-lanka.jpg", name: "", region: "" }); })} className="mt-3 inline-flex items-center gap-1 text-xs font-bold"><Plus className="h-3.5 w-3.5" /> Add slide</button>
-        <p className="mt-3 text-[11px] text-ink-muted">Splash shows once per browser session. Open the site in a new private window to see it again.</p>
+        <p className="mt-3 text-[11px] text-ink-muted">Splash shows on page load, browser refresh, and language changes.</p>
       </section>
 
       {/* Branding */}

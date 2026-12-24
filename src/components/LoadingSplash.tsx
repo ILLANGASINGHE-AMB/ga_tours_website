@@ -3,11 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import styles from "./LoadingSplash.module.css";
-
 import type { SplashConfig } from "@/types/cms";
+import {
+  currentLanguage,
+  loadGoogleTranslate,
+  waitForSplashTranslation,
+} from "@/lib/googleTranslate";
 
 const FADE_MS = 750;
-const STORAGE_KEY = "ga_tours_home_splash_v12";
+const TRANSLATE_MAX_WAIT_MS = 2500;
 
 export function LoadingSplash({
   companyName,
@@ -18,11 +22,14 @@ export function LoadingSplash({
 }) {
   const SLIDES = splash.slides;
   const DURATION_MS = splash.durationMs;
-  const SLIDE_INTERVAL_MS = DURATION_MS / SLIDES.length;
+  const SLIDE_INTERVAL_MS = SLIDES.length > 0 ? DURATION_MS / SLIDES.length : DURATION_MS;
   const pathname = usePathname();
   const [active, setActive] = useState(false);
+  const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [index, setIndex] = useState(0);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const finishedRef = useRef(false);
   const timersRef = useRef<{
     interval?: number;
     fade?: number;
@@ -40,35 +47,85 @@ export function LoadingSplash({
     timersRef.current = {};
   };
 
+  // Run once per full page load / browser refresh / language change reload.
+  // RootLayout stays mounted during client-side link clicks, so SPA navigation does not replay it.
   useEffect(() => {
-    // Only show once on initial visit to the homepage — never while browsing inner pages
-    if (pathname !== "/" || !splash.enabled) return;
+    const clearBootMask = () => {
+      document.documentElement.classList.remove("ga-splash-boot");
+    };
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
-
-    try {
-      if (sessionStorage.getItem(STORAGE_KEY)) return;
-      sessionStorage.setItem(STORAGE_KEY, "1");
-    } catch {
+    if (finishedRef.current) {
+      clearBootMask();
       return;
     }
 
-    // Preload destination photos asynchronously so masked text swaps instantaneously
+    const isAdmin =
+      pathname?.startsWith("/admin") || Boolean(document.querySelector(".admin-root"));
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (isAdmin || !splash.enabled || SLIDES.length === 0 || prefersReduced) {
+      finishedRef.current = true;
+      clearBootMask();
+      return;
+    }
+
+    // Preload destination photos asynchronously so masked text swaps instantaneously.
     SLIDES.forEach((slide) => {
       const img = new window.Image();
       img.decoding = "async";
       img.src = slide.src;
     });
 
-    setActive(true);
-    setLeaving(false);
-    setIndex(0);
+    const lang = currentLanguage();
+    const needsTranslation = lang !== "en";
+    if (needsTranslation) {
+      loadGoogleTranslate();
+    }
 
     prevOverflowRef.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    setActive(true);
+    setLeaving(false);
+    setIndex(0);
+    setReady(!needsTranslation);
+
+    return () => {
+      clearAllTimers();
+      document.body.classList.remove("ga-landing-reveal");
+      document.body.style.overflow = prevOverflowRef.current;
+    };
+    // Intentionally run once on mount (full load / refresh / language reload only).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Remove the pre-hydration dark curtain on the next animation frame once the overlay is mounted.
+  useEffect(() => {
+    if (!active) return;
+    const raf = window.requestAnimationFrame(() => {
+      document.documentElement.classList.remove("ga-splash-boot");
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [active]);
+
+  // When a translated language is active, wait until Google Translate translates the splash DOM
+  // before revealing the typography and starting the progress countdown.
+  useEffect(() => {
+    if (!active || ready || !overlayRef.current) return;
+    return waitForSplashTranslation(
+      overlayRef.current,
+      () => setReady(true),
+      TRANSLATE_MAX_WAIT_MS,
+    );
+  }, [active, ready]);
+
+  // Start slide progression and exit fade once the Loading Screen is ready in the active language.
+  useEffect(() => {
+    if (!active || !ready) return;
+
+    clearAllTimers();
 
     timersRef.current.interval = window.setInterval(() => {
       setIndex((prev) => (prev + 1 < SLIDES.length ? prev + 1 : prev));
@@ -82,19 +139,18 @@ export function LoadingSplash({
 
     timersRef.current.hide = window.setTimeout(() => {
       document.body.classList.remove("ga-landing-reveal");
+      finishedRef.current = true;
       setActive(false);
     }, DURATION_MS + FADE_MS + 100);
 
     return () => {
       clearAllTimers();
-      document.body.classList.remove("ga-landing-reveal");
-      document.body.style.overflow = prevOverflowRef.current;
     };
-  }, [pathname, splash]);
+  }, [active, ready, DURATION_MS, SLIDE_INTERVAL_MS, SLIDES.length]);
 
-  if (!active) return null;
+  if (!active || SLIDES.length === 0) return null;
 
-  const current = SLIDES[index];
+  const current = SLIDES[index] ?? SLIDES[0];
   const counter = `${String(index + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}`;
 
   const handleSkip = () => {
@@ -105,13 +161,15 @@ export function LoadingSplash({
     document.body.style.overflow = prevOverflowRef.current;
     timersRef.current.skipHide = window.setTimeout(() => {
       document.body.classList.remove("ga-landing-reveal");
+      finishedRef.current = true;
       setActive(false);
     }, FADE_MS + 100);
   };
 
   return (
     <div
-      className={`${styles.overlay} ${leaving ? styles.leaving : ""}`}
+      ref={overlayRef}
+      className={`${styles.overlay} ${!ready ? styles.preparing : ""} ${leaving ? styles.leaving : ""}`}
       role="status"
       aria-label={`${splash.eyebrow} ${splash.wordmark} — ${companyName}`}
     >
@@ -160,10 +218,22 @@ export function LoadingSplash({
         </h1>
 
         <div className={styles.caption} aria-live="polite">
-          <span className={styles.counter}>{counter}</span>
-          <span className={styles.placeName}>{current.name}</span>
-          <span className={styles.dot} aria-hidden="true" />
-          <span className={styles.region}>{current.region}</span>
+          <span className={`${styles.counter} notranslate`} translate="no">
+            {counter}
+          </span>
+          <span className={styles.slideCaptionTrack}>
+            {SLIDES.map((slide, i) => (
+              <span
+                key={`${slide.name}-${i}`}
+                className={`${styles.slideCaptionItem} ${i === index ? styles.slideCaptionActive : ""}`}
+                aria-hidden={i !== index}
+              >
+                <span className={styles.placeName}>{slide.name}</span>
+                <span className={styles.dot} aria-hidden="true" />
+                <span className={styles.region}>{slide.region}</span>
+              </span>
+            ))}
+          </span>
         </div>
       </div>
 

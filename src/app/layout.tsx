@@ -163,9 +163,16 @@ export default async function RootLayout({
   const cloud = resolveSiteImage(images, "cloudBank");
   const fontVars = `${exo2.variable} ${publicSans.variable} ${urbanist.variable} ${gildaDisplay.variable}`;
   return (
-    <html lang="en" className={fontVars}>
+    <html lang="en" className={fontVars} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss(config) + `:root{--ga-cloud-bank:url(${JSON.stringify(cloud)})}` }} />
+        {config.splash.enabled && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(){try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(location.pathname.indexOf("/admin")===0)return;var d=document.documentElement;d.classList.add("ga-splash-boot");setTimeout(function(){d.classList.remove("ga-splash-boot");},4000);}catch(e){}})();`,
+            }}
+          />
+        )}
       </head>
       <body className="min-h-screen flex flex-col bg-surface font-sans text-ink antialiased">
         {previewing && (

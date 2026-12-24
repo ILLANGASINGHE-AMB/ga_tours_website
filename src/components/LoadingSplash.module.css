@@ -24,11 +24,30 @@
   pointer-events: none;
 }
 
+/* Keep splash content in layout (so Google Translate translates it) while hiding untranslated text */
+.preparing .bgLayer,
+.preparing .skipBtn,
+.preparing .center,
+.preparing .footer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.preparing .ambientRings,
+.preparing .eyebrow,
+.preparing .wordmarkWrap,
+.preparing .caption,
+.preparing .footer,
+.preparing .progressFill {
+  animation: none;
+}
+
 /* ---------- Ambient background synced to current destination ---------- */
 .bgLayer {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  transition: opacity 0.45s ease;
 }
 
 .bgImage {
@@ -272,6 +291,29 @@
   letter-spacing: 0.14em;
 }
 
+.slideCaptionTrack {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.slideCaptionItem {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.slideCaptionActive {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .placeName {
   font-weight: 700;
   color: #ffffff;
@@ -392,6 +434,16 @@
     opacity: 1;
     transform: scale(1);
   }
+}
+
+:global(html.translated-rtl) .eyebrow,
+:global(html.translated-rtl) .wordmark,
+:global(html.translated-rtl) .wordmarkStroke,
+:global(html.translated-rtl) .wordmarkGlass,
+:global(html.translated-rtl) .wordmarkSheen,
+:global(html.translated-rtl) .caption {
+  letter-spacing: 0;
+  padding-left: 0;
 }
 
 @media (max-width: 600px) {
