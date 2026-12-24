@@ -25,7 +25,10 @@
 }
 
 /* Keep splash content in layout (so Google Translate translates it) while hiding untranslated text */
-.preparing .bgLayer,
+.preparing .bgLayer {
+  opacity: 0.42;
+}
+
 .preparing .skipBtn,
 .preparing .center,
 .preparing .footer {
@@ -40,6 +43,63 @@
 .preparing .footer,
 .preparing .progressFill {
   animation: none;
+}
+
+.preparingBadge {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  pointer-events: none;
+}
+
+.preparingLogo {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.55));
+  animation: preparingPulse 1.6s ease-in-out infinite;
+}
+
+.preparingBar {
+  width: 96px;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  position: relative;
+}
+
+.preparingBar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #f0c975, transparent);
+  animation: preparingSweep 1.15s ease-in-out infinite;
+}
+
+@keyframes preparingPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes preparingSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 /* ---------- Ambient background synced to current destination ---------- */

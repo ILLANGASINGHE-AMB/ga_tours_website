@@ -217,7 +217,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
       }
       if (mobileMedia.matches && !reduced.matches && slides.length > 1) {
         mobileTimer = setInterval(() => {
-          if (document.hidden || panel.current || scrollY > innerHeight * 0.9) return;
+          if (document.hidden || document.body.classList.contains("ga-splash-active") || panel.current || scrollY > innerHeight * 0.9) return;
           const next = pickNextRandom();
           current.current = next;
           last.current = performance.now();
@@ -273,6 +273,11 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
         }
         scheduleFrame();
       } else if (!reduced.matches && !document.hidden && !panel.current && scrollY < innerHeight*.86) {
+        if (document.body.classList.contains("ga-splash-active")) {
+          last.current = now;
+          scheduleFrame();
+          return;
+        }
         const age = (now-last.current)/1000;
         const picture = photos.current[current.current];
         if (picture) picture.style.transform = `translate3d(${x*1.2}%,${y}%,0) scale(${1.04+.0035*Math.min(age,12)})`;
@@ -474,10 +479,9 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
               <>
                 {slide.lines.map((line,lineIndex) =>
                   <span className="ga-title-line" key={lineIndex}>
-                    {line.split(" ").map((word,wordIndex) =>
-                      <span className="ga-word-mask" key={wordIndex}>
-                        <span style={{"--word":wordIndex+2*lineIndex} as CSSProperties}>{word}</span>{" "}
-                      </span>)}
+                    <span className="ga-word-mask">
+                      <span style={{"--word":lineIndex*2} as CSSProperties}>{line}</span>
+                    </span>
                     {lineIndex < slide.lines.length - 1 ? " " : ""}
                   </span>)}
                 {index === 0 && (
@@ -491,12 +495,12 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
               <p key={index} className={"ga-title ga-title-"+index} aria-label={slide.title} aria-hidden={titleIndex !== index}>{inner}</p>
             );
           })}
-            {caption >= 0 && (
-              <div className="ga-caption" key={caption}>
-                <p className="ga-caption-title">{slides[caption].subtitle}</p>
-                <p>{slides[caption].description}</p>
+            {slides.map((slide, index) => (
+              <div className="ga-caption" key={`caption-${index}`} aria-hidden={caption !== index}>
+                <p className="ga-caption-title">{slide.subtitle}</p>
+                <p>{slide.description}</p>
               </div>
-            )}
+            ))}
           </div>
           <div className="ga-mist" ref={mist} aria-hidden="true" />
           <div className="ga-hero-fade" />

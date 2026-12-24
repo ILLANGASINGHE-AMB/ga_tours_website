@@ -11,7 +11,7 @@ import {
 } from "@/lib/googleTranslate";
 
 const FADE_MS = 750;
-const TRANSLATE_MAX_WAIT_MS = 2500;
+const TRANSLATE_MAX_WAIT_MS = 5000;
 
 export function LoadingSplash({
   companyName,
@@ -86,6 +86,7 @@ export function LoadingSplash({
 
     prevOverflowRef.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    document.body.classList.add("ga-splash-active");
 
     setActive(true);
     setLeaving(false);
@@ -94,7 +95,7 @@ export function LoadingSplash({
 
     return () => {
       clearAllTimers();
-      document.body.classList.remove("ga-landing-reveal");
+      document.body.classList.remove("ga-splash-active");
       document.body.style.overflow = prevOverflowRef.current;
     };
     // Intentionally run once on mount (full load / refresh / language reload only).
@@ -133,12 +134,11 @@ export function LoadingSplash({
 
     timersRef.current.fade = window.setTimeout(() => {
       setLeaving(true);
-      document.body.classList.add("ga-landing-reveal");
+      document.body.classList.remove("ga-splash-active");
       document.body.style.overflow = prevOverflowRef.current;
     }, DURATION_MS);
 
     timersRef.current.hide = window.setTimeout(() => {
-      document.body.classList.remove("ga-landing-reveal");
       finishedRef.current = true;
       setActive(false);
     }, DURATION_MS + FADE_MS + 100);
@@ -157,10 +157,9 @@ export function LoadingSplash({
     if (leaving) return;
     clearAllTimers();
     setLeaving(true);
-    document.body.classList.add("ga-landing-reveal");
+    document.body.classList.remove("ga-splash-active");
     document.body.style.overflow = prevOverflowRef.current;
     timersRef.current.skipHide = window.setTimeout(() => {
-      document.body.classList.remove("ga-landing-reveal");
       finishedRef.current = true;
       setActive(false);
     }, FADE_MS + 100);
@@ -186,6 +185,14 @@ export function LoadingSplash({
         <div className={styles.bgScrim} />
         <div className={styles.ambientRings} />
       </div>
+
+      {/* Subtle logo pulse shown only while waiting for Google Translate so the screen never looks frozen */}
+      {!ready && (
+        <div className={styles.preparingBadge} aria-hidden="true">
+          <img src={splash.logo} alt="" className={styles.preparingLogo} />
+          <span className={styles.preparingBar} />
+        </div>
+      )}
 
       {/* Subtle Skip control */}
       <button type="button" onClick={handleSkip} className={styles.skipBtn}>

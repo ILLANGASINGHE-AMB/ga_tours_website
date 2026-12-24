@@ -72,7 +72,14 @@
   right: 18px;
   z-index: 2;
   pointer-events: none;
-  animation: mobileTitleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.titleWrapActive {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .title {
@@ -101,7 +108,26 @@
 
 .caption {
   padding: 0 4px;
-  animation: mobileCopyIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.captionTrack {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.captionItem {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.captionItemActive {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
 .captionTop {

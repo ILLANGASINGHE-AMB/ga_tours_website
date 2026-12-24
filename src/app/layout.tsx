@@ -169,7 +169,7 @@ export default async function RootLayout({
         {config.splash.enabled && (
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(location.pathname.indexOf("/admin")===0)return;var d=document.documentElement;d.classList.add("ga-splash-boot");setTimeout(function(){d.classList.remove("ga-splash-boot");},4000);}catch(e){}})();`,
+              __html: `(function(){try{var d=document.documentElement;var m=document.cookie.match(/(?:^|;\\s*)googtrans=\\/[^/]+\\/([^;]+)/);if(m&&decodeURIComponent(m[1])!=="en"){var h=document.head;["https://translate.google.com","https://translate.googleapis.com","https://www.gstatic.com"].forEach(function(u){var l=document.createElement("link");l.rel="preconnect";l.href=u;if(u.indexOf("gstatic")>-1)l.crossOrigin="anonymous";h.appendChild(l);});var p=document.createElement("link");p.rel="preload";p.as="script";p.href="https://translate.google.com/translate_a/element.js?cb=gaTranslateInit";h.appendChild(p);}if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(location.pathname.indexOf("/admin")===0)return;d.classList.add("ga-splash-boot");setTimeout(function(){d.classList.remove("ga-splash-boot");},6000);}catch(e){}})();`,
             }}
           />
         )}

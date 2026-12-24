@@ -18,7 +18,6 @@ export function MobileHero({
   onSelect: (index: number) => void;
 }) {
   const touchStartX = useRef<number | null>(null);
-  const current = slides[active] || slides[0];
 
   function handleTouchStart(e: React.TouchEvent<HTMLElement>) {
     touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -69,23 +68,45 @@ export function MobileHero({
         <div className={styles.topScrim} aria-hidden="true" />
         <div className={styles.bottomScrim} aria-hidden="true" />
 
-        {/* Top-left display title over sky — mirrors desktop .ga-title (keeps a single H1 per page) */}
-        <div key={`title-${current.title}`} className={styles.titleWrap}>
-          <p className={styles.title} aria-label={current.title}>
-            {current.lines.map((line, i) => (
-              <span key={line} className={styles.titleLine}>
-                {line}
-                {i < current.lines.length - 1 ? " " : ""}
-              </span>
-            ))}
-          </p>
-        </div>
+        {/* Keep all slide titles mounted so Google Translate translates every slide upfront */}
+        {slides.map((slide, index) => {
+          const isActive = index === active;
+          return (
+            <div
+              key={`title-${index}`}
+              className={`${styles.titleWrap} ${isActive ? styles.titleWrapActive : ""}`}
+              aria-hidden={!isActive}
+            >
+              <p className={styles.title} aria-label={slide.title}>
+                {slide.lines.map((line, i) => (
+                  <span key={i} className={styles.titleLine}>
+                    {line}
+                    {i < slide.lines.length - 1 ? " " : ""}
+                  </span>
+                ))}
+              </p>
+            </div>
+          );
+        })}
 
         {/* Bottom caption & slide dots over stone driveway */}
         <div className={styles.bottomStack}>
-          <div key={`copy-${current.title}`} className={styles.caption}>
+          <div className={styles.caption}>
             <div className={styles.captionTop}>
-              <p className={styles.subtitle}>{current.subtitle}</p>
+              <div className={styles.captionTrack}>
+                {slides.map((slide, index) => {
+                  const isActive = index === active;
+                  return (
+                    <p
+                      key={`sub-${index}`}
+                      className={`${styles.subtitle} ${styles.captionItem} ${isActive ? styles.captionItemActive : ""}`}
+                      aria-hidden={!isActive}
+                    >
+                      {slide.subtitle}
+                    </p>
+                  );
+                })}
+              </div>
               {slides.length > 1 && (
                 <div
                   className={styles.dots}
@@ -109,7 +130,20 @@ export function MobileHero({
                 </div>
               )}
             </div>
-            <p className={styles.description}>{current.description}</p>
+            <div className={styles.captionTrack}>
+              {slides.map((slide, index) => {
+                const isActive = index === active;
+                return (
+                  <p
+                    key={`desc-${index}`}
+                    className={`${styles.description} ${styles.captionItem} ${isActive ? styles.captionItemActive : ""}`}
+                    aria-hidden={!isActive}
+                  >
+                    {slide.description}
+                  </p>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
