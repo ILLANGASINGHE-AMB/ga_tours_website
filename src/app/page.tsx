@@ -2,6 +2,7 @@ import FreightScroll from "./freight-scroll/FreightScroll";
 import { AboutGaTours } from "@/components/AboutGaTours";
 import { CinematicLanding } from "@/components/CinematicLanding";
 import { GuidedInquiry } from "@/components/contact/GuidedInquiry";
+import { FeedbackSlider } from "@/components/FeedbackSlider";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Footer } from "@/components/Footer";
 import { MomentsGallery } from "@/components/MomentsGallery";
@@ -14,7 +15,7 @@ import { resolveSiteImage } from "@/lib/siteImages";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const { settings, homepageSections, navigation, vehicles } = await getPublicData();
+  const { settings, homepageSections, navigation, vehicles, testimonials } = await getPublicData();
   const content = await getSiteContent();
   const services = content.services;
   const siteUrl = "https://www.gatoursandrentacar.com";
@@ -151,6 +152,7 @@ export default async function HomePage() {
   >
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     {homepageSections.filter(item => item.visible).map(item => renderSection(item.id))}
+    <FeedbackSlider items={testimonials} />
   </CinematicLanding>;
 }
 

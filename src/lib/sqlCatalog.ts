@@ -5,6 +5,7 @@ import type {
   DestinationEntry,
   GalleryItem,
   ServiceContent,
+  Testimonial,
   TourismCard,
   Vehicle,
 } from "@/types/cms";
@@ -512,4 +513,90 @@ export async function sqlSaveAboutSection(about: AboutPageContent): Promise<bool
     throw new Error(`Supabase upsert about_section failed (${res.status}): ${txt}`);
   }
   return true;
+}
+
+interface FeedbackRow {
+  id: string;
+  name: string;
+  email: string;
+  location: string;
+  service: Testimonial["service"];
+  rating: number;
+  feedback: string;
+  status: Testimonial["status"];
+  published: boolean;
+  consent_given: boolean;
+  created_at: string;
+}
+
+export async function sqlListFeedbacks(): Promise<Testimonial[] | null> {
+  const rows = await pgSelect<FeedbackRow>(
+    "feedbacks",
+    "select=*&order=created_at.desc"
+  );
+  if (!rows) return null;
+  return rows.map((r) => ({
+    id: r.id,
+    customerName: r.name,
+    email: r.email || "",
+    location: r.location || "Sri Lanka",
+    service: r.service || "rent-a-car",
+    rating: Math.min(5, Math.max(1, Number(r.rating || 5))),
+    message: r.feedback,
+    status: r.status || "Pending",
+    published: Boolean(r.published),
+    consentGiven: Boolean(r.consent_given),
+    createdAt: r.created_at || new Date().toISOString(),
+  }));
+}
+
+export async function sqlInsertFeedback(item: Testimonial): Promise<boolean> {
+  if (!USE_SUPABASE) return false;
+  const base = `${supabaseUrl()}/rest/v1/feedbacks`;
+  const res = await fetch(base, {
+    method: "POST",
+    headers: supabaseHeaders({
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    }),
+    body: JSON.stringify([
+      {
+        id: item.id,
+        name: item.customerName,
+        email: item.email || "",
+        location: item.location || "Sri Lanka",
+        service: item.service || "rent-a-car",
+        rating: Math.min(5, Math.max(1, Number(item.rating || 5))),
+        feedback: item.message,
+        status: item.status,
+        published: Boolean(item.published),
+        consent_given: Boolean(item.consentGiven),
+        created_at: item.createdAt,
+      },
+    ]),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    if (isMissingTable(res.status, txt)) return false;
+    throw new Error(`Supabase insert feedbacks failed (${res.status}): ${txt}`);
+  }
+  return true;
+}
+
+export async function sqlSyncFeedbacks(items: Testimonial[]): Promise<boolean> {
+  const rows = items.map((t) => ({
+    id: t.id,
+    name: t.customerName,
+    email: t.email || "",
+    location: t.location || "Sri Lanka",
+    service: t.service || "rent-a-car",
+    rating: Math.min(5, Math.max(1, Number(t.rating || 5))),
+    feedback: t.message,
+    status: t.status,
+    published: Boolean(t.published),
+    consent_given: Boolean(t.consentGiven),
+    created_at: t.createdAt || new Date().toISOString(),
+  }));
+  return pgSyncTable("feedbacks", "id", rows);
 }

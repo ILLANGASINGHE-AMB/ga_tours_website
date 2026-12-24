@@ -7,6 +7,7 @@ import {
   sqlGetAboutSection,
   sqlGetExploreSection,
   sqlListDestinations,
+  sqlListFeedbacks,
   sqlListGallery,
   sqlListServices,
   sqlListTourismCards,
@@ -14,6 +15,7 @@ import {
   sqlSaveAboutSection,
   sqlSaveExploreSection,
   sqlSyncDestinations,
+  sqlSyncFeedbacks,
   sqlSyncGallery,
   sqlSyncServices,
   sqlSyncTourismCards,
@@ -25,6 +27,7 @@ import type {
   DestinationEntry,
   GalleryItem,
   ServiceContent,
+  Testimonial,
   TourismCard,
   Vehicle,
 } from "@/types/cms";
@@ -159,10 +162,29 @@ const aboutSectionSchema = z.object({
   photos: z.array(z.object({ url: assetPath, alt: str(200) })).max(5),
 });
 
+const testimonialsSchema = z.array(
+  z.object({
+    id: str(80).min(1),
+    customerName: str(80).min(1),
+    email: str(160).optional(),
+    location: str(80),
+    service: z.enum(["rent-a-car", "tourism", "wedding-and-events"]),
+    rating: z.number().int().min(1).max(5),
+    message: str(1500).min(1),
+    status: z.enum(["Pending", "Approved", "Rejected"]),
+    published: z.boolean(),
+    consentGiven: z.boolean(),
+    createdAt: z.string(),
+  })
+).refine(
+  (items) => new Set(items.map((x) => x.id)).size === items.length,
+  "Duplicate feedback id."
+);
+
 export const dynamic = "force-dynamic";
 
 async function hydrateFromSqlTables(db: Database) {
-  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore, sqlAbout] = await Promise.all([
+  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore, sqlAbout, sqlFeedbacks] = await Promise.all([
     sqlListVehicles(),
     sqlListGallery(),
     sqlListServices(),
@@ -170,6 +192,7 @@ async function hydrateFromSqlTables(db: Database) {
     sqlListTourismCards(),
     sqlGetExploreSection(),
     sqlGetAboutSection(),
+    sqlListFeedbacks(),
   ]);
   if (sqlVehicles !== null) db.vehicles = sqlVehicles;
   if (sqlGallery !== null) db.gallery = sqlGallery;
@@ -187,6 +210,9 @@ async function hydrateFromSqlTables(db: Database) {
   }
   if (sqlAbout !== null && db.siteContent?.published) {
     db.siteContent.published.aboutPage = sqlAbout;
+  }
+  if (sqlFeedbacks !== null) {
+    db.testimonials = sqlFeedbacks;
   }
   return db;
 }
@@ -296,6 +322,13 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: `aboutSection.${i.path.join(".")}: ${i.message}` }, { status: 400 });
       }
       value = parsed.data;
+    } else if (body.section === "testimonials") {
+      const parsed = testimonialsSchema.safeParse(value);
+      if (!parsed.success) {
+        const i = parsed.error.issues[0];
+        return NextResponse.json({ error: `testimonials.${i.path.join(".")}: ${i.message}` }, { status: 400 });
+      }
+      value = parsed.data;
     }
 
     const db = await hydrateFromSqlTables(await readDb());
@@ -357,6 +390,10 @@ export async function PATCH(request: Request) {
       await sqlSaveAboutSection(nextAbout);
       if (db.siteContent?.published) db.siteContent.published.aboutPage = nextAbout;
       if (db.siteContent?.draft) db.siteContent.draft.aboutPage = nextAbout;
+    } else if (body.section === "testimonials") {
+      const list = value as Testimonial[];
+      await sqlSyncFeedbacks(list);
+      db.testimonials = list;
     } else {
       (db as unknown as Record<string, unknown>)[body.section] = value;
     }
@@ -397,6 +434,9 @@ export async function PATCH(request: Request) {
       revalidatePath("/");
     } else if (body.section === "aboutSection") {
       revalidatePath("/about");
+    } else if (body.section === "testimonials") {
+      revalidatePath("/");
+      revalidatePath("/feedback");
     }
 
     const { users: _users, ...safeDb } = db;

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { readDb, writeDb, addActivity } from "@/lib/store";
+import { sqlInsertFeedback } from "@/lib/sqlCatalog";
 import { generateId } from "@/lib/utils";
 import { clientIp, recordFailure, retryAfter } from "@/lib/rateLimit";
 import type { ServiceSlug } from "@/types/cms";
@@ -8,6 +10,7 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
       customerName?: string;
+      email?: string;
       location?: string;
       service?: ServiceSlug;
       rating?: number;
@@ -28,6 +31,13 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    const email = (body.email || "").trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json(
+        { error: "Please provide a valid email address." },
+        { status: 400 }
+      );
+    }
     if (!body.consentGiven) {
       return NextResponse.json(
         { error: "Please confirm consent before submitting your review." },
@@ -35,8 +45,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (body.customerName.length > 80 || (body.location || "").length > 80 || body.message.length > 1500) {
-      return NextResponse.json({ error: "Your name, location or message is too long." }, { status: 400 });
+    if (body.customerName.length > 80 || email.length > 160 || (body.location || "").length > 80 || body.message.length > 1500) {
+      return NextResponse.json({ error: "Your name, email, location or message is too long." }, { status: 400 });
     }
     const serviceOk = ["rent-a-car", "tourism", "wedding-and-events"].includes(body.service || "rent-a-car");
     if (!serviceOk) {
@@ -47,6 +57,7 @@ export async function POST(request: Request) {
     const item = {
       id: generateId("test"),
       customerName: body.customerName.trim(),
+      email,
       location: (body.location || "Sri Lanka").trim(),
       service: (body.service || "rent-a-car") as ServiceSlug,
       rating: Math.min(5, Math.max(1, Number(body.rating || 5))),
@@ -57,6 +68,7 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     };
 
+    await sqlInsertFeedback(item);
     db.testimonials.unshift(item);
     addActivity(
       db,
@@ -66,6 +78,8 @@ export async function POST(request: Request) {
       `Submitted a ${item.rating}-star review (pending admin moderation).`
     );
     await writeDb(db);
+    revalidatePath("/feedback");
+    revalidatePath("/");
 
     return NextResponse.json(
       {

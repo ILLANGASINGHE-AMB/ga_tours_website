@@ -1,0 +1,251 @@
+.section {
+  background: #f5efe5;
+  padding: 56px 16px 68px;
+}
+
+.inner {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b745d;
+}
+
+.heading {
+  margin-top: 4px;
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: #2c2722;
+  line-height: 1.08;
+}
+
+.writeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(44, 39, 34, 0.2);
+  background: #ffffff;
+  padding: 9px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2c2722;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.writeLink:hover {
+  border-color: #2c2722;
+  background: #2c2722;
+  color: #ffffff;
+}
+
+.cardWrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+}
+
+.card {
+  border-radius: 28px;
+  border: 1px solid rgba(139, 126, 112, 0.2);
+  background: #ffffff;
+  padding: 28px 26px;
+  box-shadow: 0 18px 44px rgba(44, 39, 34, 0.06);
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 36px 40px;
+  }
+}
+
+.slideNext {
+  animation: slideInNext 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slidePrev {
+  animation: slideInPrev 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slideInNext {
+  from {
+    opacity: 0;
+    transform: translate3d(42px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slideInPrev {
+  from {
+    opacity: 0;
+    transform: translate3d(-42px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.starFilled {
+  fill: #c78f28;
+  color: #c78f28;
+}
+
+.starEmpty {
+  color: rgba(139, 126, 112, 0.3);
+}
+
+.badge {
+  border-radius: 9999px;
+  background: #f5efe5;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #5b5349;
+}
+
+.quoteRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.quoteIcon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  color: rgba(107, 116, 93, 0.45);
+}
+
+.message {
+  font-size: clamp(15px, 1.6vw, 18px);
+  line-height: 1.65;
+  color: #2c2722;
+}
+
+.meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid rgba(139, 126, 112, 0.16);
+  padding-top: 16px;
+}
+
+.author {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2c2722;
+}
+
+.location {
+  font-size: 12px;
+  color: #6b645c;
+}
+
+.counter {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #6b645c;
+}
+
+.controls {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.arrowBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid rgba(44, 39, 34, 0.18);
+  background: #ffffff;
+  color: #2c2722;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.arrowBtn:hover {
+  border-color: #2c2722;
+  transform: scale(1.05);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  border: 0;
+  padding: 0;
+  background: rgba(44, 39, 34, 0.22);
+  cursor: pointer;
+  transition: width 0.28s ease, background-color 0.28s ease;
+}
+
+.dotActive {
+  width: 24px;
+  background: #6b745d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slideNext,
+  .slidePrev,
+  .dot,
+  .arrowBtn {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -712,7 +712,9 @@ export function AdminClient() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="font-bold text-ink">{t.customerName} <span className="font-normal text-xs text-ink-muted">· {t.location}</span></p>
-                      <p className="text-xs text-ink-muted">{formatServiceName(t.service)} · {t.rating} Stars</p>
+                      <p className="text-xs text-ink-muted">
+                        {formatServiceName(t.service)} · {t.rating} Stars{t.email ? ` · ${t.email}` : ""}
+                      </p>
                     </div>
                     <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", t.status === "Approved" ? "bg-emerald-50 text-emerald-700" : t.status === "Pending" ? "bg-amber-50 text-amber-800" : "bg-red-50 text-red-700")}>
                       {t.status} {t.published ? "· Published" : "· Hidden"}
@@ -743,6 +745,16 @@ export function AdminClient() {
                       className="rounded-full border border-border-soft px-3.5 py-1.5 text-xs font-semibold text-ink-muted"
                     >
                       Reject / Hide
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = data.testimonials.filter((x) => x.id !== t.id);
+                        saveSection("testimonials", updated, `Deleted review from ${t.customerName}.`);
+                      }}
+                      className="ml-auto rounded-full px-3.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                    >
+                      Delete
                     </button>
                   </div>
                 </div>

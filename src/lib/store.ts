@@ -7,6 +7,7 @@ import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 import { DEFAULT_FREIGHT, DEFAULT_HERO, DEFAULT_MARQUEE, DEFAULT_NAV, DEFAULT_WHY, createDefaultSiteContentState } from "@/lib/siteContent";
 import {
   sqlListDestinations,
+  sqlListFeedbacks,
   sqlListGallery,
   sqlListServices,
   sqlListTourismCards,
@@ -77,19 +78,28 @@ export function addActivity(
 }
 
 export async function getPublicData() {
-  const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards] = await Promise.all([
+  const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlFeedbacks] = await Promise.all([
     readDbCached(),
     sqlListVehicles(),
     sqlListGallery(),
     sqlListServices(),
     sqlListDestinations(),
     sqlListTourismCards(),
+    sqlListFeedbacks(),
   ]);
   const vehicles = sqlVehicles ?? db.vehicles;
   const gallery = sqlGallery ?? db.gallery;
   const services = sqlServices ?? db.siteContent.published.services;
   const destinations = sqlDestinations ?? db.siteContent.published.destinations;
   const tourismCards = sqlTourismCards ?? db.tourismCards ?? [];
+  const rawTestimonials = sqlFeedbacks ?? db.testimonials;
+  // Strip visitor email addresses before exposing testimonials publicly
+  const publicTestimonials = rawTestimonials
+    .filter((t) => t.status === "Approved" && t.published)
+    .map(({ email: _email, ...rest }) => {
+      void _email;
+      return rest;
+    });
 
   return {
     settings: db.settings,
@@ -102,7 +112,7 @@ export async function getPublicData() {
     navigation: [...db.navigation].filter((n) => n.visible).sort((a, b) => a.order - b.order),
     vehicles: [...vehicles].filter((v) => v.active && !v.archived).sort((a, b) => a.order - b.order),
     faqs: [...db.faqs].filter((f) => f.visible).sort((a, b) => a.order - b.order),
-    testimonials: db.testimonials.filter((t) => t.status === "Approved" && t.published),
+    testimonials: publicTestimonials,
     gallery: [...gallery].filter((g) => g.visible).sort((a, b) => a.order - b.order),
     seo: db.seo,
   };

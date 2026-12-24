@@ -6,6 +6,7 @@ import type { ServiceSlug } from "@/types/cms";
 
 export function FeedbackForm() {
   const [customerName, setCustomerName] = useState("");
+  const [email, setEmail] = useState("");
   const [location, setLocation] = useState("");
   const [service, setService] = useState<ServiceSlug>("rent-a-car");
   const [rating, setRating] = useState(5);
@@ -26,6 +27,7 @@ export function FeedbackForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerName,
+          email,
           location,
           service,
           rating,
@@ -39,6 +41,7 @@ export function FeedbackForm() {
         data.message || "Thank you! Your review has been queued for moderation."
       );
       setCustomerName("");
+      setEmail("");
       setLocation("");
       setMessage("");
       setConsentGiven(false);
@@ -85,6 +88,19 @@ export function FeedbackForm() {
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
             placeholder="e.g. Amaya Fernando"
+            className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-sm outline-none focus:border-forest focus:bg-white"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Email *
+          </label>
+          <input
+            required
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="e.g. you@example.com"
             className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-sm outline-none focus:border-forest focus:bg-white"
           />
         </div>

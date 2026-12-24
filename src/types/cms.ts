@@ -115,6 +115,7 @@ export interface FAQItem {
 export interface Testimonial {
   id: string;
   customerName: string;
+  email?: string;
   location: string;
   service: ServiceSlug;
   rating: number;
