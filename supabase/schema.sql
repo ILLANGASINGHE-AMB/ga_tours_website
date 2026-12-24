@@ -13,6 +13,8 @@ create table if not exists public.site_data (
 );
 
 alter table public.site_data enable row level security;
+alter table public.site_data force row level security;
+revoke all on table public.site_data from public, anon, authenticated;
 grant select, insert, update, delete on public.site_data to service_role;
 
 -- 2. Public Storage bucket for uploaded photos (uploads/deletes strictly via server service_role)
@@ -23,17 +25,20 @@ on conflict (id) do update
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
--- 3. Shared updated_at trigger helper (SECURITY INVOKER — follows Supabase best practices)
+-- 3. Shared updated_at trigger helper (SECURITY INVOKER + fixed search_path — Supabase best practice)
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
 security invoker
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
   return new;
 end;
 $$;
+revoke all on function public.set_updated_at() from public, anon, authenticated;
+grant execute on function public.set_updated_at() to service_role;
 
 -- =============================================================================
 -- 4. GALLERY ITEMS (replaces hardcoded gallery photos & details)

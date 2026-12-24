@@ -11,6 +11,7 @@ export function FeedbackForm() {
   const [service, setService] = useState<ServiceSlug>("rent-a-car");
   const [rating, setRating] = useState(5);
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [consentGiven, setConsentGiven] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
@@ -33,6 +34,7 @@ export function FeedbackForm() {
           rating,
           message,
           consentGiven,
+          website,
         }),
       });
       const data = (await res.json()) as { message?: string; error?: string };
@@ -78,6 +80,19 @@ export function FeedbackForm() {
       )}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {/* Invisible honeypot field to filter automated bots */}
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor="feedback-website">Website</label>
+          <input
+            id="feedback-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </div>
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted">
             Your Name *

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getAdminSession } from "@/lib/auth";
+import { ADMIN_RESPONSE_HEADERS, getAdminSession } from "@/lib/auth";
+import { checkRateLimit, clientIp, rateLimitHeaders } from "@/lib/rateLimit";
 import { readDb, writeDb, addActivity } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
@@ -37,6 +38,117 @@ import { assetPath } from "@/lib/siteConfig";
 const str = (max: number) => z.string().trim().max(max);
 const slugStr = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80);
 const optionalAsset = z.union([z.literal(""), assetPath]);
+const optionalUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (v) => v === "" || v.startsWith("/") || v.startsWith("https://") || v.startsWith("http://"),
+    "Must be empty, a relative path, or an http(s) URL."
+  );
+
+const MAX_ADMIN_JSON_BYTES = 512 * 1024;
+
+const settingsSchema = z.object({
+  companyName: str(120).min(1),
+  tagline: str(240),
+  logoText: str(80),
+  logoSubtext: str(80),
+  phone: str(40),
+  email: str(160),
+  address: str(240),
+  serviceArea: str(300),
+  businessHours: str(160),
+  mapEmbedUrl: optionalUrl,
+  mapDirectionsUrl: optionalUrl,
+  whatsappDefault: str(40),
+  whatsappRentACar: str(40),
+  whatsappTourism: str(40),
+  whatsappEvents: str(40),
+  facebookUrl: optionalUrl,
+  instagramUrl: optionalUrl,
+  tiktokUrl: optionalUrl,
+  searchConsoleVerification: str(200),
+  robotsDisallowPaths: z.array(z.string().trim().startsWith("/").max(120)).max(30),
+  aboutHeadline: str(240),
+  aboutStory: str(8000),
+  aboutStats: z.array(z.object({ label: str(60), value: str(60) })).max(10),
+  privacyPolicy: str(20000),
+  termsAndConditions: str(20000),
+});
+
+const heroSchema = z.object({
+  eyebrow: str(120),
+  headline: str(240),
+  subheadline: str(500),
+  primaryCtaLabel: str(80),
+  primaryCtaLink: optionalUrl,
+  secondaryCtaLabel: str(80),
+  secondaryCtaLink: optionalUrl,
+  image: optionalAsset,
+  alignment: z.enum(["left", "center"]),
+});
+
+const homepageSectionsSchema = z.array(
+  z.object({
+    id: z.enum([
+      "hero",
+      "services",
+      "featured-vehicles",
+      "why-choose-us",
+      "about-preview",
+      "testimonials",
+      "gallery-preview",
+      "contact",
+    ]),
+    label: str(80).min(1),
+    visible: z.boolean(),
+    order: z.number(),
+  })
+).max(20);
+
+const whyChooseUsSchema = z.array(
+  z.object({
+    id: str(80).min(1),
+    title: str(120).min(1),
+    description: str(500),
+    icon: z.enum(["shield", "clock", "sparkles", "car", "award", "compass"]),
+    order: z.number(),
+  })
+).max(20);
+
+const navigationSchema = z.array(
+  z.object({
+    id: str(80).min(1),
+    label: str(80).min(1),
+    href: optionalUrl,
+    location: z.enum(["header", "footer"]),
+    visible: z.boolean(),
+    order: z.number(),
+  })
+).max(40);
+
+const faqsSchema = z.array(
+  z.object({
+    id: str(80).min(1),
+    service: z.enum(["rent-a-car", "tourism", "wedding-and-events", "general"]),
+    question: str(300).min(1),
+    answer: str(2000).min(1),
+    order: z.number(),
+    visible: z.boolean(),
+  })
+).max(60);
+
+const seoSchema = z.array(
+  z.object({
+    path: z.string().trim().startsWith("/").max(160),
+    title: str(200),
+    description: str(400),
+    canonicalUrl: optionalUrl,
+    ogImage: optionalAsset,
+    indexable: z.boolean(),
+  })
+).max(80);
 
 const vehiclesSchema = z.array(
   z.object({
@@ -217,18 +329,28 @@ async function hydrateFromSqlTables(db: Database) {
   return db;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await getAdminSession();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: ADMIN_RESPONSE_HEADERS });
+  }
+  const limit = checkRateLimit("admin_data_get", `${clientIp(request)}|${session.userId}`, {
+    limit: 120,
+    windowMs: 60 * 1000,
+  });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please slow down." },
+      { status: 429, headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(limit) } }
+    );
   }
   const db = await hydrateFromSqlTables(await readDb());
   const { users: _users, ...safeDb } = db;
   void _users;
-  return NextResponse.json({
-    session,
-    data: safeDb,
-  });
+  return NextResponse.json(
+    { session, data: safeDb },
+    { headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(limit) } }
+  );
 }
 
 type AllowedSection =
@@ -240,11 +362,37 @@ type AllowedSection =
 export async function PATCH(request: Request) {
   const session = await getAdminSession();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: ADMIN_RESPONSE_HEADERS });
+  }
+
+  const limit = checkRateLimit("admin_data_patch", `${clientIp(request)}|${session.userId}`, {
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many save requests. Please wait a moment." },
+      { status: 429, headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(limit) } }
+    );
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_ADMIN_JSON_BYTES) {
+    return NextResponse.json(
+      { error: "Payload too large." },
+      { status: 413, headers: ADMIN_RESPONSE_HEADERS }
+    );
   }
 
   try {
-    const body = (await request.json()) as {
+    const rawText = await request.text();
+    if (Buffer.byteLength(rawText, "utf8") > MAX_ADMIN_JSON_BYTES) {
+      return NextResponse.json(
+        { error: "Payload too large." },
+        { status: 413, headers: ADMIN_RESPONSE_HEADERS }
+      );
+    }
+    const body = JSON.parse(rawText) as {
       section: AllowedSection;
       value: unknown;
       summary?: string;
@@ -269,67 +417,40 @@ export async function PATCH(request: Request) {
     ];
 
     if (!allowed.includes(body.section)) {
-      return NextResponse.json({ error: "Invalid section key." }, { status: 400 });
+      return NextResponse.json({ error: "Invalid section key." }, { status: 400, headers: ADMIN_RESPONSE_HEADERS });
     }
 
-    let value = body.value;
-    if (body.section === "vehicles") {
-      const parsed = vehiclesSchema.safeParse(value);
-      if (!parsed.success) {
-        const i = parsed.error.issues[0];
-        return NextResponse.json({ error: `vehicles.${i.path.join(".")}: ${i.message}` }, { status: 400 });
-      }
-      value = parsed.data;
-    } else if (body.section === "gallery") {
-      const parsed = gallerySchema.safeParse(value);
-      if (!parsed.success) {
-        const i = parsed.error.issues[0];
-        return NextResponse.json({ error: `gallery.${i.path.join(".")}: ${i.message}` }, { status: 400 });
-      }
-      value = parsed.data;
-    } else if (body.section === "services") {
-      const parsed = servicesSchema.safeParse(value);
-      if (!parsed.success) {
-        const i = parsed.error.issues[0];
-        return NextResponse.json({ error: `services.${i.path.join(".")}: ${i.message}` }, { status: 400 });
-      }
-      value = parsed.data;
-    } else if (body.section === "destinations") {
-      const parsed = destinationsSchema.safeParse(value);
-      if (!parsed.success) {
-        const i = parsed.error.issues[0];
-        return NextResponse.json({ error: `destinations.${i.path.join(".")}: ${i.message}` }, { status: 400 });
-      }
-      value = parsed.data;
-    } else if (body.section === "tourismCards") {
-      const parsed = tourismCardsSchema.safeParse(value);
-      if (!parsed.success) {
-        const i = parsed.error.issues[0];
-        return NextResponse.json({ error: `tourismCards.${i.path.join(".")}: ${i.message}` }, { status: 400 });
-      }
-      value = parsed.data;
-    } else if (body.section === "exploreSection") {
-      const parsed = exploreSectionSchema.safeParse(value);
-      if (!parsed.success) {
-        const i = parsed.error.issues[0];
-        return NextResponse.json({ error: `exploreSection.${i.path.join(".")}: ${i.message}` }, { status: 400 });
-      }
-      value = parsed.data;
-    } else if (body.section === "aboutSection") {
-      const parsed = aboutSectionSchema.safeParse(value);
-      if (!parsed.success) {
-        const i = parsed.error.issues[0];
-        return NextResponse.json({ error: `aboutSection.${i.path.join(".")}: ${i.message}` }, { status: 400 });
-      }
-      value = parsed.data;
-    } else if (body.section === "testimonials") {
-      const parsed = testimonialsSchema.safeParse(value);
-      if (!parsed.success) {
-        const i = parsed.error.issues[0];
-        return NextResponse.json({ error: `testimonials.${i.path.join(".")}: ${i.message}` }, { status: 400 });
-      }
-      value = parsed.data;
+    const schemaMap: Record<string, z.ZodTypeAny> = {
+      settings: settingsSchema,
+      hero: heroSchema,
+      homepageSections: homepageSectionsSchema,
+      whyChooseUs: whyChooseUsSchema,
+      navigation: navigationSchema,
+      faqs: faqsSchema,
+      seo: seoSchema,
+      vehicles: vehiclesSchema,
+      gallery: gallerySchema,
+      services: servicesSchema,
+      destinations: destinationsSchema,
+      tourismCards: tourismCardsSchema,
+      exploreSection: exploreSectionSchema,
+      aboutSection: aboutSectionSchema,
+      testimonials: testimonialsSchema,
+    };
+
+    const sectionSchema = schemaMap[body.section];
+    if (!sectionSchema) {
+      return NextResponse.json({ error: "Unsupported section." }, { status: 400, headers: ADMIN_RESPONSE_HEADERS });
     }
+    const parsed = sectionSchema.safeParse(body.value);
+    if (!parsed.success) {
+      const i = parsed.error.issues[0];
+      return NextResponse.json(
+        { error: `${body.section}.${i.path.join(".")}: ${i.message}` },
+        { status: 400, headers: ADMIN_RESPONSE_HEADERS }
+      );
+    }
+    const value = parsed.data;
 
     const db = await hydrateFromSqlTables(await readDb());
     const beforeMedia = collectMediaNames(db);
@@ -441,11 +562,15 @@ export async function PATCH(request: Request) {
 
     const { users: _users, ...safeDb } = db;
     void _users;
-    return NextResponse.json({ ok: true, data: safeDb });
-  } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Failed to save changes." },
-      { status: 400 }
+      { ok: true, data: safeDb },
+      { headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(limit) } }
+    );
+  } catch (e) {
+    console.error("Admin PATCH /api/admin/data error:", e);
+    return NextResponse.json(
+      { error: "Failed to save changes." },
+      { status: 400, headers: ADMIN_RESPONSE_HEADERS }
     );
   }
 }

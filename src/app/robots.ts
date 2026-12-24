@@ -7,9 +7,11 @@ const SITE_URL = "https://www.gatoursandrentacar.com";
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const db = await readDbCached();
-  const disallow = db.settings.robotsDisallowPaths?.length
-    ? db.settings.robotsDisallowPaths
-    : ["/admin", "/api/"];
+  // Never advertise the admin URL in robots.txt — keep only generic API paths disallowed
+  const configured = (db.settings.robotsDisallowPaths || []).filter(
+    (p) => !/^\/admin\b/i.test(p)
+  );
+  const disallow = configured.length ? configured : ["/api/"];
 
   return {
     rules: [

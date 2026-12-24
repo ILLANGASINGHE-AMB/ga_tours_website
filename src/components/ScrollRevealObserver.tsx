@@ -26,8 +26,8 @@ export function ScrollRevealObserver() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Skip Admin CMS completely
-    if (pathname?.startsWith("/admin")) return;
+    // Skip Admin CMS completely (works for both /admin and hidden secret admin URLs)
+    if (pathname?.startsWith("/admin") || document.querySelector(".admin-root")) return;
 
     const prefersReduced =
       typeof window !== "undefined" &&

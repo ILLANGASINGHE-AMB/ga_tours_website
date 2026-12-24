@@ -108,7 +108,7 @@ export function createSeedDatabase(): Database {
       instagramUrl: "https://instagram.com",
       tiktokUrl: "https://tiktok.com",
       searchConsoleVerification: "",
-      robotsDisallowPaths: ["/admin", "/api/"],
+      robotsDisallowPaths: ["/api/"],
       aboutHeadline: "Trusted car rental, private tours & wedding vehicle hire across Sri Lanka.",
       aboutStory:
         "GA Tours and Rent a Car is a customer-first mobility and tourism operator based in Ambalangoda and Galle, delivering dependable car rental Sri Lanka, private driver tourism services, airport pickup and drop-off, and luxury wedding car hire islandwide. Every vehicle in our fleet is thoroughly inspected, professionally detailed, and prepared for comfort before every journey.\n\nWhether you need an affordable self-drive Suzuki Wagon R for daily or monthly car rental, a spacious Toyota HiAce van rental for family holidays and customized tour packages from Colombo or CMB Airport to Ella, Kandy, and Sigiriya, or a chauffeur-driven Mercedes-Benz sedan or Toyota Prado for bridal arrivals, VIP travel, and corporate event transportation, our team delivers punctual service, transparent pricing, and fast WhatsApp booking.",

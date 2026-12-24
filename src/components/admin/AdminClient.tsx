@@ -102,6 +102,39 @@ export function AdminClient() {
     loadAdmin();
   }, []);
 
+  // Automatically sign out after 30 minutes of admin inactivity
+  useEffect(() => {
+    if (!authed) return;
+    const IDLE_MS = 30 * 60 * 1000;
+    let timer = window.setTimeout(() => {
+      void fetch("/api/admin/auth", { method: "DELETE" }).finally(() => {
+        setAuthed(false);
+        setData(null);
+        setPassword("");
+        notify("info", "Signed out after 30 minutes of inactivity.");
+      });
+    }, IDLE_MS);
+
+    const reset = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        void fetch("/api/admin/auth", { method: "DELETE" }).finally(() => {
+          setAuthed(false);
+          setData(null);
+          setPassword("");
+          notify("info", "Signed out after 30 minutes of inactivity.");
+        });
+      }, IDLE_MS);
+    };
+
+    const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "scroll"];
+    events.forEach((ev) => window.addEventListener(ev, reset, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, reset));
+    };
+  }, [authed, notify]);
+
   // Phones: slide the top bar away while scrolling down (the page header then moves to the top edge)
   useEffect(() => {
     let last = window.scrollY;
@@ -167,7 +200,7 @@ export function AdminClient() {
 
   if (!authed || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-ink px-4 py-12">
+      <div className="admin-root min-h-screen flex items-center justify-center bg-ink px-4 py-12">
         <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
           <div className="mb-6">
             <img
@@ -205,6 +238,7 @@ export function AdminClient() {
               <input
                 required
                 type="email"
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-sm outline-none focus:border-forest focus:bg-white"
@@ -217,6 +251,7 @@ export function AdminClient() {
               <input
                 required
                 type="password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter admin password"

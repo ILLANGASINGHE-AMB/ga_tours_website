@@ -10,3 +10,4 @@ New incremental SQL changes are kept here as separate, idempotent migration file
 4. `20261224_04_hero_stats.sql` — updates the homepage hero status bar stats (`5+`, `4.9/5`, `500+`, `10+`).
 5. `20261224_05_contact_details.sql` — updates live WhatsApp, phone, Facebook, Gmail, and address in `public.site_data` and `public.services`.
 6. `20261224_06_feedbacks.sql` — creates & seeds `public.feedbacks` (`name`, `email`, `feedback`, `rating`, moderation status, RLS locked to `service_role`).
+7. `20261224_07_security_hardening.sql` — revokes `PUBLIC`/`anon`/`authenticated` grants across all tables, forces RLS with explicit deny-all policies, locks `set_updated_at()` `search_path`, adds strict `CHECK` constraints, protects the `media` storage bucket from anonymous writes/deletes, and creates dedicated `rate_limits` and `security_audit_logs` tables.

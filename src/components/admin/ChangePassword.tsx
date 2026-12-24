@@ -22,7 +22,10 @@ export function ChangePasswordButton() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (next.length < 10) return notify("error", "Use at least 10 characters for the new password.");
+    if (next.length < 12) return notify("error", "Use at least 12 characters for the new password.");
+    if (!/[a-z]/.test(next) || !/[A-Z]/.test(next) || !/[0-9]/.test(next) || !/[^a-zA-Z0-9]/.test(next)) {
+      return notify("error", "Include uppercase, lowercase, a number, and a special character.");
+    }
     if (next !== again) return notify("error", "The two new passwords do not match.");
     setBusy(true);
     try {
@@ -62,8 +65,8 @@ export function ChangePasswordButton() {
               <input type="password" autoComplete="current-password" className={inputCls} value={current} onChange={(e) => setCurrent(e.target.value)} required />
             </div>
             <div>
-              <label className={labelCls}>New password (at least 10 characters)</label>
-              <input type="password" autoComplete="new-password" className={inputCls} value={next} onChange={(e) => setNext(e.target.value)} required minLength={10} />
+              <label className={labelCls}>New password (12+ chars, A-z, 0-9 &amp; symbol)</label>
+              <input type="password" autoComplete="new-password" className={inputCls} value={next} onChange={(e) => setNext(e.target.value)} required minLength={12} />
             </div>
             <div>
               <label className={labelCls}>New password again</label>
