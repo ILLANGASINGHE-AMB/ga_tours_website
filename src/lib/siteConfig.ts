@@ -24,7 +24,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     eyebrow: "WELCOME TO",
     wordmark: "SRI LANKA",
     footerPrefix: "Start Exploring with",
-    logo: "/images/ga-tours-logo.png",
+    logo: "/images/ga-tours-logo.webp",
     slides: [
       { src: "/images/destinations/hero/sigiriya.webp", name: "Sigiriya Rock", region: "Cultural Triangle" },
       { src: "/images/destinations/destinations/nine-arch-bridge.webp", name: "Nine Arch Bridge", region: "Ella" },
@@ -33,7 +33,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     ],
   },
   branding: {
-    logo: "/images/ga-tours-logo.png",
+    logo: "/images/ga-tours-logo.webp",
     favicon: "/images/ga-tours-logo.png",
   },
 };

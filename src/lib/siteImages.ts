@@ -42,13 +42,13 @@ const G_TOUR = IMAGE_GROUPS[4];
 const G_EVENT = IMAGE_GROUPS[5];
 const G_CONTACT = IMAGE_GROUPS[6];
 
-const VEHICLES: [slug: string, name: string][] = [
-  ["suzuki-wagon-r-01", "Suzuki Wagon R 01"],
-  ["suzuki-wagon-r-02", "Suzuki Wagon R 02"],
-  ["toyota-hiace", "Toyota HiAce"],
-  ["toyota-aqua", "Toyota Aqua"],
-  ["mercedes-benz-sedan", "Mercedes-Benz Sedan"],
-  ["toyota-prado", "Toyota Prado"],
+const VEHICLES: [slug: string, name: string, cutoutPath: string][] = [
+  ["suzuki-wagon-r-01", "Suzuki Wagon R 01", "/images/rent-a-car/suzuki-wagon-r-01-cutout.webp"],
+  ["suzuki-wagon-r-02", "Suzuki Wagon R 02", "/images/rent-a-car/suzuki-wagon-r-02-cutout.webp"],
+  ["toyota-hiace", "Toyota HiAce", "/images/tourism/toyota-hiace-cutout.webp"],
+  ["toyota-aqua", "Toyota Aqua", "/images/tourism/toyota-aqua-cutout.webp"],
+  ["mercedes-benz-sedan", "Mercedes-Benz Sedan", "/images/events/mercedes-benz-sedan-cutout.webp"],
+  ["toyota-prado", "Toyota Prado", "/images/events/toyota-prado-cutout.webp"],
 ];
 
 const TOURISM_SERVICES: [string, string][] = [
@@ -97,9 +97,9 @@ const CONTACT: [string, string][] = [
 ];
 
 export const SITE_IMAGES: SiteImageDef[] = [
-  img("headerLogo", G_LOGO, "Header logo", "/images/ga-tours-logo-header.png", "Top navigation bar on every page.", "aspect-[8/3]"),
-  img("footerLogo", G_LOGO, "Footer logo", "/images/ga-tours-logo.png", "Large logo at the bottom of every page, and in structured data for Google.", "aspect-[2/1]"),
-  img("adminLogo", G_LOGO, "Admin panel logo", "/images/ga-tours-logo.png", "Admin sign-in screen and sidebar.", "aspect-[2/1]"),
+  img("headerLogo", G_LOGO, "Header logo", "/images/ga-tours-logo-header.webp", "Top navigation bar on every page.", "aspect-[8/3]"),
+  img("footerLogo", G_LOGO, "Footer logo", "/images/ga-tours-logo.webp", "Large logo at the bottom of every page, and in structured data for Google.", "aspect-[2/1]"),
+  img("adminLogo", G_LOGO, "Admin panel logo", "/images/ga-tours-logo.webp", "Admin sign-in screen and sidebar.", "aspect-[2/1]"),
   img("shareImage", G_LOGO, "Link-sharing picture", "/images/og-preview.jpg", "Shown when the site is shared on WhatsApp, Facebook, Google… (used when the home page SEO has no picture of its own).", "aspect-video"),
 
   img("trainPoster", G_STORY, "Train poster picture", "/images/sri-lanka-train-poster.webp", "Shown while the train video loads, and for visitors who save data.", "aspect-video"),
@@ -108,8 +108,8 @@ export const SITE_IMAGES: SiteImageDef[] = [
   vid("trainVideoMobile", G_STORY, "Train video (phones)", "/videos/sri-lanka-train-aerial-mobile.mp4", "Portrait video for phones."),
   img("cloudBank", G_STORY, "Cloud texture", "/images/ga-cloud-bank.webp", "Drifting clouds over the home hero and scroll story. Use a grey/white cloud picture.", "aspect-video"),
 
-  ...VEHICLES.map(([slug, name]) =>
-    img(`cutout-${slug}`, G_CUT, name, `/images/vehicles/${slug}.png`, "Transparent-background picture used on the fleet, vehicle, rent-a-car, tourism and events pages. PNG works best.", "aspect-[16/9]")
+  ...VEHICLES.map(([slug, name, cutoutPath]) =>
+    img(`cutout-${slug}`, G_CUT, name, cutoutPath, "Transparent-background picture used on the fleet, vehicle, rent-a-car, tourism and events pages. WebP or PNG works best.", "aspect-[16/9]")
   ),
 
   img("rentWagon1", G_RENT, "Wagon R 01 photo", "/images/suzuki-wagon-r-01.jpg", "Vehicle showcase on the Rent a Car page."),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import type { GalleryCategory, GalleryItem } from "@/types/cms";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,20 @@ export function GalleryGrid({
 }) {
   const [category, setCategory] = useState<"All" | GalleryCategory>("All");
   const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
+
+  useEffect(() => {
+    if (!activeItem) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveItem(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeItem]);
 
   const visible = items.filter(
     (item) => category === "All" || item.category === category
@@ -51,7 +65,7 @@ export function GalleryGrid({
       )}
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((item) => (
+        {visible.map((item, idx) => (
           <button
             key={item.id}
             type="button"
@@ -62,6 +76,8 @@ export function GalleryGrid({
               <img
                 src={item.image}
                 alt={item.alt || item.title}
+                loading={idx < 3 ? "eager" : "lazy"}
+                decoding="async"
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
               <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink">

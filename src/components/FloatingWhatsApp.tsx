@@ -96,10 +96,12 @@ export function FloatingWhatsApp({
     >
       {/* Expands upward on click/tap for both mobile and desktop */}
       <div
+        aria-hidden={!open}
+        inert={!open}
         className={`flex flex-col items-center gap-2 transition-all duration-200 ease-out origin-bottom ${
           open
-            ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 scale-90 translate-y-2 pointer-events-none hidden"
+            ? "opacity-100 scale-100 translate-y-0 pointer-events-auto visible"
+            : "opacity-0 scale-90 translate-y-2 pointer-events-none invisible"
         }`}
       >
         {facebookUrl && (

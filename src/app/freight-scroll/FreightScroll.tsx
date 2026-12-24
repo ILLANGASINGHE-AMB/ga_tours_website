@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { preload } from "react-dom";
 import type { FreightContent } from "@/types/cms";
 import { useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./freight.module.css";
@@ -26,11 +25,11 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
   const VIDEO_HD = img("trainVideoHd");
   const VIDEO_SD = img("trainVideoSd");
   const VIDEO_MOBILE = img("trainVideoMobile");
-  preload(POSTER_SRC, { as: "image", fetchPriority: "high" });
 
   const trackRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const cloudVeilRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -50,11 +49,16 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
       return VIDEO_HD;
     };
 
-    const nextSrc = pickSource();
-    if (!clip.currentSrc.endsWith(nextSrc)) {
-      clip.src = nextSrc;
-      clip.load();
-    }
+    let videoLoaded = false;
+    const ensureVideoLoaded = () => {
+      if (videoLoaded) return;
+      videoLoaded = true;
+      const nextSrc = pickSource();
+      if (!clip.currentSrc.endsWith(nextSrc)) {
+        clip.src = nextSrc;
+        clip.load();
+      }
+    };
 
     let end = 1;
     let knee = 0.8;
@@ -97,6 +101,7 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
     let want = 0;
     let cur = 0;
     let rafId = 0;
+    let isNearViewport = false;
 
     const seek = (targetTime: number) => {
       if (clip.readyState < HTMLMediaElement.HAVE_METADATA || clip.seeking) return;
@@ -107,6 +112,31 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
           // Ignore transient InvalidStateError while media is initializing
         }
       }
+    };
+
+    const scheduleTick = () => {
+      if (!isRec && isNearViewport && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const tick = () => {
+      rafId = 0;
+      if (!isNearViewport) return;
+      want = toClip(progress()) * span();
+      if (reducedMotion.matches) {
+        cur = want;
+        seek(cur);
+        return;
+      }
+      cur += (want - cur) * 0.22;
+      if (Math.abs(want - cur) < 1 / 240) {
+        cur = want;
+        seek(cur);
+        return;
+      }
+      seek(cur);
+      rafId = requestAnimationFrame(tick);
     };
 
     const onMediaReady = () => {
@@ -125,10 +155,41 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
       clip.addEventListener("seeked", onSeeked);
     }
 
+    // Defer loading the 2.5–8.9 MB aerial video until the visitor approaches this section,
+    // and pause off-screen cloud blur animations to keep hero scrolling 60fps.
+    const loadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          ensureVideoLoaded();
+          loadObserver.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px" }
+    );
+    loadObserver.observe(track);
+
+    const activeObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((e) => e.isIntersecting);
+        isNearViewport = visible;
+        cloudVeilRef.current?.classList.toggle(styles.cloudPaused, !visible);
+        if (visible) {
+          ensureVideoLoaded();
+          scheduleTick();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: "250px 0px" }
+    );
+    activeObserver.observe(track);
+
     let recDriver: HTMLElement | null = null;
     let recAnimation: Animation | null = null;
 
     if (isRec) {
+      ensureVideoLoaded();
       recDriver = document.createElement("i");
       recDriver.style.cssText = "position:fixed;left:-9px;top:-9px;width:1px;height:1px";
       document.body.appendChild(recDriver);
@@ -152,24 +213,16 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
         return toClip(Math.min(1, p)) * span();
       };
     } else {
-      const tick = () => {
-        want = toClip(progress()) * span();
-        if (reducedMotion.matches) {
-          cur = want;
-        } else {
-          cur += (want - cur) * 0.22;
-          if (Math.abs(want - cur) < 1 / 240) cur = want;
-        }
-        seek(cur);
-        rafId = requestAnimationFrame(tick);
-      };
-      rafId = requestAnimationFrame(tick);
+      window.addEventListener("scroll", scheduleTick, { passive: true });
     }
 
     return () => {
       cancelAnimationFrame(rafId);
+      loadObserver.disconnect();
+      activeObserver.disconnect();
       resizeObserver.disconnect();
       window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", scheduleTick);
       clip.removeEventListener("loadedmetadata", onMediaReady);
       clip.removeEventListener("loadeddata", onMediaReady);
       clip.removeEventListener("seeked", onSeeked);
@@ -179,7 +232,7 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
         delete (window as RecorderWindow).__recTime;
       }
     };
-  }, []);
+  }, [VIDEO_HD, VIDEO_SD, VIDEO_MOBILE]);
 
   return (
     <div className={styles.root}>
@@ -189,11 +242,11 @@ export default function FreightScroll({ content }: { content: FreightContent }) 
             ref={videoRef}
             muted
             playsInline
-            preload="auto"
+            preload="none"
             poster={POSTER_SRC}
             aria-label="Aerial view of a train winding through misty Sri Lankan mountain forests seen through clouds"
           />
-          <div className={styles.cloudVeil} aria-hidden="true">
+          <div ref={cloudVeilRef} className={`${styles.cloudVeil} ${styles.cloudPaused}`} aria-hidden="true">
             <div className={styles.cloudDriftMid} />
             <div className={styles.cloudTopWisp} />
             <div className={styles.cloudBottomBank} />

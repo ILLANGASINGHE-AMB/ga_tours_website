@@ -48,7 +48,7 @@ export function DestinationsCatalog({
     };
   }, [active]);
 
-  // Run flying-photo shared-element transition from clicked card to hero frame
+  // Run flying-photo shared-element transition from clicked card to hero frame (GPU-composited FLIP)
   useEffect(() => {
     if (!active || !originRectRef.current || !flightRef.current || !mainPhotoRef.current) {
       return;
@@ -57,25 +57,30 @@ export function DestinationsCatalog({
     const fromRect = originRectRef.current;
     originRectRef.current = null;
 
-    const anim = flightRef.current.animate(
+    const flightEl = flightRef.current;
+    flightEl.style.top = `${targetRect.top}px`;
+    flightEl.style.left = `${targetRect.left}px`;
+    flightEl.style.width = `${targetRect.width}px`;
+    flightEl.style.height = `${targetRect.height}px`;
+
+    const dx = fromRect.left - targetRect.left;
+    const dy = fromRect.top - targetRect.top;
+    const sx = targetRect.width > 0 ? fromRect.width / targetRect.width : 1;
+    const sy = targetRect.height > 0 ? fromRect.height / targetRect.height : 1;
+
+    const anim = flightEl.animate(
       [
         {
-          top: `${fromRect.top}px`,
-          left: `${fromRect.left}px`,
-          width: `${fromRect.width}px`,
-          height: `${fromRect.height}px`,
+          transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
           borderRadius: "16px",
         },
         {
-          top: `${targetRect.top}px`,
-          left: `${targetRect.left}px`,
-          width: `${targetRect.width}px`,
-          height: `${targetRect.height}px`,
+          transform: "translate3d(0, 0, 0) scale(1, 1)",
           borderRadius: "24px",
         },
       ],
       {
-        duration: 680,
+        duration: 640,
         easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         fill: "both",
       }
@@ -87,14 +92,13 @@ export function DestinationsCatalog({
 
   // Handle Escape key and browser Back button
   useEffect(() => {
+    if (!active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && active) closeOverlay();
+      if (e.key === "Escape") closeOverlay();
     };
     const onPop = () => {
-      if (active) {
-        pushedUrlRef.current = false;
-        runClose();
-      }
+      pushedUrlRef.current = false;
+      runClose();
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("popstate", onPop);
@@ -102,7 +106,7 @@ export function DestinationsCatalog({
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("popstate", onPop);
     };
-  });
+  }, [active, closing]);
 
   useEffect(() => {
     return () => {
@@ -189,6 +193,8 @@ export function DestinationsCatalog({
                 <img
                   src={entry.image}
                   alt={entry.name}
+                  loading={idx < 4 ? "eager" : "lazy"}
+                  decoding="async"
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
               ) : (
@@ -343,6 +349,8 @@ export function DestinationsCatalog({
                             <img
                               src={item.image}
                               alt={item.name}
+                              loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                             />
                           ) : (

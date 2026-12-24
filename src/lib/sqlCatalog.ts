@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { USE_SUPABASE, supabaseHeaders, supabaseUrl } from "@/lib/backend";
 import type {
   AboutPageContent,
@@ -27,8 +28,26 @@ function isMissingTable(status: number, body: string): boolean {
   return body.includes("PGRST205") || body.includes("does not exist");
 }
 
+const SQL_TTL_MS = 10_000;
+const sqlReadCache = new Map<string, { value: unknown; expiresAt: number }>();
+
+function invalidateSqlCache(table?: string) {
+  if (!table) {
+    sqlReadCache.clear();
+    return;
+  }
+  for (const k of sqlReadCache.keys()) {
+    if (k.startsWith(`${table}:`)) sqlReadCache.delete(k);
+  }
+}
+
 async function pgSelect<T>(table: string, query: string): Promise<T[] | null> {
   if (!USE_SUPABASE) return null;
+  const cacheKey = `${table}:${query}`;
+  const cached = sqlReadCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value as T[] | null;
+  }
   try {
     const res = await fetch(`${supabaseUrl()}/rest/v1/${table}?${query}`, {
       headers: supabaseHeaders(),
@@ -40,7 +59,9 @@ async function pgSelect<T>(table: string, query: string): Promise<T[] | null> {
       console.error(`Supabase SELECT ${table} failed (${res.status}):`, txt);
       return null;
     }
-    return (await res.json()) as T[];
+    const data = (await res.json()) as T[];
+    sqlReadCache.set(cacheKey, { value: data, expiresAt: Date.now() + SQL_TTL_MS });
+    return data;
   } catch (err) {
     console.error(`Supabase SELECT ${table} error:`, err);
     return null;
@@ -53,6 +74,7 @@ async function pgSyncTable(
   rows: Record<string, unknown>[]
 ): Promise<boolean> {
   if (!USE_SUPABASE) return false;
+  invalidateSqlCache(table);
   const base = `${supabaseUrl()}/rest/v1/${table}`;
 
   // 1. Read existing PKs so deleted rows are removed cleanly
@@ -119,7 +141,7 @@ interface GalleryRow {
   sort_order: number;
 }
 
-export async function sqlListGallery(): Promise<GalleryItem[] | null> {
+export const sqlListGallery = cache(async (): Promise<GalleryItem[] | null> => {
   const rows = await pgSelect<GalleryRow>(
     "gallery_items",
     "select=*&order=sort_order.asc,created_at.desc"
@@ -136,7 +158,7 @@ export async function sqlListGallery(): Promise<GalleryItem[] | null> {
     visible: Boolean(r.visible),
     order: r.sort_order ?? 0,
   }));
-}
+});
 
 export async function sqlSyncGallery(items: GalleryItem[]): Promise<boolean> {
   const rows = items.map((g, i) => ({
@@ -178,7 +200,7 @@ interface VehicleRow {
   sort_order: number;
 }
 
-export async function sqlListVehicles(): Promise<Vehicle[] | null> {
+export const sqlListVehicles = cache(async (): Promise<Vehicle[] | null> => {
   const rows = await pgSelect<VehicleRow>(
     "vehicles",
     "select=*&order=sort_order.asc,name.asc"
@@ -217,7 +239,7 @@ export async function sqlListVehicles(): Promise<Vehicle[] | null> {
     },
     order: r.sort_order ?? 0,
   }));
-}
+});
 
 export async function sqlSyncVehicles(vehicles: Vehicle[]): Promise<boolean> {
   const rows = vehicles.map((v, i) => ({
@@ -264,7 +286,7 @@ interface ServiceRow {
   sort_order: number;
 }
 
-export async function sqlListServices(): Promise<ServiceContent[] | null> {
+export const sqlListServices = cache(async (): Promise<ServiceContent[] | null> => {
   const rows = await pgSelect<ServiceRow>(
     "services",
     "select=*&order=sort_order.asc,slug.asc"
@@ -285,7 +307,7 @@ export async function sqlListServices(): Promise<ServiceContent[] | null> {
     ctaLabel: r.cta_label || "Explore Service",
     href: r.href || `/${r.slug}`,
   }));
-}
+});
 
 export async function sqlSyncServices(services: ServiceContent[]): Promise<boolean> {
   const rows = services.map((s, i) => ({
@@ -319,7 +341,7 @@ interface DestinationRow {
   sort_order: number;
 }
 
-export async function sqlListDestinations(): Promise<DestinationEntry[] | null> {
+export const sqlListDestinations = cache(async (): Promise<DestinationEntry[] | null> => {
   const rows = await pgSelect<DestinationRow>(
     "destinations",
     "select=*&order=sort_order.asc,name.asc"
@@ -335,7 +357,7 @@ export async function sqlListDestinations(): Promise<DestinationEntry[] | null> 
     highlights: Array.isArray(r.highlights) ? r.highlights : [],
     nearby: Array.isArray(r.nearby) ? r.nearby : [],
   }));
-}
+});
 
 export async function sqlSyncDestinations(
   destinations: DestinationEntry[]
@@ -363,7 +385,7 @@ interface TourismCardRow {
   sort_order: number;
 }
 
-export async function sqlListTourismCards(): Promise<TourismCard[] | null> {
+export const sqlListTourismCards = cache(async (): Promise<TourismCard[] | null> => {
   const rows = await pgSelect<TourismCardRow>(
     "tourism_cards",
     "select=*&order=sort_order.asc,title.asc"
@@ -377,7 +399,7 @@ export async function sqlListTourismCards(): Promise<TourismCard[] | null> {
     image: r.image_url || "",
     order: r.sort_order ?? 0,
   }));
-}
+});
 
 export async function sqlSyncTourismCards(cards: TourismCard[]): Promise<boolean> {
   const rows = cards.map((c, i) => ({
@@ -402,7 +424,7 @@ interface ExploreSectionRow {
   view_all_label: string;
 }
 
-export async function sqlGetExploreSection(): Promise<ExploreSectionConfig | null> {
+export const sqlGetExploreSection = cache(async (): Promise<ExploreSectionConfig | null> => {
   const rows = await pgSelect<ExploreSectionRow>(
     "explore_section",
     "select=*&id=eq.default&limit=1"
@@ -413,12 +435,13 @@ export async function sqlGetExploreSection(): Promise<ExploreSectionConfig | nul
     heading: r.heading || "Explore Sri Lanka",
     viewAllLabel: r.view_all_label || "View All",
   };
-}
+});
 
 export async function sqlSaveExploreSection(
   config: ExploreSectionConfig
 ): Promise<boolean> {
   if (!USE_SUPABASE) return false;
+  invalidateSqlCache("explore_section");
   const base = `${supabaseUrl()}/rest/v1/explore_section`;
   const res = await fetch(`${base}?on_conflict=id`, {
     method: "POST",
@@ -454,7 +477,7 @@ interface AboutSectionRow {
   photos: AboutPhoto[];
 }
 
-export async function sqlGetAboutSection(): Promise<AboutPageContent | null> {
+export const sqlGetAboutSection = cache(async (): Promise<AboutPageContent | null> => {
   const rows = await pgSelect<AboutSectionRow>(
     "about_section",
     "select=*&id=eq.default&limit=1"
@@ -477,10 +500,11 @@ export async function sqlGetAboutSection(): Promise<AboutPageContent | null> {
     photoBack: back?.url || "",
     photoBackAlt: back?.alt || "",
   };
-}
+});
 
 export async function sqlSaveAboutSection(about: AboutPageContent): Promise<boolean> {
   if (!USE_SUPABASE) return false;
+  invalidateSqlCache("about_section");
   const photos = (about.photos ?? [
     ...(about.photoFront ? [{ url: about.photoFront, alt: about.photoFrontAlt }] : []),
     ...(about.photoBack ? [{ url: about.photoBack, alt: about.photoBackAlt }] : []),
@@ -529,7 +553,7 @@ interface FeedbackRow {
   created_at: string;
 }
 
-export async function sqlListFeedbacks(): Promise<Testimonial[] | null> {
+export const sqlListFeedbacks = cache(async (): Promise<Testimonial[] | null> => {
   const rows = await pgSelect<FeedbackRow>(
     "feedbacks",
     "select=*&order=created_at.desc"
@@ -548,10 +572,11 @@ export async function sqlListFeedbacks(): Promise<Testimonial[] | null> {
     consentGiven: Boolean(r.consent_given),
     createdAt: r.created_at || new Date().toISOString(),
   }));
-}
+});
 
 export async function sqlInsertFeedback(item: Testimonial): Promise<boolean> {
   if (!USE_SUPABASE) return false;
+  invalidateSqlCache("feedbacks");
   const base = `${supabaseUrl()}/rest/v1/feedbacks`;
   const res = await fetch(base, {
     method: "POST",

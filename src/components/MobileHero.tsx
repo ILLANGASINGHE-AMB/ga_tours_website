@@ -58,6 +58,8 @@ export function MobileHero({
               alt={`${slide.mobileTitle} — GA Tours Car Rental & Tours Sri Lanka`}
               aria-hidden={!isActive}
               className={`${styles.photo} ${isActive ? styles.photoActive : ""}`}
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
               fetchPriority={index === 0 ? "high" : "low"}
               draggable={false}
             />

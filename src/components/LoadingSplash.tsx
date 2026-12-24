@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import styles from "./LoadingSplash.module.css";
 
@@ -23,6 +23,22 @@ export function LoadingSplash({
   const [active, setActive] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [index, setIndex] = useState(0);
+  const timersRef = useRef<{
+    interval?: number;
+    fade?: number;
+    hide?: number;
+    skipHide?: number;
+  }>({});
+  const prevOverflowRef = useRef("");
+
+  const clearAllTimers = () => {
+    const t = timersRef.current;
+    if (t.interval) window.clearInterval(t.interval);
+    if (t.fade) window.clearTimeout(t.fade);
+    if (t.hide) window.clearTimeout(t.hide);
+    if (t.skipHide) window.clearTimeout(t.skipHide);
+    timersRef.current = {};
+  };
 
   useEffect(() => {
     // Only show once on initial visit to the homepage — never while browsing inner pages
@@ -40,9 +56,10 @@ export function LoadingSplash({
       return;
     }
 
-    // Preload destination photos so masked text swaps instantaneously
+    // Preload destination photos asynchronously so masked text swaps instantaneously
     SLIDES.forEach((slide) => {
       const img = new window.Image();
+      img.decoding = "async";
       img.src = slide.src;
     });
 
@@ -50,29 +67,28 @@ export function LoadingSplash({
     setLeaving(false);
     setIndex(0);
 
-    const prevOverflow = document.body.style.overflow;
+    prevOverflowRef.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const intervalId = window.setInterval(() => {
+    timersRef.current.interval = window.setInterval(() => {
       setIndex((prev) => (prev + 1 < SLIDES.length ? prev + 1 : prev));
     }, SLIDE_INTERVAL_MS);
 
-    const fadeTimer = window.setTimeout(() => {
+    timersRef.current.fade = window.setTimeout(() => {
       setLeaving(true);
       document.body.classList.add("ga-landing-reveal");
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevOverflowRef.current;
     }, DURATION_MS);
 
-    const hideTimer = window.setTimeout(() => {
+    timersRef.current.hide = window.setTimeout(() => {
       document.body.classList.remove("ga-landing-reveal");
       setActive(false);
     }, DURATION_MS + FADE_MS + 100);
 
     return () => {
-      window.clearInterval(intervalId);
-      window.clearTimeout(fadeTimer);
-      window.clearTimeout(hideTimer);
-      document.body.style.overflow = prevOverflow;
+      clearAllTimers();
+      document.body.classList.remove("ga-landing-reveal");
+      document.body.style.overflow = prevOverflowRef.current;
     };
   }, [pathname, splash]);
 
@@ -82,10 +98,12 @@ export function LoadingSplash({
   const counter = `${String(index + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}`;
 
   const handleSkip = () => {
+    if (leaving) return;
+    clearAllTimers();
     setLeaving(true);
     document.body.classList.add("ga-landing-reveal");
-    document.body.style.overflow = "";
-    window.setTimeout(() => {
+    document.body.style.overflow = prevOverflowRef.current;
+    timersRef.current.skipHide = window.setTimeout(() => {
       document.body.classList.remove("ga-landing-reveal");
       setActive(false);
     }, FADE_MS + 100);

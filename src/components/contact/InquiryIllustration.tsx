@@ -5,8 +5,6 @@ import { ILLUSTRATION_META, type IllustrationKey } from "./inquiryConfig";
 import { useSiteImage } from "@/components/SiteImagesProvider";
 import styles from "./GuidedInquiry.module.css";
 
-const ALL_KEYS = Object.keys(ILLUSTRATION_META) as IllustrationKey[];
-
 export function InquiryIllustration({
   activeKey,
   compact = false,
@@ -16,10 +14,12 @@ export function InquiryIllustration({
 }) {
   const img = useSiteImage();
   const [displayedKey, setDisplayedKey] = useState<IllustrationKey>(activeKey);
+  const [loadedKeys, setLoadedKeys] = useState<IllustrationKey[]>([activeKey]);
   const meta = ILLUSTRATION_META[displayedKey];
 
   useEffect(() => {
     setDisplayedKey(activeKey);
+    setLoadedKeys((prev) => (prev.includes(activeKey) ? prev : [...prev, activeKey]));
   }, [activeKey]);
 
   return (
@@ -29,7 +29,7 @@ export function InquiryIllustration({
     >
       <div className={styles.pedestalGlow} aria-hidden="true" />
       <div className={styles.illustrationStage}>
-        {ALL_KEYS.map((key) => {
+        {loadedKeys.map((key) => {
           const item = ILLUSTRATION_META[key];
           const isActive = key === displayedKey;
           return (
@@ -38,7 +38,7 @@ export function InquiryIllustration({
               src={img(`contact-${key}`) || item.src}
               alt={isActive ? item.alt : ""}
               aria-hidden={!isActive}
-              loading={key === "service" ? "eager" : "lazy"}
+              loading="lazy"
               decoding="async"
               className={`${styles.illustrationImg} ${
                 isActive ? styles.illustrationActive : ""

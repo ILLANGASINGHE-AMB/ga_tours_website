@@ -12,7 +12,7 @@
 
 .eyebrow {
   margin: 0 0 6px;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-public-sans, "Public Sans"), system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -22,7 +22,7 @@
 
 .heading {
   margin: 0;
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: clamp(24px, 2.6vw, 34px);
   font-weight: 800;
   line-height: 1.05;
@@ -31,7 +31,7 @@
 }
 
 .counter {
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: 18px;
   font-weight: 600;
   color: rgba(20, 21, 22, 0.4);
@@ -127,7 +127,7 @@
 }
 
 .spineNum {
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -137,7 +137,7 @@
 .spineTitle {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-public-sans, "Public Sans"), system-ui, sans-serif;
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -173,7 +173,7 @@
 }
 
 .numBadge {
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: 12px;
   font-weight: 800;
   color: #141516;
@@ -183,7 +183,7 @@
 }
 
 .serviceBadge {
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-public-sans, "Public Sans"), system-ui, sans-serif;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -197,7 +197,7 @@
 
 .title {
   margin: 0;
-  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif !important;
   font-size: clamp(22px, 2.4vw, 32px) !important;
   font-weight: 800 !important;
   line-height: 1.05;

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MapPin, ChevronRight, Heart, Minus, Plus, Compass } from "lucide-react";
-import { preload } from "react-dom";
 import type { DestinationEntry, HomeHeroContent, NavContent } from "@/types/cms";
 import type { HeroStatItem } from "@/lib/heroStats";
 import { Header } from "./Header";
@@ -68,7 +67,6 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
     () => heroData.stats.map((s, i) => ({ id: "stat-" + i, target: s.target, decimals: s.decimals, useGrouping: s.useGrouping, suffix: s.suffix, caption: s.caption })),
     [heroData.stats],
   );
-  preload(slides[0].image, { as: "image", fetchPriority: "high" });
   const entries = destinationList.map((d, id) => ({ ...d, id }));
   const [active, setActive] = useState(0);
   const [titleIndex, setTitleIndex] = useState(0);
@@ -82,7 +80,19 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
   const [closing, setClosing] = useState(false);
   const [passengers, setPassengers] = useState(1);
   const [prepared, setPrepared] = useState(false);
+  const [displayDates, setDisplayDates] = useState<{ pickup: string; ret: string }>({
+    pickup: "",
+    ret: "",
+  });
   const detail = selected === null ? null : entries[selected];
+
+  useEffect(() => {
+    const start = new Date();
+    start.setDate(start.getDate() + 1);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 5);
+    setDisplayDates({ pickup: keyOf(start), ret: keyOf(end) });
+  }, []);
 
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
@@ -104,7 +114,20 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
   const crumb = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  const wakeRef = useRef<(() => void) | null>(null);
+
   function go(index: number) {
+    const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+    if (isMobile) {
+      if (current.current === index) return;
+      queue.current = queue.current.filter(item => item !== index);
+      current.current = index;
+      last.current = performance.now();
+      setActive(index);
+      setTitleIndex(index);
+      setCaption(index);
+      return;
+    }
     if (wipe.current) { pending.current = index; return; }
     if (current.current === index) return;
     queue.current = queue.current.filter(item => item !== index);
@@ -112,6 +135,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
     current.current = index;
     setActive(index);
     setCaption(-1);
+    wakeRef.current?.();
   }
 
   function pickNextRandom(): number {
@@ -124,7 +148,9 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
 
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const mobileMedia = matchMedia("(max-width: 767px)");
     let frame = 0;
+    let mobileTimer: ReturnType<typeof setInterval> | undefined;
     let x = 0;
     let y = 0;
     let scrollDirty = true;
@@ -132,8 +158,17 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
     last.current = performance.now();
     const params = new URLSearchParams(location.search);
     root.current?.classList.toggle("ga-record", params.has("rec"));
+
+    function scheduleFrame() {
+      if (!frame) {
+        frame = requestAnimationFrame(animate);
+      }
+    }
+    wakeRef.current = scheduleFrame;
+
     function queueScroll() {
       scrollDirty = true;
+      scheduleFrame();
     }
     function applyScroll() {
       const nextSolid = scrollY > innerHeight * .3;
@@ -141,6 +176,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
         navSolid = nextSolid;
         setSolid(nextSolid);
       }
+      if (mobileMedia.matches) return;
       const distance = reduced.matches ? 0 : Math.min(scrollY, innerHeight);
       hero.current?.style.setProperty("--scroll", distance + "px");
       hero.current?.style.setProperty("--progress", String(distance/innerHeight));
@@ -150,80 +186,132 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
       x = event.clientX/innerWidth-.5;
       y = event.clientY/innerHeight-.5;
       if (!cursor.current) return;
+      const target = event.target as Element | null;
+      const inCinematic = Boolean(target?.closest(".ga-cinematic"));
+      if (!inCinematic) {
+        cursor.current.classList.remove("is-visible", "is-hover", "is-pressed");
+        return;
+      }
       cursor.current.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0)`;
       cursor.current.classList.add("is-visible");
-      cursor.current.classList.toggle("is-hover", !!(event.target as Element).closest("a,button"));
+      cursor.current.classList.toggle("is-hover", Boolean(target?.closest("a,button")));
     }
-    const press = () => cursor.current?.classList.add("is-pressed");
+    const press = (event: PointerEvent) => {
+      if ((event.target as Element | null)?.closest(".ga-cinematic")) {
+        cursor.current?.classList.add("is-pressed");
+      }
+    };
     const release = () => cursor.current?.classList.remove("is-pressed");
     const leave = () => cursor.current?.classList.remove("is-visible","is-pressed");
+
+    function syncMobileTimer() {
+      if (mobileTimer) {
+        clearInterval(mobileTimer);
+        mobileTimer = undefined;
+      }
+      if (mobileMedia.matches && !reduced.matches && slides.length > 1) {
+        mobileTimer = setInterval(() => {
+          if (document.hidden || panel.current || scrollY > innerHeight * 0.9) return;
+          const next = pickNextRandom();
+          current.current = next;
+          last.current = performance.now();
+          setActive(next);
+          setTitleIndex(next);
+          setCaption(next);
+        }, 5200);
+      }
+    }
+
     function animate(now: number) {
+      frame = 0;
       if (scrollDirty) {
         scrollDirty = false;
         applyScroll();
       }
+      if (mobileMedia.matches) return;
       const job = wipe.current;
       if (job) {
         const t = reduced.matches ? 1 : Math.min(1, Math.max(0, (now-job.start)/1250));
         const p = ease(t);
-        const incoming = layers.current[job.to]!;
-        const outgoing = layers.current[job.from]!;
-        incoming.style.maskImage = `linear-gradient(to left,#000 ${p*135-35}%,#0009 ${p*135-17.5}%,transparent ${p*135}%)`;
-        if (!job.started) {
-          incoming.style.visibility = "visible";
-          incoming.style.zIndex = "2";
-          outgoing.style.zIndex = "1";
-          job.started = true;
+        const incoming = layers.current[job.to];
+        const outgoing = layers.current[job.from];
+        if (incoming && outgoing) {
+          incoming.style.maskImage = `linear-gradient(to left,#000 ${p*135-35}%,#0009 ${p*135-17.5}%,transparent ${p*135}%)`;
+          if (!job.started) {
+            incoming.style.visibility = "visible";
+            incoming.style.zIndex = "2";
+            outgoing.style.zIndex = "1";
+            job.started = true;
+          }
+          const incomingPhoto = photos.current[job.to];
+          const outgoingPhoto = photos.current[job.from];
+          if (incomingPhoto) incomingPhoto.style.transform = `translate3d(${2*(1-p)}%,0,0) scale(${1.12-.08*p})`;
+          if (outgoingPhoto) outgoingPhoto.style.transform = `translate3d(${-2*p}%,0,0) scale(${1.04+.05*p})`;
+          if (mist.current) {
+            mist.current.style.transform = `translate3d(calc(${117.5 - 135 * p}vw - 50%),0,0)`;
+            mist.current.style.opacity = String(.95*Math.sin(Math.PI*t));
+          }
+          if (t >= .52 && !job.captionShown) {
+            job.captionShown = true;
+            setTitleIndex(job.to);
+            setCaption(job.to);
+          }
+          if (t === 1) {
+            outgoing.style.visibility = "hidden";
+            last.current = job.start;
+            wipe.current = null;
+            const next = pending.current;
+            pending.current = null;
+            if (next !== null) go(next);
+          }
         }
-        photos.current[job.to]!.style.transform = `translateX(${2*(1-p)}%) scale(${1.12-.08*p})`;
-        photos.current[job.from]!.style.transform = `translateX(${-2*p}%) scale(${1.04+.05*p})`;
-        if (mist.current) {
-          mist.current.style.left = (117.5-135*p) + "%";
-          mist.current.style.opacity = String(.95*Math.sin(Math.PI*t));
-        }
-        if (t >= .52 && !job.captionShown) {
-          job.captionShown = true;
-          setTitleIndex(job.to);
-          setCaption(job.to);
-        }
-        if (t === 1) {
-          outgoing.style.visibility = "hidden";
-          last.current = job.start;
-          wipe.current = null;
-          const next = pending.current;
-          pending.current = null;
-          if (next !== null) go(next);
-        }
+        scheduleFrame();
       } else if (!reduced.matches && !document.hidden && !panel.current && scrollY < innerHeight*.86) {
         const age = (now-last.current)/1000;
         const picture = photos.current[current.current];
-        if (picture) picture.style.transform = `translate(${x*1.2}%,${y}%) scale(${1.04+.0035*Math.min(age,12)})`;
+        if (picture) picture.style.transform = `translate3d(${x*1.2}%,${y}%,0) scale(${1.04+.0035*Math.min(age,12)})`;
         if (age >= 5.2 && slides.length > 1) go(pickNextRandom());
+        scheduleFrame();
       }
-      frame = requestAnimationFrame(animate);
     }
-    frame = requestAnimationFrame(animate);
+
+    const onVisibilityOrMode = () => {
+      syncMobileTimer();
+      if (!document.hidden && !mobileMedia.matches) {
+        last.current = performance.now();
+        scheduleFrame();
+      }
+    };
+
+    syncMobileTimer();
+    scheduleFrame();
     window.addEventListener("scroll", queueScroll, { passive:true });
     window.addEventListener("resize", queueScroll);
-    reduced.addEventListener("change", queueScroll);
+    reduced.addEventListener("change", onVisibilityOrMode);
+    mobileMedia.addEventListener("change", onVisibilityOrMode);
+    document.addEventListener("visibilitychange", onVisibilityOrMode);
     window.addEventListener("pointermove",move);
     window.addEventListener("pointerdown",press);
     window.addEventListener("pointerup",release);
     window.addEventListener("pointercancel",leave);
     document.documentElement.addEventListener("pointerleave",leave);
     return () => {
+      wakeRef.current = null;
       cancelAnimationFrame(frame);
+      if (mobileTimer) clearInterval(mobileTimer);
       clearTimeout(timer.current);
       window.removeEventListener("scroll", queueScroll);
       window.removeEventListener("resize", queueScroll);
-      reduced.removeEventListener("change", queueScroll);
+      reduced.removeEventListener("change", onVisibilityOrMode);
+      mobileMedia.removeEventListener("change", onVisibilityOrMode);
+      document.removeEventListener("visibilitychange", onVisibilityOrMode);
       window.removeEventListener("pointermove",move);
       window.removeEventListener("pointerdown",press);
       window.removeEventListener("pointerup",release);
       window.removeEventListener("pointercancel",leave);
       document.documentElement.removeEventListener("pointerleave",leave);
     };
-  }, []);
+  }, [slides.length]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(items => {
@@ -248,13 +336,34 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
 
   useEffect(() => {
     if (selected === null || !origin.current || !flight.current || !mainPhoto.current) return;
-    const position = (rect: DOMRect, radius: string) => ({
-      top:rect.top+"px", left:rect.left+"px", width:rect.width+"px", height:rect.height+"px", borderRadius:radius,
-    });
-    const animation = flight.current.animate([
-      position(origin.current,"12px"), position(mainPhoto.current.getBoundingClientRect(),"10px"),
-    ], { duration:900, easing:"cubic-bezier(.65,0,.35,1)", fill:"both" });
+    const fromRect = origin.current;
+    const toRect = mainPhoto.current.getBoundingClientRect();
     origin.current = null;
+
+    const flightEl = flight.current;
+    flightEl.style.top = `${toRect.top}px`;
+    flightEl.style.left = `${toRect.left}px`;
+    flightEl.style.width = `${toRect.width}px`;
+    flightEl.style.height = `${toRect.height}px`;
+
+    const dx = fromRect.left - toRect.left;
+    const dy = fromRect.top - toRect.top;
+    const sx = toRect.width > 0 ? fromRect.width / toRect.width : 1;
+    const sy = toRect.height > 0 ? fromRect.height / toRect.height : 1;
+
+    const animation = flightEl.animate(
+      [
+        {
+          transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+          borderRadius: "12px",
+        },
+        {
+          transform: "translate3d(0, 0, 0) scale(1, 1)",
+          borderRadius: "10px",
+        },
+      ],
+      { duration: 780, easing: "cubic-bezier(.65,0,.35,1)", fill: "both" }
+    );
     animation.onfinish = () => setFlying(false);
     return () => animation.cancel();
   }, [selected]);
@@ -288,10 +397,8 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
       });
     }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 550);
   }
-  const displayPickup = "2026-12-22";
-  const defaultReturn = dateOf(displayPickup);
-  defaultReturn.setDate(defaultReturn.getDate()+5);
-  const displayReturn = keyOf(defaultReturn);
+  const displayPickup = displayDates.pickup;
+  const displayReturn = displayDates.ret;
 
   function heart(id: number) {
     return <button type="button" className="ga-heart" aria-label={"Save " + entries[id].name}
@@ -343,9 +450,9 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
         <div className="ga-cinema">
           <div className="ga-slides">{slides.map((slide,index) =>
             <div key={index} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
-              <img className="ga-slide-ambient" src={slide.image} alt={`${slide.mobileTitle || slide.title} backdrop`} aria-hidden="true" />
+              <img className="ga-slide-ambient" src={slide.image} alt={`${slide.mobileTitle || slide.title} backdrop`} aria-hidden="true" loading="lazy" decoding="async" />
               <img className="ga-slide-photo" src={slide.image} alt={`${slide.mobileTitle || slide.title} — GA Tours Car Rental, Tours & Vehicle Hire Sri Lanka`} style={{objectPosition:"center "+slide.position}}
-                ref={node => { photos.current[index] = node; }} fetchPriority={index === 0 ? "high" : "low"} />
+                ref={node => { photos.current[index] = node; }} loading={index === 0 ? "eager" : "lazy"} decoding="async" fetchPriority={index === 0 ? "high" : "low"} />
               <div className="ga-tint" />
             </div>)}</div>
           <div className="ga-hero-titles">{slides.map((slide,index) => {

@@ -44,7 +44,7 @@
 
 .brandEyebrow {
   margin: 0;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-public-sans, "Public Sans"), system-ui, sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.34em;
@@ -85,7 +85,7 @@
 
 .backdropTitle {
   margin: 0;
-  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif !important;
   font-weight: 800 !important;
   font-size: clamp(68px, 15.5vw, 212px) !important;
   line-height: 0.9 !important;
@@ -281,14 +281,14 @@
 }
 
 .priceTag {
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: 17px;
   font-weight: 800;
   color: #1e1c1a;
 }
 
 .priceUnit {
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-public-sans, "Public Sans"), system-ui, sans-serif;
   font-size: 12.5px;
   font-weight: 500;
   color: #776f66;
@@ -396,7 +396,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -520,7 +520,7 @@
 
 .statValue {
   display: block;
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: clamp(28px, 3.2vw, 44px);
   font-weight: 800;
   line-height: 1;
@@ -557,7 +557,7 @@
 
 .sectionDisplay {
   margin: 0;
-  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif !important;
   font-weight: 800 !important;
   font-size: clamp(32px, 4.4vw, 56px) !important;
   line-height: 0.98 !important;
@@ -622,7 +622,7 @@
 
 .catalogueTitle {
   margin: 0;
-  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif !important;
   font-size: clamp(22px, 2vw, 28px) !important;
   font-weight: 800 !important;
   text-transform: uppercase;
@@ -630,7 +630,7 @@
 }
 
 .catalogueRate {
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: 18px;
   font-weight: 800;
   color: #1e1c1a;
@@ -781,7 +781,7 @@
 
 .storyHeading {
   margin: 0;
-  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif !important;
   font-weight: 800 !important;
   font-size: clamp(26px, 3vw, 38px) !important;
   line-height: 1.04 !important;
@@ -937,7 +937,7 @@
 }
 
 .sliderDays {
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: 20px;
   font-weight: 800;
   color: #1e1c1a;
@@ -973,7 +973,7 @@
 }
 
 .totalAmount {
-  font-family: "Exo 2", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif;
   font-size: clamp(28px, 3vw, 38px);
   font-weight: 800;
   line-height: 1.05;
@@ -1057,7 +1057,7 @@
 
 .resQuestion {
   margin: 0;
-  font-family: "Exo 2", system-ui, sans-serif !important;
+  font-family: var(--font-exo-2, "Exo 2"), system-ui, sans-serif !important;
   font-size: clamp(22px, 2.3vw, 30px) !important;
   font-weight: 800 !important;
   line-height: 1.12 !important;

@@ -4,7 +4,7 @@
   background: #f8f5f0;
   color: #34312d;
   border-top: 1px solid #ddd6ce;
-  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-family: var(--font-urbanist, "Urbanist"), "Poppins", system-ui, sans-serif;
 }
 
 .inner {
@@ -32,7 +32,7 @@
 
 .letsGo {
   margin: 0;
-  font-family: "Exo 2", "Urbanist", "Poppins", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), var(--font-urbanist, "Urbanist"), "Poppins", system-ui, sans-serif;
   font-size: clamp(38px, 5.2vw, 72px);
   font-weight: 800;
   line-height: 0.96;
@@ -222,6 +222,7 @@
 .logoVisible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  will-change: auto;
 }
 
 .logoLink {
@@ -296,7 +297,7 @@
   border: none;
   background: transparent;
   padding: 4px 0;
-  font: 600 13px / 1 "Urbanist", "Poppins", system-ui, sans-serif;
+  font: 600 13px / 1 var(--font-urbanist, "Urbanist"), "Poppins", system-ui, sans-serif;
   color: #34312d;
   cursor: pointer;
 }

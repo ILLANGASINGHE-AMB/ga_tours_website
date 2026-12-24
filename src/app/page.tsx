@@ -119,7 +119,7 @@ export default async function HomePage() {
       case "gallery-preview":
         return content.moments.length < 1 ? null : <MomentsGallery key={id} collections={content.moments} heading={content.home.momentsHeading} subheading={content.home.momentsSubheading} />;
       case "contact":
-        return <GuidedInquiry key={id} vehicles={vehicles} whatsappNumber={settings.whatsappDefault} />;
+        return <GuidedInquiry key={id} vehicles={vehicles} whatsappNumber={settings.whatsappDefault} headingAs="h2" />;
       default:
         return null;
     }

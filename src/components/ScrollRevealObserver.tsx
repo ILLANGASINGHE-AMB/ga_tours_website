@@ -43,6 +43,7 @@ export function ScrollRevealObserver() {
           if (!entry.isIntersecting) return;
           const target = entry.target as HTMLElement;
           target.classList.add("ga-in-view");
+          observedElements.delete(target);
           io.unobserve(target);
         });
       },
@@ -122,9 +123,11 @@ export function ScrollRevealObserver() {
       });
     };
 
+    let scanRaf = 0;
     const scan = () => {
+      scanRaf = 0;
       const main = document.querySelector("main") || document.body;
-      const sections = Array.from(main.querySelectorAll("section"));
+      const sections = Array.from(main.querySelectorAll("section:not([data-ga-reveal-init='1'])"));
 
       sections.forEach((section, index) => {
         const hasHeroChild = Boolean(
@@ -141,32 +144,61 @@ export function ScrollRevealObserver() {
       }
     };
 
+    const scheduleScan = () => {
+      if (!scanRaf) {
+        scanRaf = requestAnimationFrame(scan);
+      }
+    };
+
     // Initial pass + delayed pass for streamed Next.js dynamic routes
     scan();
-    const t1 = window.setTimeout(scan, 80);
-    const t2 = window.setTimeout(scan, 300);
+    const t1 = window.setTimeout(scheduleScan, 120);
+    const t2 = window.setTimeout(scheduleScan, 360);
 
-    // Watch DOM changes so client-side navigation into force-dynamic service pages always gets registered
+    // Watch DOM changes via rAF debounce so rapid updates never cause layout thrashing
     const targetRoot = document.querySelector("main") || document.body;
-    const mo = new MutationObserver(() => scan());
+    const mo = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.addedNodes.length > 0) {
+          scheduleScan();
+          break;
+        }
+      }
+    });
     mo.observe(targetRoot, { childList: true, subtree: true });
 
-    // Safety fallback on scroll so nothing ever stays invisible
-    const onScrollFallback = () => {
+    // Throttled safety fallback on scroll so nothing ever stays invisible
+    let scrollRaf = 0;
+    const runScrollFallback = () => {
+      scrollRaf = 0;
+      if (observedElements.size === 0) return;
       const vh = window.innerHeight || 800;
       observedElements.forEach((el) => {
-        if (el.classList.contains("ga-in-view")) return;
+        if (el.classList.contains("ga-in-view")) {
+          observedElements.delete(el);
+          return;
+        }
         const rect = el.getBoundingClientRect();
         if (rect.top < vh + 40 || rect.bottom < vh) {
           el.classList.add("ga-in-view");
+          observedElements.delete(el);
           io.unobserve(el);
         }
       });
     };
 
+    const onScrollFallback = () => {
+      if (observedElements.size === 0) return;
+      if (!scrollRaf) {
+        scrollRaf = requestAnimationFrame(runScrollFallback);
+      }
+    };
+
     window.addEventListener("scroll", onScrollFallback, { passive: true });
 
     return () => {
+      cancelAnimationFrame(scanRaf);
+      cancelAnimationFrame(scrollRaf);
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       mo.disconnect();

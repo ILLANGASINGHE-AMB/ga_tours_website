@@ -412,6 +412,8 @@ export function RentACarExperience({
                   src={cutoutMap[activeVehicle.id]}
                   alt={`${activeVehicle.name} in ${activeVehicle.specs.color}`}
                   className={styles.vehicleImg}
+                  fetchPriority="high"
+                  decoding="async"
                   draggable={false}
                 />
               </div>

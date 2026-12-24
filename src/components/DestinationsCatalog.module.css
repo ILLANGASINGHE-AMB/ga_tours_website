@@ -84,6 +84,8 @@
   border-radius: 1rem;
   box-shadow: 0 24px 54px rgba(29, 26, 28, 0.25);
   pointer-events: none;
+  transform-origin: top left;
+  will-change: transform;
 }
 
 .flight img {

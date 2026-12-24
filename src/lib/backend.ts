@@ -43,6 +43,14 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 const memory = new Map<string, unknown>();
 
+const KV_TTL_MS = 10_000;
+const kvCache = new Map<string, { value: unknown; expiresAt: number }>();
+
+export function invalidateKvCache(key?: string) {
+  if (key) kvCache.delete(key);
+  else kvCache.clear();
+}
+
 function fileGet<T>(key: string): T | null {
   if (key === MAIN_KEY) {
     if (!fs.existsSync(DB_PATH)) return null;
@@ -64,7 +72,14 @@ function fileSet(key: string, value: unknown) {
 
 /* ---------- Public API ---------- */
 
-export async function kvGet<T>(key: string): Promise<T | null> {
+export async function kvGet<T>(key: string, opts?: { fresh?: boolean }): Promise<T | null> {
+  if (!opts?.fresh && key === MAIN_KEY) {
+    const cached = kvCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) {
+      return structuredClone(cached.value) as T;
+    }
+  }
+  let result: T | null = null;
   if (USE_SUPABASE) {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/${TABLE}?key=eq.${encodeURIComponent(key)}&select=value`,
@@ -72,10 +87,16 @@ export async function kvGet<T>(key: string): Promise<T | null> {
     );
     if (!res.ok) throw new Error(`Database read failed (${res.status}).`);
     const rows = (await res.json()) as { value: T }[];
-    return rows[0]?.value ?? null;
+    result = rows[0]?.value ?? null;
+  } else if (IS_SERVERLESS) {
+    result = (memory.get(key) as T | undefined) ?? null;
+  } else {
+    result = fileGet<T>(key);
   }
-  if (IS_SERVERLESS) return (memory.get(key) as T | undefined) ?? null;
-  return fileGet<T>(key);
+  if (key === MAIN_KEY && result !== null) {
+    kvCache.set(key, { value: structuredClone(result), expiresAt: Date.now() + KV_TTL_MS });
+  }
+  return result;
 }
 
 async function supabaseWrite(key: string, value: unknown, ifMissing: boolean) {
@@ -92,6 +113,7 @@ async function supabaseWrite(key: string, value: unknown, ifMissing: boolean) {
 }
 
 export async function kvSet(key: string, value: unknown): Promise<void> {
+  invalidateKvCache(key);
   if (USE_SUPABASE) return supabaseWrite(key, value, false);
   if (IS_SERVERLESS) {
     // Rate-limit counters may live in memory; real content must not silently vanish.
@@ -104,12 +126,14 @@ export async function kvSet(key: string, value: unknown): Promise<void> {
 
 /** Write only if the key does not exist yet (safe against two first-time visitors racing). */
 export async function kvInsertIfMissing(key: string, value: unknown): Promise<void> {
+  invalidateKvCache(key);
   if (USE_SUPABASE) return supabaseWrite(key, value, true);
   if (IS_SERVERLESS) throw new StorageNotConfiguredError();
   if (fileGet(key) === null) fileSet(key, value);
 }
 
 export async function kvDelete(key: string): Promise<void> {
+  invalidateKvCache(key);
   if (USE_SUPABASE) {
     await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?key=eq.${encodeURIComponent(key)}`, {
       method: "DELETE",

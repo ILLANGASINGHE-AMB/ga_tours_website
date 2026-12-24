@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { getAdminSession } from "@/lib/auth";
 import { readDbCached } from "@/lib/store";
@@ -33,17 +34,17 @@ async function overlaySqlTables(content: SiteContent): Promise<SiteContent> {
 }
 
 /** Live content for visitors (also used where there is no request, e.g. static params and the sitemap). */
-export async function getPublishedContent(): Promise<SiteContent> {
+export const getPublishedContent = cache(async (): Promise<SiteContent> => {
   const published = (await readDbCached()).siteContent.published;
   return overlaySqlTables(published);
-}
+});
 
 /** Visitors get the published version; a signed-in admin with preview switched on gets the draft. */
-export async function getSiteContent(): Promise<SiteContent> {
+export const getSiteContent = cache(async (): Promise<SiteContent> => {
   const state = (await readDbCached()).siteContent;
   if (state.draft) {
     const wants = (await cookies()).get(PREVIEW_COOKIE)?.value === "1";
     if (wants && (await getAdminSession())) return overlaySqlTables(state.draft);
   }
   return overlaySqlTables(state.published);
-}
+});

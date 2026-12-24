@@ -12,7 +12,7 @@
 
 .eyebrow {
   margin: 0;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-public-sans, "Public Sans"), system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.22em;
@@ -22,7 +22,7 @@
 
 .pageTitle {
   margin: 12px auto 0;
-  font-family: "Gilda Display", "Exo 2", Georgia, serif !important;
+  font-family: var(--font-gilda-display, "Gilda Display"), var(--font-exo-2, "Exo 2"), Georgia, serif !important;
   font-weight: 400 !important;
   font-size: clamp(32px, 4vw, 48px) !important;
   line-height: 1.08 !important;
@@ -34,7 +34,7 @@
 .pageCaption {
   margin: 12px auto 0;
   max-width: 520px;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-public-sans, "Public Sans"), system-ui, sans-serif;
   font-size: clamp(14.5px, 1.3vw, 16px);
   line-height: 1.6;
   color: #6e6357;
@@ -92,7 +92,7 @@
 
 .progressText {
   flex: 0 0 auto;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-public-sans, "Public Sans"), system-ui, sans-serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -141,7 +141,7 @@
 
 .questionTitle {
   margin: 0;
-  font-family: "Gilda Display", "Exo 2", Georgia, serif !important;
+  font-family: var(--font-gilda-display, "Gilda Display"), var(--font-exo-2, "Exo 2"), Georgia, serif !important;
   font-weight: 400 !important;
   font-size: clamp(24px, 2.6vw, 34px) !important;
   line-height: 1.16 !important;
@@ -297,7 +297,7 @@
   border-radius: 14px;
   border: 1px solid rgba(139, 126, 112, 0.28) !important;
   background: #fdfaf5 !important;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-public-sans, "Public Sans"), system-ui, sans-serif;
   font-size: 15px;
   color: #2c2722;
   outline: none;
@@ -578,7 +578,7 @@
 
 .successTitle {
   margin: 0;
-  font-family: "Gilda Display", "Exo 2", Georgia, serif !important;
+  font-family: var(--font-gilda-display, "Gilda Display"), var(--font-exo-2, "Exo 2"), Georgia, serif !important;
   font-weight: 400 !important;
   font-size: clamp(28px, 3vw, 38px) !important;
   line-height: 1.12 !important;

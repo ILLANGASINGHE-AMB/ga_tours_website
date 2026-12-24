@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 import type { Testimonial } from "@/types/cms";
 import { formatServiceName } from "@/lib/utils";
@@ -17,8 +17,24 @@ export function FeedbackSlider({
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState<"next" | "prev">("next");
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const count = items.length;
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => setInView(entries.some((e) => e.isIntersecting)),
+      { threshold: 0.1 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const go = useCallback(
     (nextIdx: number, direction: "next" | "prev") => {
@@ -30,19 +46,20 @@ export function FeedbackSlider({
   );
 
   useEffect(() => {
-    if (count < 2 || paused) return;
+    if (count < 2 || paused || !inView) return;
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
     const timer = window.setInterval(() => {
+      if (document.hidden) return;
       setDir("next");
       setIndex((prev) => (prev + 1) % count);
     }, AUTO_INTERVAL_MS);
 
     return () => window.clearInterval(timer);
-  }, [count, paused]);
+  }, [count, paused, inView]);
 
   if (count === 0) return null;
 
@@ -50,6 +67,7 @@ export function FeedbackSlider({
 
   return (
     <section
+      ref={sectionRef}
       className={styles.section}
       aria-label="Customer feedback"
       data-no-reveal

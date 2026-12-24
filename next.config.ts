@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  compress: true,
   // Lets a second dev/build run (e.g. automated checks) use its own build folder so it never
   // overwrites the .next folder your running dev server depends on.
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -19,8 +20,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/images/ga-cloud-bank.webp",
-        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+        source: "/images/(.*)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" },
+        ],
+      },
+      {
+        source: "/videos/(.*)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" },
+        ],
       },
     ];
   },

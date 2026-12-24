@@ -1,7 +1,7 @@
 .feedback {
   background: #e2dedd;
   color: #1d1a1c;
-  font-family: "Urbanist", Arial, sans-serif;
+  font-family: var(--font-urbanist, "Urbanist"), Arial, sans-serif;
   padding: clamp(65px, 10vw, 156px) clamp(20px, 6vw, 80px);
 }
 .feedbackInner { width: 100%; max-width: 1120px; margin: 0 auto; }
@@ -14,7 +14,7 @@
 }
 .feedbackHeader h2 {
   margin: 0;
-  font: 800 clamp(44px, 7.3vw, 108px) /.87 "Urbanist", Arial, sans-serif;
+  font: 800 clamp(44px, 7.3vw, 108px) /.87 var(--font-urbanist, "Urbanist"), Arial, sans-serif;
   letter-spacing: -.075em;
   text-transform: uppercase;
 }

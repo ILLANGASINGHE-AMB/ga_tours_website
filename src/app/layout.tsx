@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Exo_2, Gilda_Display, Public_Sans, Urbanist } from "next/font/google";
+import { cache } from "react";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { readDbCached } from "@/lib/store";
@@ -11,15 +13,43 @@ import { SiteImagesProvider } from "@/components/SiteImagesProvider";
 import { getSiteContent } from "@/lib/content";
 import { resolveSiteImage } from "@/lib/siteImages";
 
+const exo2 = Exo_2({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
+  variable: "--font-exo-2",
+});
+
+const publicSans = Public_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-public-sans",
+});
+
+const urbanist = Urbanist({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-urbanist",
+});
+
+const gildaDisplay = Gilda_Display({
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  variable: "--font-gilda-display",
+});
+
 /** Published config for visitors; the draft only for a signed-in admin who turned preview on. */
-async function resolveSiteConfig(): Promise<{ config: SiteConfig; previewing: boolean }> {
+const resolveSiteConfig = cache(async (): Promise<{ config: SiteConfig; previewing: boolean }> => {
   const { siteConfig } = await readDbCached();
   if (siteConfig.draft) {
     const wants = (await cookies()).get(PREVIEW_COOKIE)?.value === "1";
     if (wants && (await getAdminSession())) return { config: siteConfig.draft, previewing: true };
   }
   return { config: siteConfig.published, previewing: false };
-}
+});
 
 const SITE_URL = "https://www.gatoursandrentacar.com";
 
@@ -131,8 +161,9 @@ export default async function RootLayout({
   const { config, previewing } = await resolveSiteConfig();
   const { images } = await getSiteContent();
   const cloud = resolveSiteImage(images, "cloudBank");
+  const fontVars = `${exo2.variable} ${publicSans.variable} ${urbanist.variable} ${gildaDisplay.variable}`;
   return (
-    <html lang="en">
+    <html lang="en" className={fontVars}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss(config) + `:root{--ga-cloud-bank:url(${JSON.stringify(cloud)})}` }} />
       </head>

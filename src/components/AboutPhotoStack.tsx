@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { AboutPhoto } from "@/types/cms";
 import styles from "./AboutPhotoStack.module.css";
@@ -21,6 +21,12 @@ export function AboutPhotoStack({ photos }: { photos: AboutPhoto[] }) {
   const [exiting, setExiting] = useState<{ index: number; dir: "next" | "prev" } | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   if (stack.length === 0) return null;
 
@@ -52,6 +58,13 @@ export function AboutPhotoStack({ photos }: { photos: AboutPhoto[] }) {
 
   function jumpTo(target: number) {
     if (!canCycle || exiting || target === active) return;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      setActive(target);
+      return;
+    }
     const dir = target > active ? "next" : "prev";
     const outgoing = active;
     setExiting({ index: outgoing, dir });
@@ -117,6 +130,8 @@ export function AboutPhotoStack({ photos }: { photos: AboutPhoto[] }) {
                 src={photo.url}
                 alt={photo.alt || `GA Tours photo ${idx + 1}`}
                 className={styles.img}
+                loading={idx === 0 ? "eager" : "lazy"}
+                decoding="async"
                 draggable={false}
               />
             </div>

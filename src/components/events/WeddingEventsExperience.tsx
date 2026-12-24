@@ -391,6 +391,8 @@ export function WeddingEventsExperience({
                   src={heroCopy.cutout}
                   alt={activeVehicle.name}
                   className={styles.vehicleImg}
+                  fetchPriority="high"
+                  decoding="async"
                   draggable={false}
                 />
               </div>

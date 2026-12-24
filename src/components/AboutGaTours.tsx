@@ -42,6 +42,7 @@ export function AboutGaTours({ content }: { content: HomeContent }) {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let rafId = 0;
+    let inRange = false;
 
     const updateParallax = () => {
       rafId = 0;
@@ -49,6 +50,7 @@ export function AboutGaTours({ content }: { content: HomeContent }) {
         media.style.transform = "translate3d(0, 0, 0) scale(1.02)";
         return;
       }
+      if (!inRange) return;
 
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 800;
@@ -60,17 +62,35 @@ export function AboutGaTours({ content }: { content: HomeContent }) {
     };
 
     const schedule = () => {
-      if (!rafId) {
+      if (inRange && !rafId) {
         rafId = requestAnimationFrame(updateParallax);
       }
     };
 
-    updateParallax();
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              inRange = entries.some((e) => e.isIntersecting);
+              if (inRange) schedule();
+            },
+            { rootMargin: "200px 0px" }
+          )
+        : null;
+
+    if (observer) {
+      observer.observe(section);
+    } else {
+      inRange = true;
+      updateParallax();
+    }
+
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     reducedMotion.addEventListener("change", schedule);
 
     return () => {
+      observer?.disconnect();
       cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);

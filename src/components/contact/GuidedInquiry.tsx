@@ -42,10 +42,13 @@ function isEmailValid(email: string): boolean {
 export function GuidedInquiry({
   vehicles,
   whatsappNumber = "+393934991100",
+  headingAs = "h1",
 }: {
   vehicles: Vehicle[];
   whatsappNumber?: string;
+  headingAs?: "h1" | "h2";
 }) {
+  const HeadingTag = headingAs;
   const registry = useMemo(() => buildStepRegistry(vehicles), [vehicles]);
 
   const [answers, setAnswers] = useState<InquiryAnswers>({});
@@ -418,7 +421,7 @@ export function GuidedInquiry({
     <section className={styles.pageWrap} aria-label="Guided Inquiry">
       <div className={styles.headerBlock}>
         <p className={styles.eyebrow}>Contact Us</p>
-        <h1 className={styles.pageTitle}>Let&apos;s plan something together.</h1>
+        <HeadingTag className={styles.pageTitle}>Let&apos;s plan something together.</HeadingTag>
         <p className={styles.pageCaption}>
           Tell us what you need, and we&apos;ll take it from there.
         </p>

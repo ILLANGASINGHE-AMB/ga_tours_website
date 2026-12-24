@@ -294,6 +294,8 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
                   src={activeCutout}
                   alt={activeVehicle.name}
                   className={styles.vehicleImg}
+                  fetchPriority="high"
+                  decoding="async"
                   draggable={false}
                 />
               </div>

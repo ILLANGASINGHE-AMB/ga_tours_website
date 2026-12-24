@@ -20,6 +20,7 @@
 
 .isRevealed .photoMask {
   clip-path: inset(0% 0 0 0);
+  will-change: auto;
 }
 
 .photoParallax {
@@ -79,7 +80,7 @@
 
 .eyebrow {
   margin: 0 0 clamp(14px, 2vh, 22px);
-  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-family: var(--font-urbanist, "Urbanist"), "Poppins", system-ui, sans-serif;
   font-size: clamp(11px, 0.9vw, 13px);
   font-weight: 700;
   letter-spacing: 0.26em;
@@ -99,7 +100,7 @@
 
 .headline {
   margin: 0;
-  font-family: "Exo 2", "Urbanist", "Poppins", system-ui, sans-serif;
+  font-family: var(--font-exo-2, "Exo 2"), var(--font-urbanist, "Urbanist"), "Poppins", system-ui, sans-serif;
   font-weight: 800;
   font-size: clamp(64px, 11vw, 180px);
   line-height: 0.9;
@@ -133,6 +134,7 @@
 .isRevealed .lineOne,
 .isRevealed .lineTwo {
   transform: translate3d(0, 0, 0);
+  will-change: auto;
 }
 
 /* ---------- lower-right brand story ---------- */
@@ -151,11 +153,12 @@
 .isRevealed .bottomRight {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  will-change: auto;
 }
 
 .statement {
   margin: 0 0 14px;
-  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-family: var(--font-urbanist, "Urbanist"), "Poppins", system-ui, sans-serif;
   font-size: clamp(22px, 2.1vw, 30px);
   font-weight: 600;
   line-height: 1.2;
@@ -165,7 +168,7 @@
 
 .supporting {
   margin: 0 0 28px;
-  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-family: var(--font-urbanist, "Urbanist"), "Poppins", system-ui, sans-serif;
   font-size: clamp(14.5px, 1.15vw, 16.5px);
   font-weight: 400;
   line-height: 1.6;
@@ -176,7 +179,7 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  font-family: "Urbanist", "Poppins", system-ui, sans-serif;
+  font-family: var(--font-urbanist, "Urbanist"), "Poppins", system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.14em;

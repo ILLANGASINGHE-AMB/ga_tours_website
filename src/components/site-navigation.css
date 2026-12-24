@@ -2,7 +2,7 @@
   --ink: #171516;
   --ease: cubic-bezier(.65, 0, .35, 1);
   --out: cubic-bezier(.16, 1, .3, 1);
-  font-family: "Urbanist", Arial, sans-serif;
+  font-family: var(--font-urbanist, "Urbanist"), Arial, sans-serif;
   position: fixed;
   z-index: 60;
   top: 14px;
@@ -153,29 +153,6 @@
 
 @keyframes nav-drop { from { opacity: 0; transform: translateY(-8px); } }
 @media (max-width: 1120px) { .ga-nav-centre, .ga-nav-book { display: none; } }
-@media (max-width: 640px) {
-  .ga-nav {
-    top: 10px;
-    width: calc(100% - 20px);
-    height: 58px;
-    padding: 0 10px 0 16px;
-  }
-  .ga-wordmark-logo { height: 34px; }
-  .ga-nav-end { gap: 10px; }
-  .ga-profile { transition: background .25s ease, border-color .25s ease, padding .35s var(--out), gap .35s var(--out); }
-  .ga-profile span { transition: width .35s var(--out), height .35s var(--out); }
-  .ga-nav.is-scrolled {
-    top: 8px;
-    width: calc(100% - 56px);
-    height: 44px;
-    padding: 0 6px 0 12px;
-  }
-  .ga-nav.is-scrolled .ga-wordmark-logo { height: 26px; }
-  .ga-nav.is-scrolled .ga-profile { padding: 3px 4px 3px 8px; gap: 6px; }
-  .ga-nav.is-scrolled .ga-profile > svg { width: 13px; height: 13px; }
-  .ga-nav.is-scrolled .ga-profile span { width: 20px; height: 20px; }
-  .ga-nav.is-scrolled .ga-profile span svg { width: 11px; height: 11px; }
-}
 @media (max-width: 767px) {
   .ga-nav {
     top: max(10px, env(safe-area-inset-top));
@@ -217,6 +194,8 @@
     transition:
       background 0.2s ease,
       border-color 0.2s ease,
+      padding 0.35s var(--out),
+      gap 0.35s var(--out),
       transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ga-profile:active {
@@ -230,6 +209,7 @@
   .ga-profile span {
     width: 26px;
     height: 26px;
+    transition: width 0.35s var(--out), height 0.35s var(--out);
   }
   .ga-nav.is-scrolled {
     top: max(8px, env(safe-area-inset-top));

@@ -36,7 +36,7 @@ function migrate(parsed: Database): Database {
 
 /** Read the whole site database. Creates it from the starter data the first time. */
 export async function readDb(): Promise<Database> {
-  const found = await kvGet<Database>(MAIN_KEY);
+  const found = await kvGet<Database>(MAIN_KEY, { fresh: true });
   if (found) return migrate(found);
 
   const seed = createSeedDatabase();
@@ -47,11 +47,15 @@ export async function readDb(): Promise<Database> {
     // Not configured on a serverless host: serve the starter data read-only so the public site still loads.
     return seed;
   }
-  return migrate((await kvGet<Database>(MAIN_KEY)) ?? seed);
+  return migrate((await kvGet<Database>(MAIN_KEY, { fresh: true })) ?? seed);
 }
 
-/** Same as readDb, but shared by everything rendering the same page request. Never use it before a write. */
-export const readDbCached = cache(readDb);
+/** Fast cached read for public page rendering (per-request deduped + short TTL invalidated on write). */
+export const readDbCached = cache(async (): Promise<Database> => {
+  const found = await kvGet<Database>(MAIN_KEY);
+  if (found) return migrate(found);
+  return readDb();
+});
 
 export async function writeDb(db: Database): Promise<void> {
   await kvSet(MAIN_KEY, db);
@@ -77,7 +81,7 @@ export function addActivity(
   }
 }
 
-export async function getPublicData() {
+export const getPublicData = cache(async () => {
   const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlFeedbacks] = await Promise.all([
     readDbCached(),
     sqlListVehicles(),
@@ -116,4 +120,4 @@ export async function getPublicData() {
     gallery: [...gallery].filter((g) => g.visible).sort((a, b) => a.order - b.order),
     seo: db.seo,
   };
-}
+});

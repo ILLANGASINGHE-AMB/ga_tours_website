@@ -49,34 +49,36 @@ export function WhyGaToursScroll({ content }: { content: WhyContent }) {
             <span className={styles.brand}>{content.heading}</span>
           </h2>
 
-          <div className={styles.grid}>
-            {FEATURES.slice(0, 3).map((feature, index) => (
-              <article
-                key={feature.number}
-                className={styles.feature}
-                style={{ transitionDelay: `${140 + index * 90}ms` }}
-              >
-                <span className={styles.number}>{feature.number}</span>
-                <h3 className={styles.title}>{feature.title}</h3>
-                <p className={styles.description}>{feature.description}</p>
-              </article>
-            ))}
-          </div>
+          <div className={styles.gridsWrap}>
+            <div className={styles.grid}>
+              {FEATURES.slice(0, 3).map((feature, index) => (
+                <article
+                  key={feature.number}
+                  className={styles.feature}
+                  style={{ transitionDelay: `${140 + index * 90}ms` }}
+                >
+                  <span className={styles.number}>{feature.number}</span>
+                  <h3 className={styles.title}>{feature.title}</h3>
+                  <p className={styles.description}>{feature.description}</p>
+                </article>
+              ))}
+            </div>
 
-          <div className={styles.rowDivider} aria-hidden="true" />
+            <div className={styles.rowDivider} aria-hidden="true" />
 
-          <div className={styles.grid}>
-            {FEATURES.slice(3, 6).map((feature, index) => (
-              <article
-                key={feature.number}
-                className={styles.feature}
-                style={{ transitionDelay: `${410 + index * 90}ms` }}
-              >
-                <span className={styles.number}>{feature.number}</span>
-                <h3 className={styles.title}>{feature.title}</h3>
-                <p className={styles.description}>{feature.description}</p>
-              </article>
-            ))}
+            <div className={styles.grid}>
+              {FEATURES.slice(3, 6).map((feature, index) => (
+                <article
+                  key={feature.number}
+                  className={styles.feature}
+                  style={{ transitionDelay: `${410 + index * 90}ms` }}
+                >
+                  <span className={styles.number}>{feature.number}</span>
+                  <h3 className={styles.title}>{feature.title}</h3>
+                  <p className={styles.description}>{feature.description}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </div>

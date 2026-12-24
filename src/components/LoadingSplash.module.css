@@ -149,7 +149,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
+  font-family: "Poppins", var(--font-exo-2, "Exo 2"), system-ui, -apple-system, sans-serif;
   font-size: clamp(46px, 13.5vw, 196px);
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -168,7 +168,7 @@
   position: relative;
   z-index: 1;
   display: inline-block;
-  font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
+  font-family: "Poppins", var(--font-exo-2, "Exo 2"), system-ui, -apple-system, sans-serif;
   font-size: clamp(46px, 13.5vw, 196px);
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -189,7 +189,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
+  font-family: "Poppins", var(--font-exo-2, "Exo 2"), system-ui, -apple-system, sans-serif;
   font-size: clamp(46px, 13.5vw, 196px);
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -215,7 +215,7 @@
   position: absolute;
   inset: 0;
   z-index: 3;
-  font-family: "Poppins", "Exo 2", system-ui, -apple-system, sans-serif;
+  font-family: "Poppins", var(--font-exo-2, "Exo 2"), system-ui, -apple-system, sans-serif;
   font-size: clamp(46px, 13.5vw, 196px);
   font-weight: 800;
   letter-spacing: 0.04em;
