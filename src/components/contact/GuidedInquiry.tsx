@@ -68,37 +68,6 @@ export function GuidedInquiry({
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isFirstMount = useRef(true);
-  const autoAdvanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (autoAdvanceTimer.current) clearTimeout(autoAdvanceTimer.current);
-    };
-  }, []);
-
-  function cancelAutoAdvance() {
-    if (autoAdvanceTimer.current) {
-      clearTimeout(autoAdvanceTimer.current);
-      autoAdvanceTimer.current = null;
-    }
-  }
-
-  function scheduleAutoAdvance(nextService?: ServiceIntent) {
-    cancelAutoAdvance();
-    autoAdvanceTimer.current = setTimeout(() => {
-      autoAdvanceTimer.current = null;
-      const activeIds = getFlowStepIds(nextService ?? answers.service, vehicles);
-      if (returnToReview && stepId !== "service") {
-        setReturnToReview(false);
-        goToStep("review", "forward");
-        return;
-      }
-      const idx = activeIds.indexOf(stepId);
-      if (idx >= 0 && idx < activeIds.length - 1) {
-        goToStep(activeIds[idx + 1], "forward");
-      }
-    }, 180);
-  }
 
   const stepIds = useMemo(
     () => getFlowStepIds(answers.service, vehicles),
@@ -221,7 +190,6 @@ export function GuidedInquiry({
   }
 
   function goToStep(nextId: StepId, dir: "forward" | "backward") {
-    cancelAutoAdvance();
     setStepError(null);
     setSubmitError(null);
     setDirection(dir);
@@ -275,7 +243,6 @@ export function GuidedInquiry({
     setSubmitError(null);
     setReturnToReview(false);
     setAnswers((prev) => clearServiceBranchAnswers(prev, value));
-    scheduleAutoAdvance(value);
   }
 
   function handleChoiceSelect(stepKey: keyof InquiryAnswers, value: string) {
@@ -307,21 +274,6 @@ export function GuidedInquiry({
       }
       return next;
     });
-
-    const needsFollowupInput =
-      (stepKey === "tourismDateMode" && value === "Choose a date") ||
-      (stepKey === "rentalDateMode" && value === "Choose a date") ||
-      (stepKey === "customDateMode" && value === "Choose a date") ||
-      (stepKey === "rentalPickup" && value === "Another location") ||
-      (stepKey === "eventLocation" && value === "Another location") ||
-      (stepKey === "customLocation" && value === "Another location") ||
-      (stepKey === "generalTopic" && value === "Something else");
-
-    if (!needsFollowupInput) {
-      scheduleAutoAdvance();
-    } else {
-      cancelAutoAdvance();
-    }
   }
 
   async function handleSubmit() {
@@ -426,15 +378,6 @@ export function GuidedInquiry({
           row !== null
       );
   }, [answers, registry, stepIds]);
-
-  const isAutoAdvanceStep =
-    !isReview &&
-    (currentStep.kind === "choice" ||
-      ((currentStep.kind === "date-choice" ||
-        currentStep.kind === "location-choice" ||
-        currentStep.kind === "topic-choice") &&
-        currentStep.answerKey &&
-        answers[currentStep.answerKey] !== currentStep.customTriggerValue));
 
   return (
     <section className={styles.pageWrap} aria-label="Guided Inquiry">
@@ -665,7 +608,6 @@ export function GuidedInquiry({
                             eventDateMode: "Not sure yet",
                             eventExactDate: "",
                           }));
-                          scheduleAutoAdvance();
                         }}
                       >
                         <span className={styles.radioDot} aria-hidden="true" />
@@ -902,17 +844,17 @@ export function GuidedInquiry({
                         </>
                       )}
                     </button>
-                  ) : !isAutoAdvanceStep ? (
+                  ) : (
                     <button
                       type="button"
                       onClick={handleContinue}
                       disabled={!canProceed()}
                       className={styles.continueButton}
                     >
-                      <span>{returnToReview ? "Save & Review" : "Continue"}</span>
+                      <span>{returnToReview ? "Save & Review" : "Next"}</span>
                       <ArrowRight size={16} aria-hidden="true" />
                     </button>
-                  ) : null}
+                  )}
                 </div>
               </div>
             </>
