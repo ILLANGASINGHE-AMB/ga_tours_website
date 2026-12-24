@@ -20,7 +20,8 @@ import { swatchFor } from "@/lib/vehicleColor";
 import { DEFAULT_RENT_CAR_PAGE, fillText, type RentCarPageContent } from "@/lib/rentCarPage";
 import styles from "./RentACar.module.css";
 
-const MAX_NIC_BYTES = 5 * 1024 * 1024;
+const MAX_NIC_PICKER_BYTES = 20 * 1024 * 1024; // Allow phone camera photos up to 20 MB before auto-optimization
+const TARGET_UPLOAD_MAX_BYTES = Math.round(1.4 * 1024 * 1024); // <= 1.4 MB each (~2.8 MB total, safely under Vercel 4.5 MB limit)
 const ALLOWED_NIC_TYPES = new Set(["image/jpeg", "image/jpg", "image/png"]);
 const ALLOWED_NIC_EXT_RE = /\.(jpe?g|png)$/i;
 const TOTAL_STEPS = 3;
@@ -79,10 +80,80 @@ function validateNicFile(file: File): string | null {
   if (file.size === 0) {
     return "The selected image file is empty.";
   }
-  if (file.size > MAX_NIC_BYTES) {
-    return "Each NIC photo must be 5 MB or smaller.";
+  if (file.size > MAX_NIC_PICKER_BYTES) {
+    return "Each NIC photo must be 20 MB or smaller.";
   }
   return null;
+}
+
+/**
+ * Automatically downscale & compress large PNG/JPEG NIC photos in the browser so
+ * combined uploads always stay safely below Vercel's 4.5 MB request body limit
+ * while keeping NIC text and photos razor-sharp.
+ */
+async function optimizeNicImageForUpload(file: File): Promise<File> {
+  if (file.size <= TARGET_UPLOAD_MAX_BYTES) {
+    return file;
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not read selected NIC image."));
+      el.src = objectUrl;
+    });
+
+    const attempts = [
+      { maxDim: 1800, quality: 0.86 },
+      { maxDim: 1500, quality: 0.78 },
+      { maxDim: 1280, quality: 0.68 },
+      { maxDim: 1024, quality: 0.58 },
+    ];
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "nic";
+    let lastBlob: Blob | null = null;
+
+    for (const { maxDim, quality } of attempts) {
+      const natW = img.naturalWidth || 1;
+      const natH = img.naturalHeight || 1;
+      const scale = Math.min(1, maxDim / Math.max(natW, natH));
+      const w = Math.max(1, Math.round(natW * scale));
+      const h = Math.max(1, Math.round(natH * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) break;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), "image/jpeg", quality)
+      );
+      if (blob) {
+        lastBlob = blob;
+        if (blob.size <= TARGET_UPLOAD_MAX_BYTES) {
+          return new File([blob], `${baseName}.jpg`, {
+            type: "image/jpeg",
+            lastModified: Date.now(),
+          });
+        }
+      }
+    }
+
+    if (lastBlob) {
+      return new File([lastBlob], `${baseName}.jpg`, {
+        type: "image/jpeg",
+        lastModified: Date.now(),
+      });
+    }
+    return file;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function UploadField({
@@ -383,9 +454,14 @@ export function GuidedRentalReservation({
         reference = cached.reference;
       } else {
         reference = `${t.referencePrefix.trim() || "GAT-RNT"}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+        const [preparedFront, preparedBack] = await Promise.all([
+          optimizeNicImageForUpload(nicFront),
+          optimizeNicImageForUpload(nicBack),
+        ]);
+
         const formData = new FormData();
-        formData.append("nicFront", nicFront);
-        formData.append("nicBack", nicBack);
+        formData.append("nicFront", preparedFront);
+        formData.append("nicBack", preparedBack);
         formData.append("reference", reference);
         formData.append("service", "rent-a-car");
         formData.append("vehicleId", selectedVehicle?.id || "");
@@ -414,6 +490,11 @@ export function GuidedRentalReservation({
         };
 
         if (!uploadRes.ok || !payload.nicFrontUrl || !payload.nicBackUrl) {
+          if (uploadRes.status === 413) {
+            throw new Error(
+              "The selected NIC photos are too large to upload. Please try smaller PNG or JPEG images."
+            );
+          }
           throw new Error(
             payload.error || "Could not upload NIC photos. Please check your files and try again."
           );
@@ -950,7 +1031,7 @@ export function GuidedRentalReservation({
                     <UploadField
                       id="res-nic-front"
                       label="NIC Front (PNG/JPEG) *"
-                      hint="PNG or JPEG only / max 5 MB"
+                      hint="PNG or JPEG (auto-optimized)"
                       tapLabel={t.uploadTapLabel}
                       removeLabel={t.uploadRemoveLabel}
                       file={nicFront}
@@ -969,7 +1050,7 @@ export function GuidedRentalReservation({
                     <UploadField
                       id="res-nic-back"
                       label="NIC Back (PNG/JPEG) *"
-                      hint="PNG or JPEG only / max 5 MB"
+                      hint="PNG or JPEG (auto-optimized)"
                       tapLabel={t.uploadTapLabel}
                       removeLabel={t.uploadRemoveLabel}
                       file={nicBack}
