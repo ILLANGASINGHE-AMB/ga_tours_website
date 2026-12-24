@@ -1,7 +1,22 @@
+import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
 import { getPublicData } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions | GA Tours and Rent a Car Sri Lanka",
+  description:
+    "Review the booking, vehicle rental, tourism transfer, and wedding car hire terms and conditions for GA Tours and Rent a Car in Sri Lanka.",
+  alternates: { canonical: "/terms" },
+  openGraph: {
+    title: "Terms & Conditions | GA Tours and Rent a Car Sri Lanka",
+    description:
+      "Review the booking, vehicle rental, tourism transfer, and wedding car hire terms and conditions for GA Tours and Rent a Car in Sri Lanka.",
+    url: "/terms",
+    type: "website",
+  },
+};
 
 export default async function TermsPage() {
   const { settings } = await getPublicData();

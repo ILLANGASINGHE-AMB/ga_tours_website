@@ -635,26 +635,34 @@ export async function PATCH(request: Request) {
       revalidatePath("/");
       revalidatePath("/our-fleet");
       revalidatePath("/rent-a-car");
+      revalidatePath("/rent-a-car/[slug]", "page");
       revalidatePath("/tourism");
+      revalidatePath("/tourism/[slug]", "page");
       revalidatePath("/wedding-and-events");
+      revalidatePath("/wedding-and-events/[slug]", "page");
       revalidatePath("/services/[slug]", "page");
+      revalidatePath("/sitemap.xml");
     } else if (body.section === "gallery") {
       revalidatePath("/");
       revalidatePath("/gallery");
+      revalidatePath("/gallery/[slug]", "page");
     } else if (body.section === "services") {
-      revalidatePath("/");
+      revalidatePath("/", "layout");
       revalidatePath("/our-fleet");
       revalidatePath("/rent-a-car");
       revalidatePath("/tourism");
       revalidatePath("/wedding-and-events");
       revalidatePath("/services/[slug]", "page");
+      revalidatePath("/sitemap.xml");
     } else if (body.section === "destinations") {
       revalidatePath("/");
       revalidatePath("/destinations");
       revalidatePath("/destinations/[slug]", "page");
       revalidatePath("/tourism");
+      revalidatePath("/sitemap.xml");
     } else if (body.section === "tourismCards" || body.section === "tourismPage") {
       revalidatePath("/tourism");
+      revalidatePath("/tourism/[slug]", "page");
     } else if (body.section === "rentCarPage") {
       revalidatePath("/rent-a-car");
       revalidatePath("/rent-a-car/[slug]", "page");
@@ -672,6 +680,10 @@ export async function PATCH(request: Request) {
     } else if (body.section === "testimonials") {
       revalidatePath("/");
       revalidatePath("/feedback");
+    } else {
+      revalidatePath("/", "layout");
+      revalidatePath("/sitemap.xml");
+      revalidatePath("/robots.txt");
     }
 
     const { users: _users, ...safeDb } = db;

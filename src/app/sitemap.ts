@@ -1,31 +1,49 @@
 import type { MetadataRoute } from "next";
 import { getPublishedContent } from "@/lib/content";
+import { SITE_URL } from "@/lib/seo";
+import { sqlListVehicles } from "@/lib/sqlCatalog";
 import { readDbCached } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-const SITE_URL = "https://www.gatoursandrentacar.com";
+/** Permanently redirected aliases or internal routes that must never appear in sitemap.xml. */
+const EXCLUDED_SITEMAP_PATHS = new Set([
+  "/book",
+  "/about-us",
+  "/contact-us",
+  "/freight-scroll",
+  "/admin",
+]);
 
-function normalizeUrl(raw: string): string {
+function normalizePath(raw: string): string {
   try {
     const u = new URL(raw, SITE_URL);
-    return `${SITE_URL}${u.pathname === "/" ? "/" : u.pathname.replace(/\/+$/, "")}`;
+    return u.pathname === "/" ? "/" : u.pathname.replace(/\/+$/, "");
   } catch {
     const path = raw.startsWith("/") ? raw : `/${raw}`;
-    return `${SITE_URL}${path === "/" ? "/" : path.replace(/\/+$/, "")}`;
+    return path === "/" ? "/" : path.replace(/\/+$/, "");
   }
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const db = await readDbCached();
-  const content = await getPublishedContent();
-  const now = new Date();
+  const [db, content, sqlVehicles] = await Promise.all([
+    readDbCached(),
+    getPublishedContent(),
+    sqlListVehicles(),
+  ]);
+  const vehicles = sqlVehicles ?? db.vehicles;
+  const lastModRaw = db.siteContent?.publishedAt;
+  const lastModified = lastModRaw && !Number.isNaN(Date.parse(lastModRaw))
+    ? new Date(lastModRaw)
+    : new Date();
   const entries = new Map<string, MetadataRoute.Sitemap[number]>();
 
   const add = (pathOrUrl: string, priority: number, changeFrequency: "weekly" | "monthly") => {
-    const url = normalizeUrl(pathOrUrl);
+    const normalizedPath = normalizePath(pathOrUrl);
+    if (EXCLUDED_SITEMAP_PATHS.has(normalizedPath)) return;
+    const url = `${SITE_URL}${normalizedPath}`;
     if (!entries.has(url)) {
-      entries.set(url, { url, lastModified: now, changeFrequency, priority });
+      entries.set(url, { url, lastModified, changeFrequency, priority });
     }
   };
 
@@ -41,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   add("/contact", 0.85, "monthly");
   add("/feedback", 0.75, "monthly");
 
-  // Indexable CMS SEO entries (normalized to canonical www.gatoursandrentacar.com)
+  // Indexable CMS SEO entries (normalized & excluding redirected aliases)
   for (const s of db.seo) {
     if (!s.indexable) continue;
     add(s.path || s.canonicalUrl, s.path === "/" ? 1.0 : 0.8, s.path === "/" ? "weekly" : "monthly");
@@ -64,8 +82,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     add(`/gallery/${m.slug}`, 0.65, "monthly");
   }
 
-  // Active vehicle detail pages
-  for (const v of db.vehicles) {
+  // Active vehicle detail pages (using live SQL catalog when available)
+  for (const v of vehicles) {
     if (v.active && !v.archived) {
       add(`/${v.service}/${v.slug}`, 0.8, "monthly");
     }

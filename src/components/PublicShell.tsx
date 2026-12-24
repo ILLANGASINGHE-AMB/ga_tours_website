@@ -26,8 +26,7 @@ export async function PublicShell({
   children: React.ReactNode;
   theme?: PageTheme;
 }) {
-  const data = await getPublicData();
-  const content = await getSiteContent();
+  const [data, content] = await Promise.all([getPublicData(), getSiteContent()]);
   return (
     <div className="flex min-h-screen flex-col" data-sl-theme={theme}>
       <Header nav={content.nav} inquireLabel={content.hero.inquireLabel} services={content.services.map((s) => ({ label: s.shortTitle || s.title, href: s.href }))} />

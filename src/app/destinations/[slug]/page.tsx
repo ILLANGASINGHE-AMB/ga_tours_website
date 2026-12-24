@@ -6,10 +6,10 @@ import { PublicShell } from "@/components/PublicShell";
 import { DestinationPhotoGallery } from "@/components/DestinationPhotoGallery";
 import { DestinationTripPlanner } from "@/components/DestinationTripPlanner";
 import { getSiteContent } from "@/lib/content";
+import { absoluteUrl, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
 import { getPublicData } from "@/lib/store";
 
-// Destinations are edited in the admin, so render on demand instead of at build time.
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -19,10 +19,32 @@ export async function generateMetadata({
   const { slug } = await params;
   const { destinations } = await getSiteContent();
   const entry = destinations.find((d) => d.slug === slug);
-  if (!entry) return { title: "Destination Not Found | GA Tours" };
+  if (!entry) {
+    return {
+      title: "Destination Not Found | GA Tours",
+      robots: { index: false, follow: false },
+    };
+  }
+  const title = `${entry.name} | Destinations | GA Tours`;
+  const canonicalPath = `/destinations/${entry.slug}`;
+  const ogImage = entry.heroImage || entry.image || "/images/og-preview.jpg";
   return {
-    title: `${entry.name} | Destinations | GA Tours`,
+    title,
     description: entry.description,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      title,
+      description: entry.description,
+      url: canonicalPath,
+      type: "website",
+      images: [{ url: ogImage, alt: `${entry.name}, ${entry.area} — Sri Lanka` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: entry.description,
+      images: [ogImage],
+    },
   };
 }
 
@@ -41,9 +63,36 @@ export default async function DestinationDetailPage({
 
   const related = destinations.filter((d) => d.slug !== entry.slug).slice(0, 4);
   const whatsappNumber = settings.whatsappTourism || settings.whatsappDefault;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumbNode([
+        { name: "Home", path: "/" },
+        { name: "Destinations", path: "/destinations" },
+        { name: entry.name, path: `/destinations/${entry.slug}` },
+      ]),
+      {
+        "@type": "TouristDestination",
+        name: entry.name,
+        description: entry.description,
+        url: absoluteUrl(`/destinations/${entry.slug}`),
+        ...(entry.heroImage || entry.image
+          ? { image: absoluteUrl(entry.heroImage || entry.image) }
+          : {}),
+        containedInPlace: {
+          "@type": "Country",
+          name: "Sri Lanka",
+        },
+      },
+    ],
+  };
 
   return (
     <PublicShell theme="destinations">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <section className="ga-sl-hero py-12 text-ink">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <Link

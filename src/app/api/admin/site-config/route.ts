@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { draftMode } from "next/headers";
 import { ADMIN_RESPONSE_HEADERS, getAdminSession } from "@/lib/auth";
 import { checkRateLimit, clientIp, rateLimitHeaders } from "@/lib/rateLimit";
 import { addActivity, readDb, writeDb } from "@/lib/store";
@@ -106,7 +108,10 @@ export async function POST(request: Request) {
       addActivity(db, session.name, "Rolled Back", "Appearance", "Restored previous published appearance.");
       break;
     case "preview-on":
-    case "preview-off":
+    case "preview-off": {
+      const dm = await draftMode();
+      if (action === "preview-on") dm.enable();
+      else dm.disable();
       res.cookies.set(PREVIEW_COOKIE, action === "preview-on" ? "1" : "", {
         httpOnly: true,
         sameSite: "strict",
@@ -115,10 +120,12 @@ export async function POST(request: Request) {
         maxAge: action === "preview-on" ? 60 * 60 * 8 : 0,
       });
       return res;
+    }
     default:
       return NextResponse.json({ error: "Unknown action." }, { status: 400, headers: ADMIN_RESPONSE_HEADERS });
   }
   await writeDb(db);
   await cleanupRemovedUploads(beforeMedia, db);
+  revalidatePath("/", "layout");
   return NextResponse.json({ siteConfig: state }, { headers: ADMIN_RESPONSE_HEADERS });
 }

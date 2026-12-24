@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
 import { GalleryGrid } from "@/components/GalleryGrid";
-import { getPublicData } from "@/lib/store";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import { getPublicData, readDbCached } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getPublicData();
-  const seo = data.seo.find((s) => s.path === "/gallery");
+  const db = await readDbCached();
+  const seo = db.seo.find((s) => s.path === "/gallery");
   const title =
     seo?.title ||
     "Gallery | Rental Cars, Tour Vans & Wedding Fleet — GA Tours Sri Lanka";
@@ -19,14 +20,23 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     alternates: { canonical: "/gallery" },
     openGraph: { title, description, url: "/gallery", type: "website", images: ["/images/og-preview.jpg"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
   };
 }
 
 export default async function GalleryPage() {
   const { gallery } = await getPublicData();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Gallery", path: "/gallery" },
+  ]);
 
   return (
     <PublicShell theme="gallery">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       <section className="ga-sl-hero py-16 text-ink">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <h1 className="font-serif text-4xl font-normal sm:text-5xl text-ink">

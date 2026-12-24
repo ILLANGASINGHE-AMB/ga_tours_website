@@ -2,25 +2,41 @@ import type { Metadata } from "next";
 import { Star } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { FeedbackForm } from "@/components/FeedbackForm";
-import { getPublicData } from "@/lib/store";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import { getPublicData, readDbCached } from "@/lib/store";
 import { formatServiceName } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getPublicData();
-  const seo = data.seo.find((s) => s.path === "/feedback");
+  const db = await readDbCached();
+  const seo = db.seo.find((s) => s.path === "/feedback");
+  const title = seo?.title || "Customer Feedback & Reviews | GA Tours";
+  const description =
+    seo?.description ||
+    "Read verified customer testimonials or share your own experience with GA Tours vehicle rental, tourism, and event hire in Sri Lanka.";
   return {
-    title: seo?.title || "Customer Feedback | GA Tours",
-    description: seo?.description,
+    title,
+    description,
+    alternates: { canonical: "/feedback" },
+    openGraph: { title, description, url: "/feedback", type: "website", images: ["/images/og-preview.jpg"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
   };
 }
 
 export default async function FeedbackPage() {
   const { testimonials } = await getPublicData();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Customer Feedback", path: "/feedback" },
+  ]);
 
   return (
     <PublicShell theme="feedback">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       <section className="ga-sl-hero py-16 text-ink">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <h1 className="font-serif text-4xl font-normal sm:text-5xl text-ink">

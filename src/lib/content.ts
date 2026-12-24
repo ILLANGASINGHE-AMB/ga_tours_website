@@ -1,8 +1,7 @@
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { draftMode } from "next/headers";
 import { getAdminSession } from "@/lib/auth";
 import { readDbCached } from "@/lib/store";
-import { PREVIEW_COOKIE } from "@/lib/siteConfig";
 import {
   mergeSqlDestinations,
   mergeSqlServices,
@@ -12,6 +11,16 @@ import {
   sqlListServices,
 } from "@/lib/sqlCatalog";
 import type { SiteContent } from "@/types/cms";
+
+async function isAdminPreviewEnabled(): Promise<boolean> {
+  try {
+    const dm = await draftMode();
+    if (!dm.isEnabled) return false;
+  } catch {
+    return false;
+  }
+  return Boolean(await getAdminSession());
+}
 
 async function overlaySqlTables(content: SiteContent): Promise<SiteContent> {
   const [sqlServices, sqlDestinations, sqlExplore, sqlAbout] = await Promise.all([
@@ -43,12 +52,20 @@ export const getPublishedContent = cache(async (): Promise<SiteContent> => {
   return overlaySqlTables(published);
 });
 
+/** Lightweight lookup for site images used by RootLayout and metadata (zero extra SQL queries). */
+export const getSiteImages = cache(async (): Promise<Record<string, string>> => {
+  const state = (await readDbCached()).siteContent;
+  if (state.draft && (await isAdminPreviewEnabled())) {
+    return state.draft.images ?? {};
+  }
+  return state.published.images ?? {};
+});
+
 /** Visitors get the published version; a signed-in admin with preview switched on gets the draft. */
 export const getSiteContent = cache(async (): Promise<SiteContent> => {
   const state = (await readDbCached()).siteContent;
-  if (state.draft) {
-    const wants = (await cookies()).get(PREVIEW_COOKIE)?.value === "1";
-    if (wants && (await getAdminSession())) return overlaySqlTables(state.draft);
+  if (state.draft && (await isAdminPreviewEnabled())) {
+    return overlaySqlTables(state.draft);
   }
   return overlaySqlTables(state.published);
 });

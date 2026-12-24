@@ -10,8 +10,9 @@ import {
 } from "@/lib/galleryCollections";
 import { getPublicData } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -22,25 +23,56 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { moments } = await getSiteContent();
   const collection = getGalleryCollection(slug, moments);
   if (!collection) {
-    return { title: "Gallery Collection | GA Tours" };
+    return {
+      title: "Gallery Collection | GA Tours",
+      robots: { index: false, follow: false },
+    };
   }
+  const title = `${collection.title} | Gallery — GA Tours`;
+  const canonicalPath = `/gallery/${collection.slug}`;
+  const ogImage = collection.coverImage || "/images/og-preview.jpg";
   return {
-    title: `${collection.title} | Gallery — GA Tours`,
+    title,
     description: collection.subtitle,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      title,
+      description: collection.subtitle,
+      url: canonicalPath,
+      type: "website",
+      images: [{ url: ogImage, alt: collection.coverAlt || collection.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: collection.subtitle,
+      images: [ogImage],
+    },
   };
 }
 
 export default async function GalleryCollectionPage({ params }: PageProps) {
   const { slug } = await params;
-  const { moments } = await getSiteContent();
+  const [{ moments }, { gallery }] = await Promise.all([
+    getSiteContent(),
+    getPublicData(),
+  ]);
   const collection = getGalleryCollection(slug, moments);
   if (!collection) notFound();
 
-  const { gallery } = await getPublicData();
   const photos = getCollectionPhotos(collection, gallery);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Gallery", path: "/gallery" },
+    { name: collection.title, path: `/gallery/${collection.slug}` },
+  ]);
 
   return (
     <PublicShell theme="gallery">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       <section className="ga-sl-hero py-16 text-ink">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <Link

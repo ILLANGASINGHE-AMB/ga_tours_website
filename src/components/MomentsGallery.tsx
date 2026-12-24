@@ -454,7 +454,7 @@ function MomentsCarousel({
               >
                 <Image
                   src={collection.coverImage}
-                  alt=""
+                  alt={`${collection.title} ambient backdrop`}
                   fill
                   sizes="420px"
                   className={styles.ambientImage}
@@ -508,7 +508,7 @@ function MomentsCarousel({
                   >
                     <Image
                       src={collection.coverImage}
-                      alt={collection.coverAlt}
+                      alt={collection.coverAlt || collection.title}
                       fill
                       sizes={
                         isSelected
@@ -691,7 +691,7 @@ export function MomentsGallery(props: {
               <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
                 <Image
                   src={c.coverImage}
-                  alt={c.coverAlt}
+                  alt={c.coverAlt || c.title}
                   fill
                   sizes="(max-width: 640px) 46vw, 24vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"

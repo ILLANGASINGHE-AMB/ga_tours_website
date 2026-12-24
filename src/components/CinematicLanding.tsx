@@ -74,6 +74,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
   const [active, setActive] = useState(0);
   const [titleIndex, setTitleIndex] = useState(0);
   const [caption, setCaption] = useState(0);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [solid, setSolid] = useState(false);
   const [filter, setFilter] = useState<number | null>(null);
   const [likes, setLikes] = useState<number[]>([]);
@@ -287,6 +288,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
     }
 
     const onVisibilityOrMode = () => {
+      setIsMobileViewport(mobileMedia.matches);
       syncMobileTimer();
       if (!document.hidden && !mobileMedia.matches) {
         last.current = performance.now();
@@ -294,6 +296,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
       }
     };
 
+    setIsMobileViewport(mobileMedia.matches);
     syncMobileTimer();
     scheduleFrame();
     window.addEventListener("scroll", queueScroll, { passive:true });
@@ -323,6 +326,17 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
       document.documentElement.removeEventListener("pointerleave",leave);
     };
   }, [slides.length]);
+
+  useEffect(() => {
+    if (isMobileViewport) return;
+    const activeIdx = current.current;
+    layers.current.forEach((layer, idx) => {
+      if (!layer) return;
+      layer.style.visibility = idx === activeIdx ? "visible" : "hidden";
+      layer.style.zIndex = idx === activeIdx ? "2" : "1";
+      layer.style.maskImage = "";
+    });
+  }, [isMobileViewport]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(items => {
@@ -461,53 +475,55 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
     />
 
     <div inert={!!detail}>
-      <div className="ga-mobile-hero-wrap">
-        <MobileHero slides={slides} stats={statItems} active={active} onSelect={go} />
-      </div>
-
-      <section className="ga-hero ga-hero--desktop" ref={hero} aria-label="GA Tours services and fleet">
-        <div className="ga-cinema">
-          <div className="ga-slides">{slides.map((slide,index) =>
-            <div key={index} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
-              <img className="ga-slide-ambient" src={slide.image} alt={`${slide.mobileTitle || slide.title} backdrop`} aria-hidden="true" loading="lazy" decoding="async" />
-              <img className="ga-slide-photo" src={slide.image} alt={`${slide.mobileTitle || slide.title} — GA Tours Car Rental, Tours & Vehicle Hire Sri Lanka`} style={{objectPosition:"center "+slide.position}}
-                ref={node => { photos.current[index] = node; }} loading={index === 0 ? "eager" : "lazy"} decoding="async" fetchPriority={index === 0 ? "high" : "low"} />
-              <div className="ga-tint" />
-            </div>)}</div>
-          <div className="ga-hero-titles">{slides.map((slide,index) => {
-            const inner = (
-              <>
-                {slide.lines.map((line,lineIndex) =>
-                  <span className="ga-title-line" key={lineIndex}>
-                    <span className="ga-word-mask">
-                      <span style={{"--word":lineIndex*2} as CSSProperties}>{line}</span>
-                    </span>
-                    {lineIndex < slide.lines.length - 1 ? " " : ""}
-                  </span>)}
-                {index === 0 && (
-                  <span className="sr-only"> — Car Rental, Airport Transfers &amp; Wedding Vehicle Hire in Sri Lanka</span>
-                )}
-              </>
-            );
-            return index === 0 ? (
-              <h1 key={index} className={"ga-title ga-title-"+index} aria-hidden={titleIndex !== index}>{inner}</h1>
-            ) : (
-              <p key={index} className={"ga-title ga-title-"+index} aria-label={slide.title} aria-hidden={titleIndex !== index}>{inner}</p>
-            );
-          })}
-            {slides.map((slide, index) => (
-              <div className="ga-caption" key={`caption-${index}`} aria-hidden={caption !== index}>
-                <p className="ga-caption-title">{slide.subtitle}</p>
-                <p>{slide.description}</p>
-              </div>
-            ))}
-          </div>
-          <div className="ga-mist" ref={mist} aria-hidden="true" />
-          <div className="ga-hero-fade" />
+      {isMobileViewport ? (
+        <div className="ga-mobile-hero-wrap">
+          <MobileHero slides={slides} stats={statItems} active={active} onSelect={go} />
         </div>
+      ) : (
+        <section className="ga-hero ga-hero--desktop" ref={hero} aria-label="GA Tours services and fleet">
+          <div className="ga-cinema">
+            <div className="ga-slides">{slides.map((slide,index) =>
+              <div key={index} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
+                <img className="ga-slide-ambient" src={slide.image} alt={`${slide.mobileTitle || slide.title} backdrop`} aria-hidden="true" loading="lazy" decoding="async" />
+                <img className="ga-slide-photo" src={slide.image} alt={`${slide.mobileTitle || slide.title} — GA Tours Car Rental, Tours & Vehicle Hire Sri Lanka`} style={{objectPosition:"center "+slide.position}}
+                  ref={node => { photos.current[index] = node; }} loading={index === 0 ? "eager" : "lazy"} decoding="async" fetchPriority={index === 0 ? "high" : "low"} />
+                <div className="ga-tint" />
+              </div>)}</div>
+            <div className="ga-hero-titles">{slides.map((slide,index) => {
+              const inner = (
+                <>
+                  {slide.lines.map((line,lineIndex) =>
+                    <span className="ga-title-line" key={lineIndex}>
+                      <span className="ga-word-mask">
+                        <span style={{"--word":lineIndex*2} as CSSProperties}>{line}</span>
+                      </span>
+                      {lineIndex < slide.lines.length - 1 ? " " : ""}
+                    </span>)}
+                  {index === 0 && (
+                    <span className="sr-only"> — Car Rental, Airport Transfers &amp; Wedding Vehicle Hire in Sri Lanka</span>
+                  )}
+                </>
+              );
+              return index === 0 ? (
+                <h1 key={index} className={"ga-title ga-title-"+index} aria-hidden={titleIndex !== index}>{inner}</h1>
+              ) : (
+                <p key={index} className={"ga-title ga-title-"+index} aria-label={slide.title} aria-hidden={titleIndex !== index}>{inner}</p>
+              );
+            })}
+              {slides.map((slide, index) => (
+                <div className="ga-caption" key={`caption-${index}`} aria-hidden={caption !== index}>
+                  <p className="ga-caption-title">{slide.subtitle}</p>
+                  <p>{slide.description}</p>
+                </div>
+              ))}
+            </div>
+            <div className="ga-mist" ref={mist} aria-hidden="true" />
+            <div className="ga-hero-fade" />
+          </div>
 
-        <HeroStatsBar items={statItems} />
-      </section>
+          <HeroStatsBar items={statItems} />
+        </section>
+      )}
     </div>
 
     {detail && <>

@@ -1,7 +1,22 @@
+import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
 import { getPublicData } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | GA Tours and Rent a Car Sri Lanka",
+  description:
+    "Read the GA Tours and Rent a Car privacy policy covering customer inquiry details, rental verification documents, and data protection in Sri Lanka.",
+  alternates: { canonical: "/privacy-policy" },
+  openGraph: {
+    title: "Privacy Policy | GA Tours and Rent a Car Sri Lanka",
+    description:
+      "Read the GA Tours and Rent a Car privacy policy covering customer inquiry details, rental verification documents, and data protection in Sri Lanka.",
+    url: "/privacy-policy",
+    type: "website",
+  },
+};
 
 export default async function PrivacyPolicyPage() {
   const { settings } = await getPublicData();

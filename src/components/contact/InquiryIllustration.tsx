@@ -36,7 +36,7 @@ export function InquiryIllustration({
             <img
               key={key}
               src={img(`contact-${key}`) || item.src}
-              alt={isActive ? item.alt : ""}
+              alt={item.alt}
               aria-hidden={!isActive}
               loading="lazy"
               decoding="async"

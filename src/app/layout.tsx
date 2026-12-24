@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { Exo_2, Gilda_Display, Public_Sans, Urbanist } from "next/font/google";
 import { cache } from "react";
 import "./globals.css";
-import { cookies } from "next/headers";
+import { draftMode } from "next/headers";
 import { readDbCached } from "@/lib/store";
 import { getAdminSession } from "@/lib/auth";
-import { themeCss, PREVIEW_COOKIE } from "@/lib/siteConfig";
+import { themeCss } from "@/lib/siteConfig";
 import type { SiteConfig } from "@/types/cms";
 import { LoadingSplash } from "@/components/LoadingSplash";
 import { ScrollRevealObserver } from "@/components/ScrollRevealObserver";
 import { SiteImagesProvider } from "@/components/SiteImagesProvider";
-import { getSiteContent } from "@/lib/content";
+import { getSiteImages } from "@/lib/content";
 import { resolveSiteImage } from "@/lib/siteImages";
 
 const exo2 = Exo_2({
@@ -45,8 +45,13 @@ const gildaDisplay = Gilda_Display({
 const resolveSiteConfig = cache(async (): Promise<{ config: SiteConfig; previewing: boolean }> => {
   const { siteConfig } = await readDbCached();
   if (siteConfig.draft) {
-    const wants = (await cookies()).get(PREVIEW_COOKIE)?.value === "1";
-    if (wants && (await getAdminSession())) return { config: siteConfig.draft, previewing: true };
+    let enabled = false;
+    try {
+      enabled = (await draftMode()).isEnabled;
+    } catch {
+      enabled = false;
+    }
+    if (enabled && (await getAdminSession())) return { config: siteConfig.draft, previewing: true };
   }
   return { config: siteConfig.published, previewing: false };
 });
@@ -78,8 +83,11 @@ const SEO_KEYWORDS = [
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
-  const db = await readDbCached();
-  const { config } = await resolveSiteConfig();
+  const [db, { config }, images] = await Promise.all([
+    readDbCached(),
+    resolveSiteConfig(),
+    getSiteImages(),
+  ]);
   const homeSeo = db.seo.find((s) => s.path === "/");
   const title =
     homeSeo?.title ||
@@ -87,7 +95,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     homeSeo?.description ||
     "GA Tours offers affordable car rental Sri Lanka, self-drive & chauffeur-driven vehicle hire, airport transfers, van rental, private tours, and luxury wedding & event transportation islandwide.";
-  const { images } = await getSiteContent();
   const rawOg = homeSeo?.ogImage;
   const ogImage =
     !rawOg ||
@@ -157,9 +164,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const db = await readDbCached();
-  const { config, previewing } = await resolveSiteConfig();
-  const { images } = await getSiteContent();
+  const [db, { config, previewing }, images] = await Promise.all([
+    readDbCached(),
+    resolveSiteConfig(),
+    getSiteImages(),
+  ]);
   const cloud = resolveSiteImage(images, "cloudBank");
   const fontVars = `${exo2.variable} ${publicSans.variable} ${urbanist.variable} ${gildaDisplay.variable}`;
   return (

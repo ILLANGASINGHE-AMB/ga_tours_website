@@ -388,7 +388,7 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
                   <span className={styles.thumbImgWrap}>
                     <img
                       src={thumbSrc}
-                      alt=""
+                      alt={`${vehicle.name} thumbnail`}
                       className={styles.thumbImg}
                       loading="lazy"
                       draggable={false}

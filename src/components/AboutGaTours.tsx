@@ -108,7 +108,7 @@ export function AboutGaTours({ content }: { content: HomeContent }) {
         <div ref={mediaRef} className={styles.photoParallax}>
           <Image
             src={content.aboutImage}
-            alt={content.aboutImageAlt}
+            alt={content.aboutImageAlt || "GA Tours Sri Lanka scenic highlands"}
             fill
             sizes="100vw"
             quality={90}

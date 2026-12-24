@@ -1,5 +1,14 @@
 import { cache } from "react";
+import { revalidateTag } from "next/cache";
 import { USE_SUPABASE, supabaseHeaders, supabaseUrl } from "@/lib/backend";
+
+function safeRevalidateTag(tag: string) {
+  try {
+    revalidateTag(tag);
+  } catch {
+    // Ignore outside Next.js request context.
+  }
+}
 import { mergeTourismPage, type TourismPageContent } from "@/lib/tourismPage";
 import { mergeRentCarPage, type RentCarPageContent } from "@/lib/rentCarPage";
 import { mergeEventsPage, type EventsPageContent } from "@/lib/eventsPage";
@@ -33,17 +42,20 @@ function isMissingTable(status: number, body: string): boolean {
   return body.includes("PGRST205") || body.includes("does not exist");
 }
 
-const SQL_TTL_MS = 10_000;
+const SQL_TTL_MS = 60_000;
 const sqlReadCache = new Map<string, { value: unknown; expiresAt: number }>();
 
 function invalidateSqlCache(table?: string) {
   if (!table) {
     sqlReadCache.clear();
+    safeRevalidateTag("sql-catalog");
     return;
   }
   for (const k of sqlReadCache.keys()) {
     if (k.startsWith(`${table}:`)) sqlReadCache.delete(k);
   }
+  safeRevalidateTag(`sql-${table}`);
+  safeRevalidateTag("sql-catalog");
 }
 
 async function pgSelect<T>(table: string, query: string): Promise<T[] | null> {
@@ -56,7 +68,7 @@ async function pgSelect<T>(table: string, query: string): Promise<T[] | null> {
   try {
     const res = await fetch(`${supabaseUrl()}/rest/v1/${table}?${query}`, {
       headers: supabaseHeaders(),
-      cache: "no-store",
+      next: { revalidate: 60, tags: ["sql-catalog", `sql-${table}`] },
     });
     if (!res.ok) {
       const txt = await res.text().catch(() => "");

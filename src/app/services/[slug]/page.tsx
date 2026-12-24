@@ -4,10 +4,11 @@ import { CheckCircle2, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { InquiryCta } from "@/components/InquiryCta";
 import { getSiteContent } from "@/lib/content";
+import { SITE_URL, absoluteUrl, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
 import { getPublicData } from "@/lib/store";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,26 +16,75 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { services } = await getSiteContent();
   const service = services.find((s) => s.slug === slug);
-  if (!service) return { title: "Service not found | GA Tours" };
-  return { title: `${service.title} | GA Tours`, description: service.summary };
+  if (!service) {
+    return {
+      title: "Service not found | GA Tours",
+      robots: { index: false, follow: false },
+    };
+  }
+  const title = `${service.title} | GA Tours`;
+  const description = service.summary || service.description;
+  const canonicalPath = service.href.startsWith("/") ? service.href : `/services/${service.slug}`;
+  const ogImage = service.image || "/images/og-preview.jpg";
+  return {
+    title,
+    description,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      title,
+      description,
+      url: canonicalPath,
+      type: "website",
+      images: [{ url: ogImage, alt: service.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
 }
 
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
-  const { services } = await getSiteContent();
+  const [{ services }, { settings, vehicles }] = await Promise.all([
+    getSiteContent(),
+    getPublicData(),
+  ]);
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
   // Services with their own dedicated page keep it.
   if (!service.href.startsWith("/services/")) redirect(service.href);
 
-  const { settings, vehicles } = await getPublicData();
   const serviceVehicles = vehicles.filter((v) => v.service === service.slug);
   const whatsapp = service.whatsappNumber || settings.whatsappDefault;
   const sections = service.sections || [];
   const requirements = service.requirements || [];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumbNode([
+        { name: "Home", path: "/" },
+        { name: service.title, path: `/services/${service.slug}` },
+      ]),
+      {
+        "@type": "Service",
+        name: service.title,
+        description: service.summary || service.description,
+        url: absoluteUrl(`/services/${service.slug}`),
+        provider: { "@id": `${SITE_URL}/#business` },
+        areaServed: { "@type": "Country", name: "Sri Lanka" },
+      },
+    ],
+  };
 
   return (
     <PublicShell theme="tourism">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <section className="ga-sl-hero text-ink">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
           <div className="ga-hero-enter">

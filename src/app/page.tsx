@@ -8,35 +8,50 @@ import { Footer } from "@/components/Footer";
 import { MomentsGallery } from "@/components/MomentsGallery";
 import { ServiceMarquee } from "@/components/ServiceMarquee";
 import { WhyGaToursScroll } from "@/components/WhyGaToursScroll";
-import { getPublicData } from "@/lib/store";
+import { getHomePageData } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
 import { resolveSiteImage } from "@/lib/siteImages";
 import { getAdminSecretPath } from "@/lib/adminPath";
+import { SITE_URL, absoluteUrl, serializeJsonLd } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
-  const { settings, homepageSections, navigation, vehicles, testimonials } = await getPublicData();
-  const content = await getSiteContent();
+  const [{ settings, homepageSections, navigation, vehicles, testimonials }, content] =
+    await Promise.all([getHomePageData(), getSiteContent()]);
   const services = content.services;
-  const siteUrl = "https://www.gatoursandrentacar.com";
-  const absoluteUrl = (p: string) => (p.startsWith("/") ? siteUrl + p : p);
+  const sameAs = [settings.facebookUrl, settings.instagramUrl, settings.tiktokUrl].filter(
+    (u): u is string => Boolean(u && u.trim())
+  );
+  const aggregateRating =
+    testimonials.length > 0
+      ? {
+          "@type": "AggregateRating",
+          ratingValue: (
+            testimonials.reduce((sum, item) => sum + item.rating, 0) / testimonials.length
+          ).toFixed(1),
+          reviewCount: String(testimonials.length),
+          bestRating: "5",
+          worstRating: "1",
+        }
+      : undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": ["AutoRental", "TravelAgency", "LocalBusiness"],
-        "@id": `${siteUrl}/#business`,
+        "@id": `${SITE_URL}/#business`,
         name: "GA Tours and Rent a Car",
         alternateName: settings.companyName,
         description:
           "Affordable car rental Sri Lanka, self-drive and chauffeur-driven vehicle hire, Toyota HiAce van rental, airport transfers, private tours, and luxury wedding and event transportation across Sri Lanka.",
-        url: siteUrl,
+        url: SITE_URL,
         image: absoluteUrl(resolveSiteImage(content.images, "shareImage")),
         logo: absoluteUrl(resolveSiteImage(content.images, "footerLogo")),
         telephone: settings.phone,
         email: settings.email,
-        sameAs: settings.facebookUrl ? [settings.facebookUrl] : undefined,
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+        ...(aggregateRating ? { aggregateRating } : {}),
         priceRange: "$$",
         address: {
           "@type": "PostalAddress",
@@ -44,6 +59,11 @@ export default async function HomePage() {
           addressLocality: "Ambalangoda",
           addressRegion: "Southern Province",
           addressCountry: "LK",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 6.2355,
+          longitude: 80.0538,
         },
         areaServed: [
           { "@type": "Country", name: "Sri Lanka" },
@@ -70,7 +90,7 @@ export default async function HomePage() {
                 name: "Rent a Car Sri Lanka",
                 description:
                   "Daily, weekly, and monthly self-drive and chauffeur-driven car rental with Suzuki Wagon R, sedans, SUVs, and family vehicles.",
-                url: `${siteUrl}/rent-a-car`,
+                url: `${SITE_URL}/rent-a-car`,
               },
             },
             {
@@ -80,7 +100,7 @@ export default async function HomePage() {
                 name: "Tourism Services, Private Tours & Airport Transfers Sri Lanka",
                 description:
                   "Private sightseeing tours, customized tour packages, CMB airport pickup and drop-off, hotel transfers, and tourist van rental with driver.",
-                url: `${siteUrl}/tourism`,
+                url: `${SITE_URL}/tourism`,
               },
             },
             {
@@ -90,7 +110,7 @@ export default async function HomePage() {
                 name: "Wedding Car Hire & Event Transportation Sri Lanka",
                 description:
                   "Luxury bridal car hire, Mercedes-Benz and Toyota Prado wedding cars, chauffeur service, corporate event transportation, and VIP transport.",
-                url: `${siteUrl}/wedding-and-events`,
+                url: `${SITE_URL}/wedding-and-events`,
               },
             },
           ],
@@ -98,12 +118,12 @@ export default async function HomePage() {
       },
       {
         "@type": "WebSite",
-        "@id": `${siteUrl}/#website`,
-        url: siteUrl,
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
         name: "GA Tours and Rent a Car",
         description:
           "Car Rental Sri Lanka, Private Tours, Airport Transfers & Wedding Car Hire",
-        publisher: { "@id": `${siteUrl}/#business` },
+        publisher: { "@id": `${SITE_URL}/#business` },
       },
     ],
   };
@@ -152,7 +172,7 @@ export default async function HomePage() {
       />
     </>}
   >
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
     {homepageSections.filter(item => item.visible).map(item => renderSection(item.id))}
     <FeedbackSlider items={testimonials} />
   </CinematicLanding>;

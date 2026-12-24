@@ -178,7 +178,7 @@ export function LoadingSplash({
           <img
             key={slide.src}
             src={slide.src}
-            alt=""
+            alt={`${slide.name}, ${slide.region} backdrop`}
             className={`${styles.bgImage} ${i === index ? styles.bgActive : ""}`}
           />
         ))}
@@ -189,7 +189,7 @@ export function LoadingSplash({
       {/* Subtle logo pulse shown only while waiting for Google Translate so the screen never looks frozen */}
       {!ready && (
         <div className={styles.preparingBadge} aria-hidden="true">
-          <img src={splash.logo} alt="" className={styles.preparingLogo} />
+          <img src={splash.logo} alt={`${companyName} logo`} className={styles.preparingLogo} />
           <span className={styles.preparingBar} />
         </div>
       )}

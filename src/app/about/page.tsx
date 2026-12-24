@@ -3,14 +3,15 @@ import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { AboutPhotoStack } from "@/components/AboutPhotoStack";
-import { getPublicData } from "@/lib/store";
+import { getPublicData, readDbCached } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
+import { SITE_URL, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getPublicData();
-  const seo = data.seo.find((s) => s.path === "/about" || s.path === "/about-us");
+  const db = await readDbCached();
+  const seo = db.seo.find((s) => s.path === "/about" || s.path === "/about-us");
   const title = seo?.title || "About GA Tours | Trusted Car Rental & Tourism Operator in Sri Lanka";
   const description =
     seo?.description ||
@@ -20,15 +21,37 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     alternates: { canonical: "/about" },
     openGraph: { title, description, url: "/about", type: "website", images: ["/images/og-preview.jpg"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
   };
 }
 
 export default async function AboutPage() {
-  const { settings } = await getPublicData();
-  const { aboutPage: about } = await getSiteContent();
+  const [{ settings }, { aboutPage: about }] = await Promise.all([
+    getPublicData(),
+    getSiteContent(),
+  ]);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumbNode([
+        { name: "Home", path: "/" },
+        { name: "About Us", path: "/about" },
+      ]),
+      {
+        "@type": "AboutPage",
+        name: about.headline || "About GA Tours Sri Lanka",
+        url: `${SITE_URL}/about`,
+        mainEntity: { "@id": `${SITE_URL}/#business` },
+      },
+    ],
+  };
 
   return (
     <PublicShell theme="about">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <section className="ga-sl-hero py-16 text-ink lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">

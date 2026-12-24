@@ -8,6 +8,7 @@ import type { ServiceSlug } from "@/types/cms";
 import { mergeTourismPage } from "@/lib/tourismPage";
 import { mergeRentCarPage } from "@/lib/rentCarPage";
 import { mergeEventsPage } from "@/lib/eventsPage";
+import { SITE_URL, absoluteUrl, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
 
 export async function VehicleDetailView({
   service,
@@ -79,8 +80,46 @@ export async function VehicleDetailView({
       .replaceAll("{vehicle}", vehicle.name)
   );
 
+  const serviceTitle =
+    service === "rent-a-car"
+      ? "Rent a Car"
+      : service === "tourism"
+        ? "Tourism"
+        : "Weddings & Events";
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumbNode([
+        { name: "Home", path: "/" },
+        { name: serviceTitle, path: `/${service}` },
+        { name: vehicle.name, path: `/${vehicle.service}/${vehicle.slug}` },
+      ]),
+      {
+        "@type": "Vehicle",
+        name: vehicle.name,
+        description: vehicle.description || vehicle.tagline,
+        url: absoluteUrl(`/${vehicle.service}/${vehicle.slug}`),
+        ...(vehicle.image ? { image: absoluteUrl(vehicle.image) } : {}),
+        ...(vehicle.manufacturer
+          ? { brand: { "@type": "Brand", name: vehicle.manufacturer } }
+          : {}),
+        ...(vehicle.specs.transmission
+          ? { vehicleTransmission: vehicle.specs.transmission }
+          : {}),
+        ...(vehicle.specs.fuelType ? { fuelType: vehicle.specs.fuelType } : {}),
+        ...(vehicle.specs.color ? { color: vehicle.specs.color } : {}),
+        provider: { "@id": `${SITE_URL}/#business` },
+      },
+    ],
+  };
+
   return (
     <PublicShell theme={pageTheme}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <VehicleDetailExperience
         service={service}
         vehicle={vehicle}

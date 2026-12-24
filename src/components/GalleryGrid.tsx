@@ -300,7 +300,7 @@ export function GalleryGrid({
               <img
                 key={`amb-${activeItem.id}`}
                 src={activeItem.image}
-                alt=""
+                alt={`${activeItem.alt || activeItem.title} backdrop`}
                 className={styles.ambientImg}
                 draggable={false}
               />
@@ -430,7 +430,7 @@ export function GalleryGrid({
                       >
                         <img
                           src={thumb.image}
-                          alt=""
+                          alt={thumb.alt || thumb.title}
                           className={styles.thumbImg}
                           draggable={false}
                         />

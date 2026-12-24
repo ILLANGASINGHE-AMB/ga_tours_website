@@ -4,13 +4,14 @@ import { ArrowRight, Compass, MapPin, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { DestinationsCatalog } from "@/components/DestinationsCatalog";
 import { getSiteContent } from "@/lib/content";
-import { getPublicData } from "@/lib/store";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import { getPublicData, readDbCached } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getPublicData();
-  const seo = data.seo.find((s) => s.path === "/destinations");
+  const db = await readDbCached();
+  const seo = db.seo.find((s) => s.path === "/destinations");
   const title =
     seo?.title ||
     "Sri Lanka Tour Destinations | Private Sightseeing — GA Tours";
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     alternates: { canonical: "/destinations" },
     openGraph: { title, description, url: "/destinations", type: "website", images: ["/images/og-preview.jpg"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
   };
 }
 
@@ -31,8 +33,16 @@ export default async function DestinationsPage() {
     getPublicData(),
   ]);
   const whatsappNumber = settings.whatsappTourism || settings.whatsappDefault;
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Destinations", path: "/destinations" },
+  ]);
   return (
     <PublicShell theme="destinations">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       <section className="ga-sl-hero py-16 text-ink lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">

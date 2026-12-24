@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { draftMode } from "next/headers";
 import { ADMIN_RESPONSE_HEADERS, getAdminSession } from "@/lib/auth";
 import { checkRateLimit, clientIp, rateLimitHeaders } from "@/lib/rateLimit";
 import { addActivity, readDb, writeDb } from "@/lib/store";
@@ -156,6 +157,9 @@ export async function POST(request: Request) {
       break;
     case "preview-on":
     case "preview-off": {
+      const dm = await draftMode();
+      if (action === "preview-on") dm.enable();
+      else dm.disable();
       const res = NextResponse.json({ siteContent: state }, { headers: ADMIN_RESPONSE_HEADERS });
       res.cookies.set(PREVIEW_COOKIE, action === "preview-on" ? "1" : "", {
         httpOnly: true,
@@ -171,11 +175,14 @@ export async function POST(request: Request) {
   }
   await writeDb(db);
   await cleanupRemovedUploads(beforeMedia, db);
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/destinations");
   revalidatePath("/destinations/[slug]", "page");
   revalidatePath("/services/[slug]", "page");
+  revalidatePath("/gallery");
+  revalidatePath("/gallery/[slug]", "page");
   revalidatePath("/tourism");
   revalidatePath("/about");
+  revalidatePath("/sitemap.xml");
   return NextResponse.json({ siteContent: state }, { headers: ADMIN_RESPONSE_HEADERS });
 }

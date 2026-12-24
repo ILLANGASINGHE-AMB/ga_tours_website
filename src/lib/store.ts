@@ -103,6 +103,31 @@ export function addActivity(
   }
 }
 
+/** Focused data loader for the homepage so it never queries unused inner-page SQL tables. */
+export const getHomePageData = cache(async () => {
+  const [db, sqlVehicles, sqlFeedbacks] = await Promise.all([
+    readDbCached(),
+    sqlListVehicles(),
+    sqlListFeedbacks(),
+  ]);
+  const vehicles = sqlVehicles ?? db.vehicles;
+  const rawTestimonials = sqlFeedbacks ?? db.testimonials;
+  const publicTestimonials = rawTestimonials
+    .filter((t) => t.status === "Approved" && t.published)
+    .map(({ email: _email, ...rest }) => {
+      void _email;
+      return rest;
+    });
+
+  return {
+    settings: db.settings,
+    homepageSections: [...db.homepageSections].sort((a, b) => a.order - b.order),
+    navigation: [...db.navigation].filter((n) => n.visible).sort((a, b) => a.order - b.order),
+    vehicles: [...vehicles].filter((v) => v.active && !v.archived).sort((a, b) => a.order - b.order),
+    testimonials: publicTestimonials,
+  };
+});
+
 export const getPublicData = cache(async () => {
   const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlFeedbacks, sqlTourismPage, sqlFaqs, sqlRentCarPage, sqlEventsPage] = await Promise.all([
 
