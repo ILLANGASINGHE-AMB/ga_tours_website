@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   // Defense-in-depth: only allow rendering when rewritten through the hidden secret URL in middleware.
   const headerStore = await headers();
-  if (headerStore.get(ADMIN_GATE_HEADER) !== getAdminGateToken()) {
+  if (headerStore.get(ADMIN_GATE_HEADER) !== (await getAdminGateToken())) {
     notFound();
   }
 

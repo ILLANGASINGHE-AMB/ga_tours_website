@@ -1,13 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_GATE_HEADER, getAdminGateToken, getAdminSecretPath } from "@/lib/adminPath";
+import { localRateCheck, sharedRateCheck, type EdgeRateResult } from "@/lib/edgeRateLimit";
 
-interface EdgeBucket {
-  count: number;
-  resetAt: number;
-}
-
-const MAX_EDGE_BUCKETS = 3000;
-const edgeBuckets = new Map<string, EdgeBucket>();
+type RateResult = EdgeRateResult;
 
 function getEdgeIp(request: NextRequest): string {
   const candidates = [
@@ -26,28 +21,7 @@ function getEdgeIp(request: NextRequest): string {
   return "unknown";
 }
 
-function edgeRateCheck(scope: string, ip: string, limit: number, windowMs: number) {
-  const now = Date.now();
-  if (edgeBuckets.size >= MAX_EDGE_BUCKETS) {
-    for (const [k, v] of edgeBuckets) {
-      if (v.resetAt <= now) edgeBuckets.delete(k);
-    }
-  }
-  const key = `${scope}:${ip}`;
-  const existing = edgeBuckets.get(key);
-  if (!existing || existing.resetAt <= now) {
-    const resetAt = now + windowMs;
-    edgeBuckets.set(key, { count: 1, resetAt });
-    return { allowed: true, limit, remaining: Math.max(0, limit - 1), resetAt, retryAfter: 0 };
-  }
-  existing.count += 1;
-  const allowed = existing.count <= limit;
-  const remaining = Math.max(0, limit - existing.count);
-  const retryAfter = allowed ? 0 : Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
-  return { allowed, limit, remaining, resetAt: existing.resetAt, retryAfter };
-}
-
-function tooManyResponse(res: ReturnType<typeof edgeRateCheck>) {
+function tooManyResponse(res: RateResult) {
   return NextResponse.json(
     { error: "Too many requests. Please try again shortly." },
     {
@@ -61,6 +35,36 @@ function tooManyResponse(res: ReturnType<typeof edgeRateCheck>) {
       },
     }
   );
+}
+
+/**
+ * Strict nonce-based CSP for the admin portal only. The admin page is always server-rendered per
+ * request, so Next.js can attach the nonce to its own scripts. Public pages are statically cached
+ * and cannot carry a per-request nonce, so they keep the baseline policy from next.config.ts.
+ */
+function adminCsp(nonce: string): string {
+  const isProd = process.env.NODE_ENV === "production";
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'` + (isProd ? "" : " 'unsafe-eval'"),
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob: https:",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "connect-src 'self' https://*.supabase.co",
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "object-src 'none'",
+    ...(isProd ? ["upgrade-insecure-requests"] : []),
+  ].join("; ");
+}
+
+function newNonce(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
 }
 
 function isSameOriginMutation(request: NextRequest): boolean {
@@ -113,7 +117,7 @@ function isHiddenOrProbePath(pathname: string): boolean {
   return false;
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const ip = getEdgeIp(request);
   const secretAdminPath = getAdminSecretPath();
@@ -124,16 +128,21 @@ export function middleware(request: NextRequest) {
 
   // 1. Secret Admin Portal rewrite -> internally maps `/<ADMIN_SECRET_PATH>` to `/admin`
   if (pathname === secretAdminPath || pathname.startsWith(`${secretAdminPath}/`)) {
-    const portalLimit = edgeRateCheck("admin_portal", ip, 40, 5 * 60 * 1000);
+    const portalLimit = await sharedRateCheck("admin_portal", ip, 40, 5 * 60 * 1000);
     if (!portalLimit.allowed) return tooManyResponse(portalLimit);
 
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = "/admin" + pathname.slice(secretAdminPath.length);
-    sanitizedHeaders.set(ADMIN_GATE_HEADER, getAdminGateToken());
+    sanitizedHeaders.set(ADMIN_GATE_HEADER, await getAdminGateToken());
+
+    // Strict nonce CSP: Next.js reads the nonce from the request's CSP header and tags its scripts.
+    const csp = adminCsp(newNonce());
+    sanitizedHeaders.set("Content-Security-Policy", csp);
 
     const res = NextResponse.rewrite(targetUrl, {
       request: { headers: sanitizedHeaders },
     });
+    res.headers.set("Content-Security-Policy", csp);
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
     res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
     res.headers.set("Pragma", "no-cache");
@@ -142,7 +151,7 @@ export function middleware(request: NextRequest) {
 
   // 2. Hide `/admin`, internal dev routes, and common exploit scanner paths behind a clean 404
   if (isHiddenOrProbePath(pathname)) {
-    const probeLimit = edgeRateCheck("probe", ip, 15, 5 * 60 * 1000);
+    const probeLimit = await sharedRateCheck("probe", ip, 15, 5 * 60 * 1000);
     if (!probeLimit.allowed) return tooManyResponse(probeLimit);
 
     const notFoundUrl = request.nextUrl.clone();
@@ -175,19 +184,19 @@ export function middleware(request: NextRequest) {
 
     // Per-endpoint Edge rate limits
     if (pathname === "/api/admin/auth" && request.method === "POST") {
-      const check = edgeRateCheck("edge_auth", ip, 12, 15 * 60 * 1000);
+      const check = await sharedRateCheck("edge_auth", ip, 12, 15 * 60 * 1000);
       if (!check.allowed) return tooManyResponse(check);
     } else if (isAdminApi) {
-      const check = edgeRateCheck("edge_admin", ip, 120, 60 * 1000);
+      const check = localRateCheck("edge_admin", ip, 120, 60 * 1000);
       if (!check.allowed) return tooManyResponse(check);
     } else if (isFeedbackApi && request.method === "POST") {
-      const check = edgeRateCheck("edge_feedback", ip, 6, 15 * 60 * 1000);
+      const check = await sharedRateCheck("edge_feedback", ip, 6, 15 * 60 * 1000);
       if (!check.allowed) return tooManyResponse(check);
     } else if (isRentalDocsUploadApi && request.method === "POST") {
-      const check = edgeRateCheck("edge_rental_docs", ip, 12, 15 * 60 * 1000);
+      const check = await sharedRateCheck("edge_rental_docs", ip, 12, 15 * 60 * 1000);
       if (!check.allowed) return tooManyResponse(check);
     } else if (isPublicApi) {
-      const check = edgeRateCheck("edge_public", ip, 60, 60 * 1000);
+      const check = localRateCheck("edge_public", ip, 60, 60 * 1000);
       if (!check.allowed) return tooManyResponse(check);
     }
 

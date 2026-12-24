@@ -14,6 +14,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { IS_SERVERLESS, USE_SUPABASE } from "@/lib/backend";
+import { checkSecondFactor } from "@/lib/twoFactor";
 import {
   checkRateLimit,
   clearFailures,
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = (await request.json()) as { email?: string; password?: string };
+    const body = (await request.json()) as { email?: string; password?: string; code?: string };
     const email = (body.email || "").trim().toLowerCase().slice(0, 200);
     const password = (body.password || "").slice(0, 200);
 
@@ -98,6 +99,36 @@ export async function POST(request: Request) {
         },
         { status: 401, headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(burst) } }
       );
+    }
+
+    // Second factor: the password was correct, but the account also needs a code from the authenticator app.
+    if (user.totpEnabled) {
+      const code = typeof body.code === "string" ? body.code.slice(0, 32) : "";
+      if (!code.trim()) {
+        return NextResponse.json(
+          { needsCode: true },
+          { headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(burst) } }
+        );
+      }
+      const factor = checkSecondFactor(user, code);
+      if (!factor) {
+        const acctFails = await recordFailure("acct", `${ip}|${email}`, MAX_PER_ACCOUNT);
+        await recordFailure("ip", ip, MAX_PER_IP);
+        await logSecurityEvent("admin_2fa_failed", email, ip, `Wrong verification code (attempt #${acctFails}).`);
+        return NextResponse.json(
+          { error: "That verification code is not correct.", needsCode: true },
+          { status: 401, headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(burst) } }
+        );
+      }
+      await writeDb(db); // saves the used time step / burned recovery code
+      if (factor === "recovery") {
+        await logSecurityEvent(
+          "admin_2fa_recovery_used",
+          email,
+          ip,
+          `Recovery code used; ${user.recoveryHashes?.length ?? 0} left.`
+        );
+      }
     }
 
     await clearFailures("acct", `${ip}|${email}`);

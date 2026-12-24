@@ -28,6 +28,7 @@ import {
 import { useAdminUi } from "@/components/admin/AdminUi";
 import { useSiteImage } from "@/components/SiteImagesProvider";
 import { ChangePasswordButton } from "@/components/admin/ChangePassword";
+import { TwoFactorButton } from "@/components/admin/TwoFactor";
 import { FleetEditor } from "@/components/admin/FleetEditor";
 import { ServicesEditor } from "@/components/admin/ServicesEditor";
 import { TourismCardsEditor } from "@/components/admin/TourismCardsEditor";
@@ -92,6 +93,8 @@ export function AdminClient() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginExiting, setLoginExiting] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState("");
 
   async function loadAdmin(options?: { silent?: boolean }) {
     if (!options?.silent) setLoading(true);
@@ -186,10 +189,20 @@ export function AdminClient() {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(needsCode ? { email, password, code } : { email, password }),
       });
-      const json = (await res.json()) as { error?: string };
+      const json = (await res.json()) as { error?: string; needsCode?: boolean };
+      if (json.needsCode) {
+        setNeedsCode(true);
+        if (!res.ok) {
+          setCode("");
+          throw new Error(json.error || "Sign in failed.");
+        }
+        return;
+      }
       if (!res.ok) throw new Error(json.error || "Sign in failed.");
+      setNeedsCode(false);
+      setCode("");
       await loadAdmin({ silent: true });
     } catch (err) {
       setLoginExiting(false);
@@ -309,9 +322,41 @@ export function AdminClient() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter admin password"
+                readOnly={needsCode}
                 className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-sm outline-none focus:border-forest focus:bg-white"
               />
             </div>
+            {needsCode && (
+              <div className="ga-admin-tab-enter">
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  Verification Code
+                </label>
+                <input
+                  required
+                  autoFocus
+                  inputMode="text"
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  placeholder="6-digit code or recovery code"
+                  className="w-full rounded-xl border border-border-soft bg-surface px-4 py-3 text-sm tracking-widest outline-none focus:border-forest focus:bg-white"
+                />
+                <p className="mt-1 text-[11px] text-ink-muted">
+                  Open your authenticator app and enter the current code.{" "}
+                  <button
+                    type="button"
+                    className="font-semibold underline"
+                    onClick={() => {
+                      setNeedsCode(false);
+                      setCode("");
+                      setLoginError(null);
+                    }}
+                  >
+                    Start over
+                  </button>
+                </p>
+              </div>
+            )}
             <button
               type="submit"
               disabled={loginBusy}
@@ -564,6 +609,7 @@ export function AdminClient() {
               View Public Site
             </Link>
             <ChangePasswordButton />
+            <TwoFactorButton />
             <button
               type="button"
               onClick={handleLogout}

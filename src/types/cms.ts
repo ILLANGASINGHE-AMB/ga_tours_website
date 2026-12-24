@@ -204,6 +204,13 @@ export interface AdminUser {
   name: string;
   role: "Super Admin" | "Manager";
   passwordHash: string;
+  /** Two-factor sign-in (TOTP). The secret is AES-GCM encrypted; see src/lib/totp.ts. */
+  totpSecretEnc?: string;
+  totpEnabled?: boolean;
+  /** Last accepted 30-second time step, so a code cannot be used twice. */
+  totpLastStep?: number;
+  /** SHA-256 hashes of unused one-time recovery codes. */
+  recoveryHashes?: string[];
 }
 
 export interface TourismCard {
