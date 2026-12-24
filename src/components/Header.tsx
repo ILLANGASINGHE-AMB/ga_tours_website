@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowLeft, ChevronDown, Menu } from "lucide-react";
 import type { NavContent } from "@/types/cms";
 import { useSiteImage } from "@/components/SiteImagesProvider";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import "./site-navigation.css";
 
 const DEFAULT_SERVICES = [
@@ -135,6 +136,7 @@ export function Header({ nav, services = DEFAULT_SERVICES, inquireLabel = "Inqui
         })}
       </nav>
       <div className="ga-nav-end">
+        <LanguageSwitcher />
         <Link href="/contact" className="ga-nav-book" onClick={event => follow(event)}>{inquireLabel}</Link>
         <button
           type="button"

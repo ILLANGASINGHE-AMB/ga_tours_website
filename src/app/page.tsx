@@ -134,11 +134,11 @@ export default async function HomePage() {
     whatsappNumber={settings.whatsappTourism || settings.whatsappDefault}
     exploreHeading={content.home.exploreHeading}
     viewAllLabel={content.home.exploreViewAllLabel}
-    afterHero={<FreightScroll content={content.freight} services={services} />}
+    afterHero={<FreightScroll key="freight" content={content.freight} services={services} />}
     beforeDestinations={showWhyChooseUs ? (
       <>
-        <ServiceMarquee items={content.marquee} />
-        <WhyGaToursScroll content={content.why} />
+        <ServiceMarquee key="marquee" items={content.marquee} />
+        <WhyGaToursScroll key="why" content={content.why} />
       </>
     ) : null}
     footer={<>
