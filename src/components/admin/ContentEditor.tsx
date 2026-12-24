@@ -691,19 +691,42 @@ function MomentsEditor({
 }) {
   const [title, setTitle] = useState("");
   const [upBusy, setUpBusy] = useState<string | null>(null);
+  const [openPhoto, setOpenPhoto] = useState<string | null>(null);
   const set = (i: number, patch: Partial<MomentCollection>) => update((l) => { Object.assign(l[i], patch); });
+
+  const titleFromFile = (name: string) =>
+    name
+      .replace(/\.[^.]+$/, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\b\w/g, (ch) => ch.toUpperCase())
+      .slice(0, 80);
 
   async function addPhotos(i: number, files: FileList | null) {
     if (!files?.length) return;
-    setUpBusy(items[i].slug);
+    const slug = items[i].slug;
+    const names = Array.from(files).map((f) => titleFromFile(f.name));
+    setUpBusy(slug);
     try {
       const urls = await uploadImages(files);
+      let firstPhotoKey: string | null = null;
       update((l) => {
-        for (const u of urls) {
-          l[i].curatedPhotos.push({ id: `mom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, title: "", caption: "", image: u, alt: "", category: l[i].categories[0] ?? "Tourism" });
-        }
+        urls.forEach((u, idx) => {
+          const id = `mom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+          if (idx === 0) firstPhotoKey = slug + id;
+          l[i].curatedPhotos.push({
+            id,
+            title: names[idx] || "",
+            caption: "",
+            image: u,
+            alt: names[idx] || "",
+            category: l[i].categories[0] ?? "Tourism",
+          });
+        });
       });
-      notify("info", `${urls.length} photo(s) added. Add titles, then save the draft.`);
+      if (firstPhotoKey) setOpenPhoto(firstPhotoKey);
+      notify("info", `${urls.length} photo(s) added. Edit titles if needed, then save the draft.`);
     } catch (e) {
       notify("error", e instanceof Error ? e.message : "Upload failed.");
     } finally {
@@ -769,15 +792,17 @@ function MomentsEditor({
               </label>
             </div>
             <div className="space-y-2">
-              {c.curatedPhotos.map((p, pi) => (
+              {c.curatedPhotos.map((p, pi) => {
+                const photoKey = c.slug + p.id;
+                return (
                 <Collapse
                   key={p.id}
                   title={p.title || "Untitled photo"}
                   subtitle={p.category}
                   thumb={p.image}
-                  open={open === c.slug + p.id}
-                  onToggle={() => toggle(c.slug + p.id)}
-                  actions={<button type="button" aria-label="Delete photo" onClick={async () => { if (await confirmDelete({ title: "Delete this photo?", message: p.title ? `"${p.title}" will be removed from "${c.title}".` : undefined })) update((l) => { l[i].curatedPhotos.splice(pi, 1); }); }} className="shrink-0 p-2 text-red-600"><Trash2 className="h-4 w-4" /></button>}
+                  open={openPhoto === photoKey}
+                  onToggle={() => setOpenPhoto((prev) => (prev === photoKey ? null : photoKey))}
+                  actions={<button type="button" aria-label="Delete photo" onClick={async () => { if (await confirmDelete({ title: "Delete this photo?", message: p.title ? `"${p.title}" will be removed from "${c.title}".` : undefined })) { if (openPhoto === photoKey) setOpenPhoto(null); update((l) => { l[i].curatedPhotos.splice(pi, 1); }); } }} className="shrink-0 p-2 text-red-600"><Trash2 className="h-4 w-4" /></button>}
                 >
                   <ImageField label="Photo" value={p.image} onChange={(v) => update((l) => { l[i].curatedPhotos[pi].image = v; })} />
                   <TextField label="Title" value={p.title} onChange={(v) => update((l) => { l[i].curatedPhotos[pi].title = v; })} />
@@ -790,7 +815,8 @@ function MomentsEditor({
                     </select>
                   </div>
                 </Collapse>
-              ))}
+                );
+              })}
             </div>
           </div>
 
