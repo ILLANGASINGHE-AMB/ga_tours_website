@@ -48,7 +48,7 @@ export function ChangePasswordButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3.5 py-3 text-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white lg:py-2.5 lg:text-xs"
+        className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3.5 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/10 hover:text-white lg:py-2 lg:text-xs"
       >
         <KeyRound className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
         Change Password

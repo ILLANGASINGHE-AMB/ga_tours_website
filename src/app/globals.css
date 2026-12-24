@@ -423,6 +423,24 @@ body::-webkit-scrollbar {
   animation: gaAdminItemRise 0.44s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
+.ga-admin-nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.ga-admin-nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ga-admin-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ga-admin-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ga-page-fade,
   .ga-admin-login-screen,

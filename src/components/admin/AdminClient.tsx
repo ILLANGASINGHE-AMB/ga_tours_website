@@ -466,8 +466,8 @@ export function AdminClient() {
   return (
     <div className="admin-root ga-admin-shell min-h-screen bg-surface flex flex-col lg:flex-row" style={{ "--bar": barHidden && !menuOpen ? "0px" : "2.75rem" } as React.CSSProperties}>
       {/* Sidebar (desktop) / one slim top bar with menu (mobile) */}
-      <aside className={cn("ga-admin-sidebar sticky top-0 z-50 flex w-full shrink-0 flex-col bg-ink text-white transition-transform duration-200 lg:h-screen lg:w-64 lg:translate-y-0 lg:self-start lg:overflow-hidden", barHidden && !menuOpen && "-translate-y-full")}>
-        <div className="flex h-11 items-center justify-between gap-2 border-b border-white/10 pl-4 pr-2 lg:h-auto lg:px-5 lg:py-4">
+      <aside className={cn("ga-admin-sidebar sticky top-0 z-50 flex w-full shrink-0 flex-col bg-ink text-white transition-transform duration-200 lg:h-[100dvh] lg:w-64 lg:translate-y-0 lg:self-start lg:overflow-hidden", barHidden && !menuOpen && "-translate-y-full")}>
+        <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-white/10 pl-4 pr-2 lg:h-auto lg:px-5 lg:py-3.5">
           {/* desktop: logo block */}
           <div className="hidden lg:flex lg:flex-col lg:items-start lg:gap-1.5">
             <div className="inline-block rounded-xl bg-white px-2.5 py-1.5">
@@ -510,16 +510,16 @@ export function AdminClient() {
             menuOpen
               ? "absolute inset-x-0 top-11 flex max-h-[calc(100dvh-2.75rem)] overflow-y-auto border-t border-white/10 shadow-2xl"
               : "hidden",
-            "lg:static lg:flex lg:max-h-none lg:flex-1 lg:overflow-visible lg:border-0 lg:shadow-none"
+            "lg:static lg:flex lg:max-h-none lg:min-h-0 lg:flex-1 lg:overflow-hidden lg:border-0 lg:shadow-none"
           )}
         >
-          <div className="flex items-center gap-3 px-4 pt-4 lg:hidden">
+          <div className="flex shrink-0 items-center gap-3 px-4 pt-4 lg:hidden">
             <div className="inline-block rounded-lg bg-white px-2 py-1">
               <img src={siteImg("adminLogo")} alt="GA Tours logo" className="h-6 w-auto object-contain" />
             </div>
             <p className="text-[10px] uppercase tracking-wider text-white/60">CMS Admin</p>
           </div>
-          <nav className="flex flex-col gap-4 p-3 lg:gap-2 lg:py-2">
+          <nav className="ga-admin-nav flex flex-col gap-4 p-3 lg:min-h-0 lg:flex-1 lg:gap-2 lg:overflow-y-auto lg:overscroll-contain lg:py-2.5">
             {navGroups.map((group) => (
               <div key={group.title} className="flex flex-col gap-1 lg:gap-0.5">
                 <p className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-widest text-white/40">{group.title}</p>
@@ -534,7 +534,7 @@ export function AdminClient() {
                       window.scrollTo({ top: 0 });
                     }}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-sm font-semibold transition lg:py-2 lg:text-xs",
+                      "flex items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-sm font-semibold transition lg:py-1.5 lg:text-xs",
                       tab === item.id ? "bg-accent text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"
                     )}
                   >
@@ -553,12 +553,12 @@ export function AdminClient() {
             ))}
           </nav>
 
-          <div className="flex flex-col gap-2 border-t border-white/10 p-4 lg:gap-1 lg:p-3">
+          <div className="flex shrink-0 flex-col gap-2 border-t border-white/10 bg-ink p-4 lg:gap-1.5 lg:p-3">
             <p className="px-1 text-[11px] text-white/50 lg:hidden">Signed in as {adminName}</p>
             <Link
               href="/"
               target="_blank"
-              className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3.5 py-3 text-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white lg:py-2.5 lg:text-xs"
+              className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3.5 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/10 hover:text-white lg:py-2 lg:text-xs"
             >
               <ExternalLink className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
               View Public Site
@@ -567,7 +567,7 @@ export function AdminClient() {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex items-center justify-center gap-2 rounded-xl px-3.5 py-3 text-sm font-semibold text-red-300 hover:bg-white/5 lg:py-2.5 lg:text-xs"
+              className="flex items-center justify-center gap-2 rounded-xl border border-red-400/25 bg-red-500/10 px-3.5 py-3 text-sm font-semibold text-red-200 transition hover:bg-red-500/20 hover:text-white lg:py-2 lg:text-xs"
             >
               <LogOut className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
               Sign Out
