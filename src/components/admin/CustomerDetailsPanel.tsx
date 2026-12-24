@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarClock,
   Car,
@@ -73,6 +73,8 @@ export function CustomerDetailsPanel({
   onCountChange?: (count: number) => void;
 }) {
   const { notify, confirmDelete } = useAdminUi();
+  const onCountChangeRef = useRef(onCountChange);
+  onCountChangeRef.current = onCountChange;
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [records, setRecords] = useState<CustomerRecord[]>([]);
@@ -128,14 +130,14 @@ export function CustomerDetailsPanel({
         settings: RentalDocSettings;
       };
       setRecords(json.records);
-      onCountChange?.(json.records.length);
+      onCountChangeRef.current?.(json.records.length);
       syncFormFromSettings(json.settings);
     } catch (err) {
       notify("error", err instanceof Error ? err.message : "Failed to load customer details.");
     } finally {
       setLoading(false);
     }
-  }, [notify, onCountChange, syncFormFromSettings]);
+  }, [notify, syncFormFromSettings]);
 
   useEffect(() => {
     void loadCustomers();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -78,6 +78,9 @@ export function AdminClient() {
   const [data, setData] = useState<AdminData | null>(null);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [customerCount, setCustomerCount] = useState<number | undefined>(undefined);
+  const handleCustomerCountChange = useCallback((count: number) => {
+    setCustomerCount(count || undefined);
+  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [barHidden, setBarHidden] = useState(false);
   const { notify } = useAdminUi();
@@ -775,9 +778,7 @@ export function AdminClient() {
 
         {/* CUSTOMER DETAILS */}
         {tab === "customers" && (
-          <CustomerDetailsPanel
-            onCountChange={(count) => setCustomerCount(count || undefined)}
-          />
+          <CustomerDetailsPanel onCountChange={handleCustomerCountChange} />
         )}
 
         {/* FEEDBACK */}
