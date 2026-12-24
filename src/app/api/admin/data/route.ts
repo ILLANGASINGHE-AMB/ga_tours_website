@@ -8,6 +8,10 @@ import {
   mergeSqlDestinations,
   mergeSqlServices,
   sqlGetAboutSection,
+  sqlGetTourismPage,
+  sqlListFaqs,
+  sqlSaveTourismPage,
+  sqlSyncFaqs,
   sqlGetExploreSection,
   sqlListDestinations,
   sqlListFeedbacks,
@@ -28,6 +32,7 @@ import type {
   AboutPageContent,
   Database,
   DestinationEntry,
+  FAQItem,
   GalleryItem,
   ServiceContent,
   Testimonial,
@@ -35,7 +40,9 @@ import type {
   Vehicle,
 } from "@/types/cms";
 import { z } from "zod";
+import { USE_SUPABASE } from "@/lib/backend";
 import { assetPath } from "@/lib/siteConfig";
+import { TOURISM_PAGE_KEYS, type TourismPageContent } from "@/lib/tourismPage";
 
 const str = (max: number) => z.string().trim().max(max);
 const slugStr = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80);
@@ -162,6 +169,7 @@ const vehiclesSchema = z.array(
     categoryLabel: str(60),
     manufacturer: str(60).optional(),
     backdropWord: str(40).optional(),
+    heroHeadline: str(120).optional(),
     tagline: str(300),
     description: str(3000),
     startingPrice: str(60).optional(),
@@ -271,6 +279,13 @@ const tourismCardsSchema = z.array(
   "Duplicate tourism card id."
 );
 
+const tourismPageSchema = z.object(
+  Object.fromEntries(TOURISM_PAGE_KEYS.map((k) => [k, str(600).min(1)])) as Record<
+    (typeof TOURISM_PAGE_KEYS)[number],
+    z.ZodString
+  >
+);
+
 const exploreSectionSchema = z.object({
   heading: str(80).min(1),
   viewAllLabel: str(40),
@@ -308,7 +323,7 @@ const testimonialsSchema = z.array(
 export const dynamic = "force-dynamic";
 
 async function hydrateFromSqlTables(db: Database) {
-  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore, sqlAbout, sqlFeedbacks] = await Promise.all([
+  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore, sqlAbout, sqlFeedbacks, sqlTourismPage, sqlFaqs] = await Promise.all([
     sqlListVehicles(),
     sqlListGallery(),
     sqlListServices(),
@@ -317,6 +332,8 @@ async function hydrateFromSqlTables(db: Database) {
     sqlGetExploreSection(),
     sqlGetAboutSection(),
     sqlListFeedbacks(),
+    sqlGetTourismPage(),
+    sqlListFaqs(),
   ]);
   if (sqlVehicles !== null) db.vehicles = sqlVehicles;
   if (sqlGallery !== null) db.gallery = sqlGallery;
@@ -346,6 +363,8 @@ async function hydrateFromSqlTables(db: Database) {
   if (sqlFeedbacks !== null) {
     db.testimonials = sqlFeedbacks;
   }
+  if (sqlTourismPage !== null) db.tourismPage = sqlTourismPage;
+  if (sqlFaqs !== null) db.faqs = sqlFaqs;
   return db;
 }
 
@@ -431,6 +450,7 @@ export async function PATCH(request: Request) {
       "exploreSection",
       "aboutSection",
       "faqs",
+      "tourismPage",
       "testimonials",
       "gallery",
       "seo",
@@ -453,6 +473,7 @@ export async function PATCH(request: Request) {
       services: servicesSchema,
       destinations: destinationsSchema,
       tourismCards: tourismCardsSchema,
+      tourismPage: tourismPageSchema,
       exploreSection: exploreSectionSchema,
       aboutSection: aboutSectionSchema,
       testimonials: testimonialsSchema,
@@ -531,6 +552,19 @@ export async function PATCH(request: Request) {
       await sqlSaveAboutSection(nextAbout);
       if (db.siteContent?.published) db.siteContent.published.aboutPage = nextAbout;
       if (db.siteContent?.draft) db.siteContent.draft.aboutPage = nextAbout;
+    } else if (body.section === "tourismPage") {
+      const content = value as TourismPageContent;
+      const saved = await sqlSaveTourismPage(content);
+      if (!saved && USE_SUPABASE) {
+        throw new Error(
+          "The tourism_page table was not found. Run supabase/migrations/20261224_10_tourism_page.sql in the Supabase SQL Editor, then save again."
+        );
+      }
+      db.tourismPage = content;
+    } else if (body.section === "faqs") {
+      const list = value as FAQItem[];
+      await sqlSyncFaqs(list);
+      db.faqs = list;
     } else if (body.section === "testimonials") {
       const list = value as Testimonial[];
       await sqlSyncFeedbacks(list);
@@ -571,8 +605,12 @@ export async function PATCH(request: Request) {
       revalidatePath("/destinations");
       revalidatePath("/destinations/[slug]", "page");
       revalidatePath("/tourism");
-    } else if (body.section === "tourismCards") {
+    } else if (body.section === "tourismCards" || body.section === "tourismPage") {
       revalidatePath("/tourism");
+    } else if (body.section === "faqs") {
+      revalidatePath("/tourism");
+      revalidatePath("/rent-a-car");
+      revalidatePath("/wedding-and-events");
     } else if (body.section === "exploreSection") {
       revalidatePath("/");
     } else if (body.section === "aboutSection") {
@@ -591,7 +629,7 @@ export async function PATCH(request: Request) {
   } catch (e) {
     console.error("Admin PATCH /api/admin/data error:", e);
     const msg =
-      e instanceof Error && e.message.includes("20261224_08_editable_services.sql")
+      e instanceof Error && (e.message.includes("20261224_08_editable_services.sql") || e.message.includes("20261224_10_tourism_page.sql"))
         ? e.message
         : "Failed to save changes.";
     return NextResponse.json(

@@ -5,6 +5,7 @@ import { VehicleDetailExperience } from "@/components/VehicleDetailExperience";
 import { getPublicData } from "@/lib/store";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import type { ServiceSlug } from "@/types/cms";
+import { mergeTourismPage } from "@/lib/tourismPage";
 
 export async function VehicleDetailView({
   service,
@@ -18,6 +19,9 @@ export async function VehicleDetailView({
     data.vehicles.find((v) => v.service === service && v.slug === slug) ||
     data.vehicles.find((v) => v.slug === slug);
 
+  // Editable wording (Admin -> Tourism Page -> Vehicle Page) applies to /tourism/<vehicle> only.
+  const labels = service === "tourism" ? mergeTourismPage(data.tourismPage as unknown as Record<string, unknown>) : undefined;
+
   const pageTheme: PageTheme =
     service === "rent-a-car" || service === "tourism" || service === "wedding-and-events"
       ? service
@@ -28,17 +32,17 @@ export async function VehicleDetailView({
       <PublicShell theme={pageTheme}>
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
           <h1 className="font-serif text-3xl font-semibold text-ink">
-            Vehicle not found
+            {labels?.vdNotFoundTitle ?? "Vehicle not found"}
           </h1>
           <p className="mt-3 text-sm text-ink-muted">
-            This vehicle may be archived or unavailable.
+            {labels?.vdNotFoundText ?? "This vehicle may be archived or unavailable."}
           </p>
           <Link
             href="/our-fleet"
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Fleet
+            {labels?.vdNotFoundButton ?? "Back to Fleet"}
           </Link>
         </div>
       </PublicShell>
@@ -58,7 +62,9 @@ export async function VehicleDetailView({
 
   const whatsappUrl = buildWhatsAppUrl(
     waNumber,
-    `Hello ${data.settings.companyName}, I would like to inquire about the ${vehicle.name}.`
+    (labels?.vdWhatsappMessage ?? "Hello {company}, I would like to inquire about the {vehicle}.")
+      .replaceAll("{company}", data.settings.companyName)
+      .replaceAll("{vehicle}", vehicle.name)
   );
 
   return (
@@ -68,6 +74,7 @@ export async function VehicleDetailView({
         vehicle={vehicle}
         relatedVehicles={relatedVehicles}
         whatsappUrl={whatsappUrl}
+        labels={labels}
       />
     </PublicShell>
   );

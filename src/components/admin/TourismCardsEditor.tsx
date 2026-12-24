@@ -15,10 +15,13 @@ export function TourismCardsEditor({
   cards,
   onChange,
   onSave,
+  embedded = false,
 }: {
   cards: TourismCard[];
   onChange: (next: TourismCard[]) => void;
   onSave: (next: TourismCard[], summary?: string) => Promise<boolean>;
+  /** Inside the Tourism Page hub: no pinned header or negative margins, so nothing overlaps. */
+  embedded?: boolean;
 }) {
   const { notify, confirmDelete } = useAdminUi();
   const [dirty, setDirty] = useState(false);
@@ -111,10 +114,10 @@ export function TourismCardsEditor({
 
   return (
     <div className="space-y-6">
-      <div className="max-lg:contents lg:sticky lg:top-0 lg:z-30 lg:-mx-8 lg:-mt-8 lg:space-y-3 lg:border-b lg:border-border-soft lg:bg-surface lg:px-8 lg:pb-4 lg:pt-8">
-        <div className="flex items-center justify-between gap-3 max-lg:sticky max-lg:top-[var(--bar,2.75rem)] max-lg:z-30 max-lg:-mx-5 max-lg:-mt-5 max-lg:border-b max-lg:border-border-soft max-lg:bg-surface/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur sm:max-lg:-mx-8 sm:max-lg:px-8">
+      <div className={embedded ? "space-y-3" : "max-lg:contents lg:sticky lg:top-0 lg:z-30 lg:-mx-8 lg:-mt-8 lg:space-y-3 lg:border-b lg:border-border-soft lg:bg-surface lg:px-8 lg:pb-4 lg:pt-8"}>
+        <div className={cn("flex items-center justify-between gap-3", !embedded && "max-lg:sticky max-lg:top-[var(--bar,2.75rem)] max-lg:z-30 max-lg:-mx-5 max-lg:-mt-5 max-lg:border-b max-lg:border-border-soft max-lg:bg-surface/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur sm:max-lg:-mx-8 sm:max-lg:px-8")}>
           <div className="min-w-0">
-            <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">
+            <h1 className={cn("font-serif font-semibold leading-tight text-ink", embedded ? "text-lg" : "text-base sm:text-xl lg:text-3xl")}>
               Tourism Page Cards
             </h1>
             <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">

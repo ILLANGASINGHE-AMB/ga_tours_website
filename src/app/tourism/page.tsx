@@ -56,6 +56,7 @@ export default async function TourismPage() {
         tourismCards={data.tourismCards}
         destinations={destinations}
         faqs={faqs}
+        content={data.tourismPage}
         whatsappFallback={service.whatsappNumber || data.settings.whatsappTourism || data.settings.whatsappDefault}
       />
     </PublicShell>

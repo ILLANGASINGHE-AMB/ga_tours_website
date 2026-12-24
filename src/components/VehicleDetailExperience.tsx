@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ServiceSlug, Vehicle } from "@/types/cms";
 import { formatServiceName } from "@/lib/utils";
+import type { TourismPageContent } from "@/lib/tourismPage";
 import { useCutout } from "@/components/SiteImagesProvider";
 import styles from "./VehicleDetailExperience.module.css";
 
@@ -35,11 +36,14 @@ export function VehicleDetailExperience({
   vehicle,
   relatedVehicles,
   whatsappUrl,
+  labels,
 }: {
   service: ServiceSlug;
   vehicle: Vehicle;
   relatedVehicles: Vehicle[];
   whatsappUrl: string;
+  /** Editable wording; only passed for tourism vehicles. Other services keep the built-in text. */
+  labels?: TourismPageContent;
 }) {
   const displayMeta = getDisplayMeta(vehicle);
   const cutout = useCutout();
@@ -50,17 +54,17 @@ export function VehicleDetailExperience({
     ? vehicle.priceUnit
       ? `${vehicle.startingPrice} / ${vehicle.priceUnit}`
       : vehicle.startingPrice
-    : "Custom Quotation";
+    : labels?.vdNoPriceLabel ?? "Custom Quotation";
 
   const specRows = [
-    { label: "Passenger Capacity", value: vehicle.specs.capacity },
-    { label: "Transmission", value: vehicle.specs.transmission },
-    { label: "Fuel Type", value: vehicle.specs.fuelType },
-    { label: "Exterior Color", value: vehicle.specs.color },
-    { label: "Luggage", value: vehicle.specs.luggage },
-    { label: "Air Conditioning", value: vehicle.specs.ac },
-    { label: "Driver Option", value: vehicle.specs.driverOption },
-    { label: "Model Year", value: vehicle.specs.year },
+    { label: labels?.vdSpecCapacity ?? "Passenger Capacity", value: vehicle.specs.capacity },
+    { label: labels?.vdSpecTransmission ?? "Transmission", value: vehicle.specs.transmission },
+    { label: labels?.vdSpecFuel ?? "Fuel Type", value: vehicle.specs.fuelType },
+    { label: labels?.vdSpecColor ?? "Exterior Color", value: vehicle.specs.color },
+    { label: labels?.vdSpecLuggage ?? "Luggage", value: vehicle.specs.luggage },
+    { label: labels?.vdSpecAc ?? "Air Conditioning", value: vehicle.specs.ac },
+    { label: labels?.vdSpecDriver ?? "Driver Option", value: vehicle.specs.driverOption },
+    { label: labels?.vdSpecYear ?? "Model Year", value: vehicle.specs.year },
   ].filter((row) => Boolean(row.value));
 
   return (
@@ -71,7 +75,7 @@ export function VehicleDetailExperience({
           <div className={styles.topNavRow}>
             <Link href={`/${service}`} className={styles.backLink}>
               <ArrowLeft size={15} aria-hidden="true" />
-              <span>Back to {formatServiceName(service)}</span>
+              <span>{labels?.vdBackLabel ?? `Back to ${formatServiceName(service)}`}</span>
             </Link>
           </div>
 
@@ -105,11 +109,15 @@ export function VehicleDetailExperience({
             <p className={styles.vehicleTagline}>{vehicle.tagline}</p>
 
             <div className={styles.quickSpecs}>
-              <span>{vehicle.specs.capacity}</span>
-              <span aria-hidden="true">/</span>
-              <span>{vehicle.specs.transmission}</span>
-              <span aria-hidden="true">/</span>
-              <span>{vehicle.specs.fuelType}</span>
+              {[vehicle.specs.capacity, vehicle.specs.transmission, vehicle.specs.fuelType]
+                .map((x) => (x ?? "").trim())
+                .filter(Boolean)
+                .map((spec, i) => (
+                  <span key={`${spec}-${i}`} className="contents">
+                    {i > 0 && <span aria-hidden="true">/</span>}
+                    <span>{spec}</span>
+                  </span>
+                ))}
             </div>
 
             <p className={styles.priceLine}>{priceLine}</p>
@@ -137,7 +145,7 @@ export function VehicleDetailExperience({
                 href={`/tourism?vehicle=${encodedId}#plan-journey`}
                 className={styles.primaryBtn}
               >
-                <span>Plan Your Journey</span>
+                <span>{labels?.vdCtaLabel ?? "Plan Your Journey"}</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             ) : (
@@ -156,18 +164,18 @@ export function VehicleDetailExperience({
               rel="noopener noreferrer"
               className={styles.whatsappLink}
             >
-              WhatsApp Inquiry
+              {labels?.vdWhatsappLabel ?? "WhatsApp Inquiry"}
             </a>
           </div>
         </div>
       </section>
 
       {/* 02. Vehicle information: Specifications, Features & About */}
-      <section className={styles.infoSection} aria-label="Vehicle details">
+      <section className={styles.infoSection} aria-label={labels?.vdDetailsAria ?? "Vehicle details"}>
         <div className={styles.container}>
           <div className={styles.infoGrid}>
             <div className={styles.infoBlock}>
-              <h2 className={styles.blockHeading}>Specifications</h2>
+              <h2 className={styles.blockHeading}>{labels?.vdSpecsHeading ?? "Specifications"}</h2>
               <dl className={styles.specList}>
                 {specRows.map((row) => (
                   <div key={row.label} className={styles.specRow}>
@@ -181,7 +189,7 @@ export function VehicleDetailExperience({
             <div className={styles.infoColumnRight}>
               {vehicle.features.length > 0 && (
                 <div className={styles.infoBlock}>
-                  <h2 className={styles.blockHeading}>Features</h2>
+                  <h2 className={styles.blockHeading}>{labels?.vdFeaturesHeading ?? "Features"}</h2>
                   <ul className={styles.featureList}>
                     {vehicle.features.map((feature) => (
                       <li key={feature} className={styles.featureItem}>
@@ -194,7 +202,7 @@ export function VehicleDetailExperience({
 
               {vehicle.description && (
                 <div className={styles.infoBlock}>
-                  <h2 className={styles.blockHeading}>About This Vehicle</h2>
+                  <h2 className={styles.blockHeading}>{labels?.vdAboutHeading ?? "About This Vehicle"}</h2>
                   <p className={styles.aboutText}>{vehicle.description}</p>
                 </div>
               )}
@@ -211,7 +219,7 @@ export function VehicleDetailExperience({
         >
           <div className={styles.container}>
             <h2 id="related-vehicles-heading" className={styles.blockHeading}>
-              More in {formatServiceName(service)}
+              {labels?.vdRelatedHeading ?? `More in ${formatServiceName(service)}`}
             </h2>
 
             <div className={styles.relatedRail}>
@@ -233,8 +241,10 @@ export function VehicleDetailExperience({
                   <div className={styles.relatedBody}>
                     <span className={styles.relatedName}>{rel.name}</span>
                     <span className={styles.relatedSpecs}>
-                      {rel.specs.capacity} / {rel.specs.transmission} /{" "}
-                      {rel.specs.fuelType}
+                      {[rel.specs.capacity, rel.specs.transmission, rel.specs.fuelType]
+                        .map((x) => (x ?? "").trim())
+                        .filter(Boolean)
+                        .join(" / ")}
                     </span>
                   </div>
                 </Link>

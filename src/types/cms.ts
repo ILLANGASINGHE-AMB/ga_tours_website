@@ -28,6 +28,8 @@ export interface Vehicle {
   categoryLabel: string;
   manufacturer?: string;
   backdropWord?: string;
+  /** Title shown in the /tourism hero for this vehicle (falls back to the vehicle name). */
+  heroHeadline?: string;
   tagline: string;
   description: string;
   startingPrice?: string;
@@ -218,6 +220,7 @@ export interface Database {
   homepageSections: HomepageSectionConfig[];
   services: ServiceContent[];
   tourismCards?: TourismCard[];
+  tourismPage?: import("@/lib/tourismPage").TourismPageContent;
   whyChooseUs: WhyChooseUsItem[];
   navigation: NavigationItem[];
   vehicles: Vehicle[];

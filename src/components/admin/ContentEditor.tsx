@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Eye, ImagePlus, Plus, Rocket, Trash2, Undo2 } from "lucide-react";
 import type {
-  DestinationEntry,
   GalleryCategory,
   HomeHeroContent,
   MomentCollection,
@@ -25,17 +24,15 @@ import {
 } from "@/components/admin/shared";
 import { SiteImagesPanel } from "@/components/admin/SiteImagesPanel";
 
-type Section = "images" | "home" | "hero" | "nav" | "highlights" | "story" | "services" | "destinations" | "moments" | "about";
+type Section = "images" | "home" | "hero" | "nav" | "highlights" | "story" | "moments" | "order";
 const SECTIONS: { id: Section; label: string }[] = [
   { id: "home", label: "Home page" },
   { id: "hero", label: "Hero" },
   { id: "nav", label: "Navigation" },
   { id: "story", label: "Scroll story" },
   { id: "highlights", label: "Strip & Why us" },
-  { id: "services", label: "Services" },
-  { id: "destinations", label: "Destinations" },
   { id: "moments", label: "Moments" },
-  { id: "about", label: "About page" },
+  { id: "order", label: "Section order" },
   { id: "images", label: "Site images" },
 ];
 const CATEGORIES: GalleryCategory[] = ["Vehicles", "Tourism", "Weddings", "Events", "Company"];
@@ -55,7 +52,7 @@ function move<T>(arr: T[], i: number, dir: -1 | 1) {
   [arr[i], arr[j]] = [arr[j], arr[i]];
 }
 
-export function ContentEditor() {
+export function ContentEditor({ orderPanel }: { orderPanel?: ReactNode }) {
   const { notify, confirmDelete } = useAdminUi();
   const [state, setState] = useState<SiteContentState | null>(null);
   const [form, setForm] = useState<SiteContent | null>(null);
@@ -63,7 +60,6 @@ export function ContentEditor() {
   const [busy, setBusy] = useState(false);
   const [section, setSection] = useState<Section>("home");
   const [open, setOpen] = useState<string | null>(null);
-  const [newService, setNewService] = useState("");
 
   async function call(init?: RequestInit) {
     const res = await fetch("/api/admin/site-content", { ...init, headers: { "Content-Type": "application/json" } });
@@ -119,9 +115,9 @@ export function ContentEditor() {
     <div className="space-y-5">
       <div className={cn("flex items-center justify-between gap-3 lg:flex-wrap lg:gap-4", PAGE_HEAD)}>
         <div className="min-w-0">
-          <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">Pages &amp; Sections</h1>
+          <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">Homepage</h1>
           <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">
-            Edit text and photos for the home page, services, destinations, Moments and About, plus logos, vehicle cutouts and page pictures under Site images. Changes stay in a draft until you publish.
+            Hero, text, menus, Moments and section order for the home page, plus logos and page pictures under Site images. Changes stay in a draft until you publish. (Services, Explore Sri Lanka and About Us have their own pages in the sidebar.)
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -294,79 +290,6 @@ export function ContentEditor() {
         />
       )}
 
-      {section === "services" && (
-        <div className="space-y-3">
-          <div className={cn(card, "flex gap-2 !p-3")}>
-            <input className={inputCls} placeholder="New service name" value={newService} onChange={(e) => setNewService(e.target.value)} />
-            <button
-              type="button"
-              disabled={form.services.length >= 12}
-              onClick={() => {
-                if (!newService.trim()) return notify("error", "Enter a service name first.");
-                const slug = uniqueSlug(newService, form.services.map((x) => x.slug));
-                update((d) => {
-                  d.services.push({
-                    slug, title: newService.trim(), shortTitle: newService.trim(), badge: "", summary: "", description: "",
-                    image: PLACEHOLDER, highlights: [], useCases: [], requirements: [], whatsappNumber: "", ctaLabel: "Enquire on WhatsApp",
-                    href: `/services/${slug}`,
-                  });
-                });
-                setNewService("");
-                setOpen(slug);
-                notify("info", "Service added. Add its photo and text, then save the draft.");
-              }}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-sm font-bold text-white disabled:opacity-40 lg:text-xs"
-            ><Plus className="h-3.5 w-3.5" /> Add</button>
-          </div>
-          {form.services.map((sv, i) => (
-            <Collapse
-              key={sv.slug}
-              title={sv.title}
-              subtitle={sv.badge}
-              thumb={sv.image}
-              open={open === sv.slug}
-              onToggle={() => toggle(sv.slug)}
-              actions={
-                <div className="flex shrink-0 items-center">
-                  <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => update((d) => move(d.services, i, -1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowUp className="h-4 w-4" /></button>
-                  <button type="button" aria-label="Move down" disabled={i === form.services.length - 1} onClick={() => update((d) => move(d.services, i, 1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowDown className="h-4 w-4" /></button>
-                </div>
-              }
-            >
-              <ImageField label="Photo" value={sv.image} onChange={(v) => update((d) => { d.services[i].image = v; })} />
-              <TextField label="Title" value={sv.title} onChange={(v) => update((d) => { d.services[i].title = v; })} />
-              <div className="grid gap-3 sm:grid-cols-2">
-                <TextField label="Short title" value={sv.shortTitle} onChange={(v) => update((d) => { d.services[i].shortTitle = v; })} />
-                <TextField label="Badge" value={sv.badge} onChange={(v) => update((d) => { d.services[i].badge = v; })} />
-              </div>
-              <TextField label="Summary" multiline rows={2} value={sv.summary} onChange={(v) => update((d) => { d.services[i].summary = v; })} />
-              <TextField label="Description" multiline rows={5} value={sv.description} onChange={(v) => update((d) => { d.services[i].description = v; })} />
-              <LinesField label="Highlights" value={sv.highlights} onChange={(v) => update((d) => { d.services[i].highlights = v; })} />
-              <LinesField label="Typical uses" value={sv.useCases} onChange={(v) => update((d) => { d.services[i].useCases = v; })} />
-              <LinesField label="Requirements" value={sv.requirements ?? []} onChange={(v) => update((d) => { d.services[i].requirements = v; })} />
-              <TextField label="Button label" value={sv.ctaLabel} onChange={(v) => update((d) => { d.services[i].ctaLabel = v; })} />
-              <p className="text-[11px] text-ink-muted">Page address: {sv.href}</p>
-              <button
-                type="button"
-                onClick={async () => { if (await confirmDelete({ title: `Delete "${sv.title}"?`, message: sv.href.startsWith("/services/") ? "Its page disappears from the site once you publish." : "Its page and menu link disappear once you publish." })) update((d) => { d.services.splice(i, 1); }); }}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600"
-              ><Trash2 className="h-3.5 w-3.5" /> Delete service</button>
-            </Collapse>
-          ))}
-        </div>
-      )}
-
-      {section === "destinations" && (
-        <DestinationsEditor
-          items={form.destinations}
-          open={open}
-          toggle={toggle}
-          update={(fn) => update((d) => fn(d.destinations))}
-          confirmDelete={confirmDelete}
-          notify={notify}
-        />
-      )}
-
       {section === "moments" && (
         <MomentsEditor
           items={form.moments}
@@ -378,40 +301,7 @@ export function ContentEditor() {
         />
       )}
 
-      {section === "about" && (
-        <section className={cn(card, "space-y-4")}>
-          <TextField label="Small top label" value={form.aboutPage.eyebrow} onChange={(v) => update((d) => { d.aboutPage.eyebrow = v; })} />
-          <TextField label="Headline" multiline rows={2} value={form.aboutPage.headline} onChange={(v) => update((d) => { d.aboutPage.headline = v; })} />
-          <TextField label="Our story" multiline rows={9} value={form.aboutPage.story} onChange={(v) => update((d) => { d.aboutPage.story = v; })} hint="Leave a blank line between paragraphs." />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <ImageField label="Back photo" value={form.aboutPage.photoBack} onChange={(v) => update((d) => { d.aboutPage.photoBack = v; })} />
-              <TextField label="Description" value={form.aboutPage.photoBackAlt} onChange={(v) => update((d) => { d.aboutPage.photoBackAlt = v; })} />
-            </div>
-            <div className="space-y-2">
-              <ImageField label="Front photo" value={form.aboutPage.photoFront} onChange={(v) => update((d) => { d.aboutPage.photoFront = v; })} />
-              <TextField label="Description" value={form.aboutPage.photoFrontAlt} onChange={(v) => update((d) => { d.aboutPage.photoFrontAlt = v; })} />
-            </div>
-          </div>
-          <div>
-            <span className={labelCls}>Numbers shown beside the photos ({form.aboutPage.stats.length}/6)</span>
-            <div className="space-y-2">
-              {form.aboutPage.stats.map((st, i) => (
-                <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
-                  <input className={inputCls} placeholder="Label" value={st.label} onChange={(e) => update((d) => { d.aboutPage.stats[i].label = e.target.value; })} />
-                  <input className={inputCls} placeholder="Value" value={st.value} onChange={(e) => update((d) => { d.aboutPage.stats[i].value = e.target.value; })} />
-                  <button type="button" aria-label="Delete" onClick={async () => { if (await confirmDelete({ title: "Delete this item?", message: `"${st.label || "Untitled"}" will be removed.` })) update((d) => { d.aboutPage.stats.splice(i, 1); }); }} className="p-2 text-red-600"><Trash2 className="h-4 w-4" /></button>
-                </div>
-              ))}
-            </div>
-            <button type="button" disabled={form.aboutPage.stats.length >= 6} onClick={() => update((d) => { d.aboutPage.stats.push({ label: "", value: "" }); })} className="mt-2 inline-flex items-center gap-1 text-xs font-bold disabled:opacity-40"><Plus className="h-3.5 w-3.5" /> Add number</button>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <TextField label="Coverage box title" value={form.aboutPage.coverageTitle} onChange={(v) => update((d) => { d.aboutPage.coverageTitle = v; })} hint="The coverage text itself comes from SEO & Settings." />
-            <TextField label="Button label" value={form.aboutPage.ctaLabel} onChange={(v) => update((d) => { d.aboutPage.ctaLabel = v; })} />
-          </div>
-        </section>
-      )}
+      {section === "order" && orderPanel}
     </div>
   );
 }
@@ -610,71 +500,6 @@ function HeroEditor({
         <h2 className="font-semibold">Top bar button</h2>
         <TextField label="Button text (“Inquire Now”)" value={hero.inquireLabel} onChange={(v) => update((h) => { h.inquireLabel = v; })} />
       </section>
-    </div>
-  );
-}
-
-function DestinationsEditor({
-  items, open, toggle, update, confirmDelete, notify,
-}: {
-  items: DestinationEntry[];
-  open: string | null;
-  toggle: (id: string) => void;
-  update: (fn: (list: DestinationEntry[]) => void) => void;
-  confirmDelete: Ui["confirmDelete"];
-  notify: Ui["notify"];
-}) {
-  const [name, setName] = useState("");
-  const set = (i: number, patch: Partial<DestinationEntry>) => update((l) => { Object.assign(l[i], patch); });
-  return (
-    <div className="space-y-3">
-      <div className={cn(card, "flex gap-2 !p-3")}>
-        <input className={inputCls} placeholder="New destination name" value={name} onChange={(e) => setName(e.target.value)} />
-        <button
-          type="button"
-          onClick={() => {
-            if (!name.trim()) return notify("error", "Enter a destination name first.");
-            const slug = uniqueSlug(name, items.map((x) => x.slug));
-            update((l) => { l.push({ slug, name: name.trim(), area: "", description: "", highlights: [], nearby: [], image: PLACEHOLDER }); });
-            setName("");
-            toggle(slug);
-            notify("info", "Destination added. Add its photo and text.");
-          }}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-sm font-bold text-white lg:text-xs"
-        ><Plus className="h-3.5 w-3.5" /> Add</button>
-      </div>
-      {items.map((d, i) => (
-        <Collapse
-          key={d.slug}
-          title={d.name}
-          subtitle={d.area}
-          thumb={d.image}
-          open={open === d.slug}
-          onToggle={() => toggle(d.slug)}
-          actions={
-            <div className="flex shrink-0 items-center">
-              <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => update((l) => move(l, i, -1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowUp className="h-4 w-4" /></button>
-              <button type="button" aria-label="Move down" disabled={i === items.length - 1} onClick={() => update((l) => move(l, i, 1))} className="p-1.5 text-ink-muted disabled:opacity-25"><ArrowDown className="h-4 w-4" /></button>
-            </div>
-          }
-        >
-          <ImageField label="Photo" value={d.image} onChange={(v) => set(i, { image: v })} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <TextField label="Name" value={d.name} onChange={(v) => set(i, { name: v })} />
-            <TextField label="Area / region" value={d.area} onChange={(v) => set(i, { area: v })} />
-          </div>
-          <TextField label="Description" multiline rows={5} value={d.description} onChange={(v) => set(i, { description: v })} />
-          <LinesField label="Highlights" rows={3} value={d.highlights} onChange={(v) => set(i, { highlights: v })} />
-          <LinesField label="Nearby attractions" rows={3} value={d.nearby} onChange={(v) => set(i, { nearby: v })} />
-          <p className="text-[11px] text-ink-muted">Page address: /destinations/{d.slug}</p>
-          <button
-            type="button"
-            disabled={items.length <= 1}
-            onClick={async () => { if (await confirmDelete({ title: `Delete "${d.name}"?`, message: "It disappears from the site once you publish." })) update((l) => { l.splice(i, 1); }); }}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 disabled:opacity-40"
-          ><Trash2 className="h-3.5 w-3.5" /> Delete destination</button>
-        </Collapse>
-      ))}
     </div>
   );
 }

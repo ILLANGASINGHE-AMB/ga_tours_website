@@ -9,7 +9,6 @@ import {
   Compass,
   MapPin,
   Info,
-  FileEdit,
   Image as ImageIcon,
   MessageSquareHeart,
   Settings,
@@ -29,6 +28,8 @@ import { ChangePasswordButton } from "@/components/admin/ChangePassword";
 import { FleetEditor } from "@/components/admin/FleetEditor";
 import { ServicesEditor } from "@/components/admin/ServicesEditor";
 import { TourismCardsEditor } from "@/components/admin/TourismCardsEditor";
+import { TourismPageEditor } from "@/components/admin/TourismPageEditor";
+import { mergeTourismPage } from "@/lib/tourismPage";
 import { DestinationsEditor } from "@/components/admin/DestinationsEditor";
 import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { AboutEditor } from "@/components/admin/AboutEditor";
@@ -50,10 +51,9 @@ type Tab =
   | "dashboard"
   | "fleet"
   | "services"
-  | "tourism-cards"
+  | "tourism"
   | "destinations"
   | "about"
-  | "cms"
   | "appearance"
   | "content"
   | "gallery"
@@ -278,25 +278,40 @@ export function AdminClient() {
     );
   }
 
-  const navItems: { id: Tab; label: string; icon: typeof LayoutDashboard; count?: number }[] = [
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { id: "fleet", label: "Fleet", icon: Car },
-    { id: "services", label: "Services", icon: Briefcase },
-    { id: "tourism-cards", label: "Tourism Cards", icon: Compass },
-    { id: "destinations", label: "Explore Sri Lanka", icon: MapPin },
-    { id: "gallery", label: "Gallery", icon: ImageIcon },
-    { id: "about", label: "About", icon: Info },
-    { id: "cms", label: "Homepage & CMS", icon: FileEdit },
-    { id: "appearance", label: "Appearance", icon: Palette },
-    { id: "content", label: "Pages & Sections", icon: LayoutTemplate },
+  type NavItem = { id: Tab; label: string; icon: typeof LayoutDashboard; hint: string; count?: number };
+  const pendingFeedback = data.testimonials.filter((t) => t.status === "Pending").length || undefined;
+  const navGroups: { title: string; items: NavItem[] }[] = [
     {
-      id: "feedback",
-      label: "Feedback",
-      icon: MessageSquareHeart,
-      count: data.testimonials.filter((t) => t.status === "Pending").length || undefined,
+      title: "Overview",
+      items: [{ id: "dashboard", label: "Dashboard", icon: LayoutDashboard, hint: "Stats & recent activity" }],
     },
-    { id: "seo", label: "SEO & Settings", icon: Settings },
+    {
+      title: "Website Pages",
+      items: [
+        { id: "content", label: "Homepage", icon: LayoutTemplate, hint: "Hero, text, menus, section order, Moments, site images" },
+        { id: "services", label: "Services", icon: Briefcase, hint: "Rent a Car, Tourism, Weddings & vehicles" },
+        { id: "fleet", label: "Our Fleet", icon: Car, hint: "All vehicles" },
+        { id: "tourism", label: "Tourism Page", icon: Compass, hint: "Hero, journey cards, destinations, form text, FAQs" },
+        { id: "destinations", label: "Explore Sri Lanka", icon: MapPin, hint: "Destinations & photos" },
+        { id: "gallery", label: "Gallery", icon: ImageIcon, hint: "Photo gallery" },
+        { id: "about", label: "About Us", icon: Info, hint: "About page copy, stats & photos" },
+      ],
+    },
+    {
+      title: "Customers",
+      items: [
+        { id: "feedback", label: "Feedback", icon: MessageSquareHeart, hint: "Approve or reject reviews", count: pendingFeedback },
+      ],
+    },
+    {
+      title: "Site Settings",
+      items: [
+        { id: "appearance", label: "Appearance", icon: Palette, hint: "Colors, loading screen, branding" },
+        { id: "seo", label: "Contact & SEO", icon: Settings, hint: "Phone, WhatsApp, address, SEO" },
+      ],
+    },
   ];
+  const navItems = navGroups.flatMap((g) => g.items);
 
   // Dashboard Metrics computed dynamically from DB
   const stats = [
@@ -331,10 +346,69 @@ export function AdminClient() {
     );
   };
 
+  const homepageOrderPanel = (
+    <>
+            {/* Section Reorder & Visibility */}
+            <div className="rounded-2xl border border-border-soft bg-white p-6">
+              <h2 className="font-serif text-xl font-semibold text-ink mb-4">
+                Homepage Section Order & Visibility
+              </h2>
+              <div className="space-y-2.5">
+                {[...data.homepageSections]
+                  .sort((a, b) => a.order - b.order)
+                  .map((sec, idx, arr) => (
+                    <div
+                      key={sec.id}
+                      className="flex items-center justify-between rounded-xl border border-border-soft bg-surface px-4 py-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold text-ink-muted w-5">{idx + 1}.</span>
+                        <span className="text-sm font-semibold text-ink">{sec.label}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => moveHomepageSection(idx, -1)}
+                          className="rounded-lg border border-border-soft bg-white p-1.5 disabled:opacity-30"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === arr.length - 1}
+                          onClick={() => moveHomepageSection(idx, 1)}
+                          className="rounded-lg border border-border-soft bg-white p-1.5 disabled:opacity-30"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = data.homepageSections.map((s) =>
+                              s.id === sec.id ? { ...s, visible: !s.visible } : s
+                            );
+                            saveSection("homepageSections", updated, `${sec.label} set to ${sec.visible ? "hidden" : "visible"}.`);
+                          }}
+                          className={cn(
+                            "ml-2 rounded-full px-3 py-1 text-[11px] font-semibold",
+                            sec.visible ? "bg-emerald-50 text-emerald-700" : "bg-slate-200 text-slate-600"
+                          )}
+                        >
+                          {sec.visible ? "Published" : "Hidden"}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+    </>
+  );
+
   return (
     <div className="admin-root min-h-screen bg-surface flex flex-col lg:flex-row" style={{ "--bar": barHidden && !menuOpen ? "0px" : "2.75rem" } as React.CSSProperties}>
       {/* Sidebar (desktop) / one slim top bar with menu (mobile) */}
-      <aside className={cn("sticky top-0 z-50 flex w-full shrink-0 flex-col bg-ink text-white transition-transform duration-200 lg:h-screen lg:w-64 lg:translate-y-0 lg:self-start lg:overflow-y-auto", barHidden && !menuOpen && "-translate-y-full")}>
+      <aside className={cn("sticky top-0 z-50 flex w-full shrink-0 flex-col bg-ink text-white transition-transform duration-200 lg:h-screen lg:w-64 lg:translate-y-0 lg:self-start lg:overflow-hidden", barHidden && !menuOpen && "-translate-y-full")}>
         <div className="flex h-11 items-center justify-between gap-2 border-b border-white/10 pl-4 pr-2 lg:h-auto lg:px-5 lg:py-4">
           {/* desktop: logo block */}
           <div className="hidden lg:flex lg:flex-col lg:items-start lg:gap-1.5">
@@ -387,37 +461,41 @@ export function AdminClient() {
             </div>
             <p className="text-[10px] uppercase tracking-wider text-white/60">CMS Admin</p>
           </div>
-          <nav className="flex flex-col gap-1 p-3">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setTab(item.id);
-                  setMenuOpen(false);
-                  window.scrollTo({ top: 0 });
-                }}
-                className={cn(
-                  "flex items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-sm font-semibold transition lg:py-2.5 lg:text-xs",
-                  tab === item.id
-                    ? "bg-accent text-ink"
-                    : "text-white/80 hover:bg-white/10 hover:text-white"
-                )}
-              >
-                <span className="flex items-center gap-3 lg:gap-2.5">
-                  <item.icon className="h-5 w-5 lg:h-4 lg:w-4" />
-                  {item.label}
-                </span>
-                {item.count ? (
-                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", tab === item.id ? "bg-ink text-white" : "bg-accent text-ink")}>
-                    {item.count}
-                  </span>
-                ) : null}
-              </button>
+          <nav className="flex flex-col gap-4 p-3 lg:gap-2 lg:py-2">
+            {navGroups.map((group) => (
+              <div key={group.title} className="flex flex-col gap-1 lg:gap-0.5">
+                <p className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-widest text-white/40">{group.title}</p>
+                {group.items.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={item.hint}
+                    onClick={() => {
+                      setTab(item.id);
+                      setMenuOpen(false);
+                      window.scrollTo({ top: 0 });
+                    }}
+                    className={cn(
+                      "flex items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-sm font-semibold transition lg:py-2 lg:text-xs",
+                      tab === item.id ? "bg-accent text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"
+                    )}
+                  >
+                    <span className="flex items-center gap-3 lg:gap-2.5">
+                      <item.icon className="h-5 w-5 lg:h-4 lg:w-4" />
+                      {item.label}
+                    </span>
+                    {item.count ? (
+                      <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", tab === item.id ? "bg-ink text-white" : "bg-accent text-ink")}>
+                        {item.count}
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
             ))}
           </nav>
 
-          <div className="flex flex-col gap-2 border-t border-white/10 p-4">
+          <div className="flex flex-col gap-2 border-t border-white/10 p-4 lg:gap-1 lg:p-3">
             <p className="px-1 text-[11px] text-white/50 lg:hidden">Signed in as {adminName}</p>
             <Link
               href="/"
@@ -443,7 +521,7 @@ export function AdminClient() {
       {/* Main Content */}
       <main className="min-w-0 flex-1 p-5 sm:p-8">
         {tab === "appearance" && <AppearanceEditor />}
-        {tab === "content" && <ContentEditor />}
+        {tab === "content" && <ContentEditor orderPanel={homepageOrderPanel} />}
 
         {/* DASHBOARD */}
         {tab === "dashboard" && (
@@ -481,6 +559,33 @@ export function AdminClient() {
                   </p>
                 </div>
               ))}
+            </div>
+
+            <div>
+              <h2 className="mb-3 font-serif text-xl font-semibold text-ink">What do you want to edit?</h2>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {navItems
+                  .filter((i) => i.id !== "dashboard")
+                  .map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setTab(item.id);
+                        window.scrollTo({ top: 0 });
+                      }}
+                      className="flex items-center gap-3 rounded-2xl border border-border-soft bg-white p-4 text-left transition hover:border-ink hover:shadow-sm"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-ink">
+                        <item.icon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-ink">{item.label}</span>
+                        <span className="block truncate text-xs text-ink-muted">{item.hint}</span>
+                      </span>
+                    </button>
+                  ))}
+              </div>
             </div>
 
             <div className="grid gap-6">
@@ -545,12 +650,28 @@ export function AdminClient() {
         )}
 
         {/* TOURISM CARDS */}
-        {tab === "tourism-cards" && (
-          <TourismCardsEditor
-            cards={data.tourismCards ?? []}
-            onChange={(tourismCards) => setData({ ...data, tourismCards })}
-            onSave={(tourismCards, summary) =>
-              saveSection("tourismCards", tourismCards, summary || "Tourism cards saved and live.")
+        {tab === "tourism" && (
+          <TourismPageEditor
+            content={mergeTourismPage(data.tourismPage as unknown as Record<string, unknown> | undefined)}
+            vehicles={data.vehicles}
+            faqs={data.faqs}
+            goTo={(next) => {
+              setTab(next);
+              window.scrollTo({ top: 0 });
+            }}
+            onChangeVehicles={(vehicles) => setData({ ...data, vehicles })}
+            onSaveVehicles={(vehicles, summary) => saveSection("vehicles", vehicles, summary || "Vehicles saved and live.")}
+            onSaveContent={(next, summary) => saveSection("tourismPage", next, summary || "Tourism page saved and live.")}
+            onSaveFaqs={(faqs, summary) => saveSection("faqs", faqs, summary || "FAQs saved and live.")}
+            cardsPanel={
+              <TourismCardsEditor
+                embedded
+                cards={data.tourismCards ?? []}
+                onChange={(tourismCards) => setData({ ...data, tourismCards })}
+                onSave={(tourismCards, summary) =>
+                  saveSection("tourismCards", tourismCards, summary || "Tourism cards saved and live.")
+                }
+              />
             }
           />
         )}
@@ -579,147 +700,6 @@ export function AdminClient() {
               saveSection("destinations", destinations, summary || "Destinations saved and live.")
             }
           />
-        )}
-
-        {/* HOMEPAGE & CMS */}
-        {tab === "cms" && (
-          <div className="space-y-8">
-            <div className="sticky top-[var(--bar,2.75rem)] z-30 -mx-5 -mt-5 border-b border-border-soft bg-surface/95 px-4 py-2 backdrop-blur transition-[top] duration-200 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pb-3 sm:pt-5 lg:top-0 lg:pb-4 lg:pt-8">
-              <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">
-                Homepage & Website CMS
-              </h1>
-              <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">
-                Update hero copy, reorder or hide homepage sections, and edit About / Policy content without touching code.
-              </p>
-            </div>
-
-            {/* Hero Editor */}
-            <div className="rounded-2xl border border-border-soft bg-white p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-serif text-xl font-semibold text-ink">Hero Section</h2>
-                <button
-                  type="button"
-                  onClick={() => saveSection("hero", data.hero, "Published Hero section updates.")}
-                  className="rounded-full bg-forest px-5 py-2 text-xs font-semibold text-white"
-                >
-                  Save & Publish Hero
-                </button>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-ink-muted">Eyebrow Label</label>
-                  <input
-                    type="text"
-                    value={data.hero.eyebrow}
-                    onChange={(e) => setData({ ...data, hero: { ...data.hero, eyebrow: e.target.value } })}
-                    className="w-full rounded-xl border border-border-soft bg-surface px-3.5 py-2.5 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-ink-muted">Alignment</label>
-                  <select
-                    value={data.hero.alignment}
-                    onChange={(e) => setData({ ...data, hero: { ...data.hero, alignment: e.target.value as "left" | "center" } })}
-                    className="w-full rounded-xl border border-border-soft bg-surface px-3.5 py-2.5 text-sm"
-                  >
-                    <option value="left">Left Aligned</option>
-                    <option value="center">Center Aligned</option>
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-semibold text-ink-muted">Headline</label>
-                  <input
-                    type="text"
-                    value={data.hero.headline}
-                    onChange={(e) => setData({ ...data, hero: { ...data.hero, headline: e.target.value } })}
-                    className="w-full rounded-xl border border-border-soft bg-surface px-3.5 py-2.5 text-sm font-semibold"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-semibold text-ink-muted">Subheadline</label>
-                  <textarea
-                    rows={2}
-                    value={data.hero.subheadline}
-                    onChange={(e) => setData({ ...data, hero: { ...data.hero, subheadline: e.target.value } })}
-                    className="w-full rounded-xl border border-border-soft bg-surface px-3.5 py-2.5 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-ink-muted">Primary Button Label</label>
-                  <input
-                    type="text"
-                    value={data.hero.primaryCtaLabel}
-                    onChange={(e) => setData({ ...data, hero: { ...data.hero, primaryCtaLabel: e.target.value } })}
-                    className="w-full rounded-xl border border-border-soft bg-surface px-3.5 py-2.5 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-ink-muted">Secondary Button Label</label>
-                  <input
-                    type="text"
-                    value={data.hero.secondaryCtaLabel}
-                    onChange={(e) => setData({ ...data, hero: { ...data.hero, secondaryCtaLabel: e.target.value } })}
-                    className="w-full rounded-xl border border-border-soft bg-surface px-3.5 py-2.5 text-sm"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Section Reorder & Visibility */}
-            <div className="rounded-2xl border border-border-soft bg-white p-6">
-              <h2 className="font-serif text-xl font-semibold text-ink mb-4">
-                Homepage Section Order & Visibility
-              </h2>
-              <div className="space-y-2.5">
-                {[...data.homepageSections]
-                  .sort((a, b) => a.order - b.order)
-                  .map((sec, idx, arr) => (
-                    <div
-                      key={sec.id}
-                      className="flex items-center justify-between rounded-xl border border-border-soft bg-surface px-4 py-3"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-bold text-ink-muted w-5">{idx + 1}.</span>
-                        <span className="text-sm font-semibold text-ink">{sec.label}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => moveHomepageSection(idx, -1)}
-                          className="rounded-lg border border-border-soft bg-white p-1.5 disabled:opacity-30"
-                        >
-                          <ArrowUp className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === arr.length - 1}
-                          onClick={() => moveHomepageSection(idx, 1)}
-                          className="rounded-lg border border-border-soft bg-white p-1.5 disabled:opacity-30"
-                        >
-                          <ArrowDown className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const updated = data.homepageSections.map((s) =>
-                              s.id === sec.id ? { ...s, visible: !s.visible } : s
-                            );
-                            saveSection("homepageSections", updated, `${sec.label} set to ${sec.visible ? "hidden" : "visible"}.`);
-                          }}
-                          className={cn(
-                            "ml-2 rounded-full px-3 py-1 text-[11px] font-semibold",
-                            sec.visible ? "bg-emerald-50 text-emerald-700" : "bg-slate-200 text-slate-600"
-                          )}
-                        >
-                          {sec.visible ? "Published" : "Hidden"}
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </div>
         )}
 
         {/* ABOUT */}

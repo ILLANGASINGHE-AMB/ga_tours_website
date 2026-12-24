@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { DestinationEntry, FAQItem, ServiceContent, TourismCard, Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import { DEFAULT_TOURISM_PAGE, type TourismPageContent } from "@/lib/tourismPage";
 import { useCutout } from "@/components/SiteImagesProvider";
 import styles from "./Tourism.module.css";
 
@@ -44,6 +45,11 @@ const HERO_COPY_BY_SLUG: Record<string, HeroVehicleCopy> = {
   },
 };
 
+/** Join only the specs that are filled in, so blank ones never leave stray separators. */
+function joinSpecs(...parts: (string | undefined)[]): string[] {
+  return parts.map((p) => (p ?? "").trim()).filter(Boolean);
+}
+
 const FALLBACK_TRIP_TYPES = [
   "Airport Transfer",
   "Hotel Transfer",
@@ -65,6 +71,7 @@ export function TourismExperience({
   destinations,
   faqs,
   whatsappFallback,
+  content: pageContent,
 }: {
   service?: ServiceContent;
   vehicles: Vehicle[];
@@ -72,7 +79,9 @@ export function TourismExperience({
   destinations: DestinationEntry[];
   faqs: FAQItem[];
   whatsappFallback: string;
+  content?: TourismPageContent;
 }) {
+  const t = pageContent ?? DEFAULT_TOURISM_PAGE;
   const cutout = useCutout();
   const tripTypeOptions = useMemo(() => {
     const names = tourismCards.map((c) => (c.tripType || c.title).trim()).filter(Boolean);
@@ -156,7 +165,7 @@ export function TourismExperience({
     return {
       manufacturer,
       backdropWord,
-      headline: v.name || copy?.headline || "Explore Sri Lanka",
+      headline: v.heroHeadline || v.name || copy?.headline || "Explore Sri Lanka",
       description: v.tagline || copy?.description || "",
       cutout: v.cutoutImage || cutout(v.slug, v.image),
     };
@@ -277,27 +286,27 @@ export function TourismExperience({
     setError(null);
 
     if (!customerName.trim() || !customerPhone.trim()) {
-      setError("Please enter your full name and phone or WhatsApp number.");
+      setError(t.requiredError);
       return;
     }
 
     setSubmitting(true);
     try {
-      const reference = `GAT-TUR-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+      const reference = `${t.referencePrefix.trim() || "GAT-TUR"}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
       const whatsappMessage = [
-        `Hello GA Tours, I would like a private tour / transfer quotation.`,
-        `Ref: ${reference}`,
-        selectedInquiryVehicle?.name ? `Vehicle: ${selectedInquiryVehicle.name}` : "",
-        `Trip type: ${tripType}`,
-        passengerCount ? `Passengers: ${passengerCount}` : "",
-        pickupLocation.trim() ? `Pickup: ${pickupLocation.trim()}` : "",
-        destination.trim() ? `Destination: ${destination.trim()}` : "",
-        pickupDate ? `Start date: ${pickupDate}` : "",
-        returnDate ? `End date: ${returnDate}` : "",
-        `Name: ${customerName.trim()}`,
-        `Phone: ${customerPhone.trim()}`,
-        customerEmail.trim() ? `Email: ${customerEmail.trim()}` : "",
-        notes.trim() ? `Notes: ${notes.trim()}` : "",
+        t.whatsappGreeting,
+        `${t.msgReferenceLabel}: ${reference}`,
+        selectedInquiryVehicle?.name ? `${t.msgVehicleLabel}: ${selectedInquiryVehicle.name}` : "",
+        `${t.msgTripTypeLabel}: ${tripType}`,
+        passengerCount ? `${t.msgPassengersLabel}: ${passengerCount}` : "",
+        pickupLocation.trim() ? `${t.msgPickupLabel}: ${pickupLocation.trim()}` : "",
+        destination.trim() ? `${t.msgDestinationLabel}: ${destination.trim()}` : "",
+        pickupDate ? `${t.msgStartDateLabel}: ${pickupDate}` : "",
+        returnDate ? `${t.msgEndDateLabel}: ${returnDate}` : "",
+        `${t.msgNameLabel}: ${customerName.trim()}`,
+        `${t.msgPhoneLabel}: ${customerPhone.trim()}`,
+        customerEmail.trim() ? `${t.msgEmailLabel}: ${customerEmail.trim()}` : "",
+        notes.trim() ? `${t.msgNotesLabel}: ${notes.trim()}` : "",
       ]
         .filter(Boolean)
         .join("\n");
@@ -318,7 +327,7 @@ export function TourismExperience({
           ================================================================== */}
       <section
         className={styles.showroom}
-        aria-label="GA Tours Tourism Vehicle Showcase"
+        aria-label={t.ariaShowcase}
         tabIndex={0}
         onKeyDown={handleShowroomKeyDown}
       >
@@ -343,7 +352,7 @@ export function TourismExperience({
                 type="button"
                 onClick={handlePrev}
                 disabled={isTransitioning}
-                aria-label="Previous tourism vehicle"
+                aria-label={t.ariaPrev}
                 className={`${styles.navArrow} ${styles.navPrev}`}
               >
                 <ChevronLeft size={22} />
@@ -384,7 +393,7 @@ export function TourismExperience({
                 type="button"
                 onClick={handleNext}
                 disabled={isTransitioning}
-                aria-label="Next tourism vehicle"
+                aria-label={t.ariaNext}
                 className={`${styles.navArrow} ${styles.navNext}`}
               >
                 <ChevronRight size={22} />
@@ -396,7 +405,7 @@ export function TourismExperience({
             <div
               className={styles.vehicleSwitcher}
               role="tablist"
-              aria-label="Choose tourism vehicle"
+              aria-label={t.ariaChoose}
             >
               {vehicles.map((v, idx) => (
                 <button
@@ -421,13 +430,17 @@ export function TourismExperience({
               <h2 className={styles.heroHeadline}>{heroCopy.headline}</h2>
               <p className={styles.heroDesc}>{heroCopy.description}</p>
               <div className={styles.quickSpecs}>
-                <span>{activeVehicle.specs.capacity}</span>
-                <span aria-hidden="true">/</span>
-                <span>{activeVehicle.specs.transmission}</span>
-                <span aria-hidden="true">/</span>
-                <span>{activeVehicle.specs.fuelType}</span>
-                <span aria-hidden="true">/</span>
-                <span>{activeVehicle.specs.driverOption}</span>
+                {joinSpecs(
+                  activeVehicle.specs.capacity,
+                  activeVehicle.specs.transmission,
+                  activeVehicle.specs.fuelType,
+                  activeVehicle.specs.driverOption
+                ).map((spec, i) => (
+                  <span key={`${spec}-${i}`} className="contents">
+                    {i > 0 && <span aria-hidden="true">/</span>}
+                    <span>{spec}</span>
+                  </span>
+                ))}
               </div>
             </div>
           </div>
@@ -438,7 +451,7 @@ export function TourismExperience({
               onClick={handlePlanJourneyFromHero}
               className={styles.primaryBtn}
             >
-              Plan Your Journey
+              {t.heroCtaLabel}
               <ArrowRight size={16} />
             </button>
           </div>
@@ -463,7 +476,7 @@ export function TourismExperience({
         >
           <div className={styles.container}>
             <h2 id="tourism-services-heading" className={styles.sectionDisplay}>
-              Your Journey, Your Way
+              {t.servicesHeading}
             </h2>
 
             <div className={styles.servicesGrid}>
@@ -503,7 +516,7 @@ export function TourismExperience({
           02B. CUSTOM SERVICE SECTIONS (EDITABLE IN ADMIN -> SERVICES)
           ================================================================== */}
       {service?.sections && service.sections.length > 0 && (
-        <section className={styles.servicesSection} aria-label="Service highlights">
+        <section className={styles.servicesSection} aria-label={t.ariaHighlights}>
           <div className={styles.container}>
             <div className={styles.servicesGrid}>
               {service.sections.map((sec) => (
@@ -547,14 +560,14 @@ export function TourismExperience({
                   id="explore-sri-lanka-heading"
                   className={styles.sectionDisplay}
                 >
-                  Where Would You Like to Go?
+                  {t.destinationsHeading}
                 </h2>
               </div>
               <div className={styles.galleryControls}>
                 <button
                   type="button"
                   onClick={() => scrollGallery("left")}
-                  aria-label="Scroll destinations left"
+                  aria-label={t.ariaScrollLeft}
                   className={styles.galleryArrowBtn}
                 >
                   <ChevronLeft size={18} />
@@ -562,7 +575,7 @@ export function TourismExperience({
                 <button
                   type="button"
                   onClick={() => scrollGallery("right")}
-                  aria-label="Scroll destinations right"
+                  aria-label={t.ariaScrollRight}
                   className={styles.galleryArrowBtn}
                 >
                   <ChevronRight size={18} />
@@ -600,7 +613,7 @@ export function TourismExperience({
                       onClick={() => handleSelectDestination(routeLabel)}
                       className={styles.destAction}
                     >
-                      Plan a journey here
+                      {t.destinationCtaLabel}
                       <ArrowRight size={15} />
                     </button>
                   </div>
@@ -622,7 +635,7 @@ export function TourismExperience({
       >
         <div className={styles.container}>
           <h2 id="plan-journey-heading" className={styles.sectionDisplay}>
-            Plan Your Private Journey
+            {t.inquiryHeading}
           </h2>
 
           {result ? (
@@ -630,7 +643,7 @@ export function TourismExperience({
               <div className={styles.inquiryLeft}>
                 <div>
                   <h3 className="font-serif text-2xl font-extrabold uppercase text-neutral-900">
-                    Reference {result.reference}
+                    {t.referenceLabel} {result.reference}
                   </h3>
                 </div>
                 <div className={styles.inquiryPhotoWrap}>
@@ -643,8 +656,7 @@ export function TourismExperience({
                   />
                 </div>
                 <div className={styles.quoteNotice}>
-                  Your itinerary message is ready. Continue on WhatsApp below so
-                  our team can confirm availability and pricing.
+                  {t.successNotice}
                 </div>
               </div>
 
@@ -653,11 +665,10 @@ export function TourismExperience({
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <h3 className="font-serif text-2xl font-extrabold uppercase text-neutral-900">
-                  Your private journey request is ready
+                  {t.successTitle}
                 </h3>
                 <p className="text-sm leading-relaxed text-neutral-600">
-                  Press below to open WhatsApp with your prefilled route details so
-                  our team can reply promptly with your custom quotation.
+                  {t.successText}
                 </p>
 
                 <div className="mt-2 flex flex-wrap gap-3">
@@ -668,7 +679,7 @@ export function TourismExperience({
                     className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-whatsapp px-6 text-sm font-semibold text-white transition hover:brightness-105"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    Continue on WhatsApp
+                    {t.whatsappButtonLabel}
                   </a>
                 </div>
               </div>
@@ -682,9 +693,11 @@ export function TourismExperience({
                     {selectedInquiryVehicle.name}
                   </h3>
                   <p className="mt-1 text-sm text-neutral-600">
-                    {selectedInquiryVehicle.specs.capacity} /{" "}
-                    {selectedInquiryVehicle.specs.transmission} /{" "}
-                    {selectedInquiryVehicle.specs.fuelType}
+                    {joinSpecs(
+                      selectedInquiryVehicle.specs.capacity,
+                      selectedInquiryVehicle.specs.transmission,
+                      selectedInquiryVehicle.specs.fuelType
+                    ).join(" / ")}
                   </p>
                 </div>
 
@@ -700,16 +713,14 @@ export function TourismExperience({
                 </div>
 
                 <div className={styles.quoteNotice}>
-                  <strong>Custom Quotation:</strong> Because routes, distances,
-                  and sightseeing stops vary across Sri Lanka, every tourism
-                  journey is quoted transparently based on your exact itinerary.
+                  <strong>{t.quoteNoticeTitle}</strong> {t.quoteNoticeText}
                 </div>
               </div>
 
               {/* Right: Clean spacious inquiry form */}
               <div className={styles.inquiryRight}>
                 <div>
-                  <span className={styles.fieldLabel}>Preferred Vehicle</span>
+                  <span className={styles.fieldLabel}>{t.vehicleLabel}</span>
                   <div className={styles.vehicleSelectGrid}>
                     {vehicles.map((v) => {
                       const active = v.id === selectedInquiryVehicle.id;
@@ -730,7 +741,7 @@ export function TourismExperience({
                             {v.name}
                           </strong>
                           <span className="block text-[11px] text-neutral-500">
-                            {v.specs.capacity} / {v.specs.driverOption}
+                            {joinSpecs(v.specs.capacity, v.specs.driverOption).join(" / ")}
                           </span>
                         </button>
                       );
@@ -741,7 +752,7 @@ export function TourismExperience({
                 <div className={styles.formGrid}>
                   <div>
                     <label htmlFor="tour-name" className={styles.fieldLabel}>
-                      Full Name *
+                      {t.nameLabel}
                     </label>
                     <input
                       ref={nameRef}
@@ -750,13 +761,13 @@ export function TourismExperience({
                       required
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="Your full name"
+                      placeholder={t.namePlaceholder}
                       className={styles.input}
                     />
                   </div>
                   <div>
                     <label htmlFor="tour-phone" className={styles.fieldLabel}>
-                      Phone / WhatsApp *
+                      {t.phoneLabel}
                     </label>
                     <input
                       ref={phoneRef}
@@ -765,27 +776,27 @@ export function TourismExperience({
                       required
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      placeholder="+94 7X XXX XXXX"
+                      placeholder={t.phonePlaceholder}
                       className={styles.input}
                     />
                   </div>
 
                   <div>
                     <label htmlFor="tour-email" className={styles.fieldLabel}>
-                      Email
+                      {t.emailLabel}
                     </label>
                     <input
                       id="tour-email"
                       type="email"
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder={t.emailPlaceholder}
                       className={styles.input}
                     />
                   </div>
                   <div>
                     <label htmlFor="tour-type" className={styles.fieldLabel}>
-                      Trip Type
+                      {t.tripTypeLabel}
                     </label>
                     <select
                       id="tour-type"
@@ -803,20 +814,20 @@ export function TourismExperience({
 
                   <div>
                     <label htmlFor="tour-pax" className={styles.fieldLabel}>
-                      Passenger Count
+                      {t.passengersLabel}
                     </label>
                     <input
                       id="tour-pax"
                       type="text"
                       value={passengerCount}
                       onChange={(e) => setPassengerCount(e.target.value)}
-                      placeholder="e.g. 4 adults, 2 children"
+                      placeholder={t.passengersPlaceholder}
                       className={styles.input}
                     />
                   </div>
                   <div>
                     <label htmlFor="tour-pickup" className={styles.fieldLabel}>
-                      Pickup Location
+                      {t.pickupLabel}
                     </label>
                     <input
                       ref={pickupRef}
@@ -824,14 +835,14 @@ export function TourismExperience({
                       type="text"
                       value={pickupLocation}
                       onChange={(e) => setPickupLocation(e.target.value)}
-                      placeholder="CMB Airport, Colombo, hotel..."
+                      placeholder={t.pickupPlaceholder}
                       className={styles.input}
                     />
                   </div>
 
                   <div className={styles.fullSpan}>
                     <label htmlFor="tour-dest" className={styles.fieldLabel}>
-                      Destination / Route
+                      {t.routeLabel}
                     </label>
                     <input
                       ref={destinationRef}
@@ -839,14 +850,14 @@ export function TourismExperience({
                       type="text"
                       value={destination}
                       onChange={(e) => setDestination(e.target.value)}
-                      placeholder="e.g. Sigiriya → Kandy → Ella → Galle"
+                      placeholder={t.routePlaceholder}
                       className={styles.input}
                     />
                   </div>
 
                   <div>
                     <label htmlFor="tour-date" className={styles.fieldLabel}>
-                      Travel Date
+                      {t.travelDateLabel}
                     </label>
                     <input
                       ref={travelDateRef}
@@ -860,7 +871,7 @@ export function TourismExperience({
                   </div>
                   <div>
                     <label htmlFor="tour-return" className={styles.fieldLabel}>
-                      Return Date
+                      {t.returnDateLabel}
                     </label>
                     <input
                       id="tour-return"
@@ -874,14 +885,14 @@ export function TourismExperience({
 
                   <div className={styles.fullSpan}>
                     <label htmlFor="tour-notes" className={styles.fieldLabel}>
-                      Special Requirements
+                      {t.notesLabel}
                     </label>
                     <textarea
                       id="tour-notes"
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Flight number, luggage notes, child seat, preferred stops..."
+                      placeholder={t.notesPlaceholder}
                       className={`${styles.input} ${styles.textarea}`}
                     />
                   </div>
@@ -905,11 +916,11 @@ export function TourismExperience({
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Sending Request...
+                      {t.submittingLabel}
                     </>
                   ) : (
                     <>
-                      Request a Travel Quote
+                      {t.submitLabel}
                       <ArrowRight size={16} />
                     </>
                   )}
@@ -926,7 +937,7 @@ export function TourismExperience({
       <section className={styles.faqSection} aria-labelledby="tourism-faq-heading">
         <div className={styles.container} style={{ maxWidth: 920 }}>
           <h2 id="tourism-faq-heading" className={styles.sectionDisplay}>
-            Frequently Asked Questions
+            {t.faqHeading}
           </h2>
 
           <div className={styles.faqList}>

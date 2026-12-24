@@ -3,12 +3,15 @@ import { MAIN_KEY, StorageNotConfiguredError, kvGet, kvInsertIfMissing, kvSet } 
 import { DEFAULT_TOURISM_CARDS, createSeedDatabase } from "@/lib/seed";
 import type { Database } from "@/types/cms";
 import { generateId } from "@/lib/utils";
+import { mergeTourismPage } from "@/lib/tourismPage";
 import { createDefaultSiteConfigState } from "@/lib/siteConfig";
 import { DEFAULT_FREIGHT, DEFAULT_HERO, DEFAULT_MARQUEE, DEFAULT_NAV, DEFAULT_WHY, createDefaultSiteContentState } from "@/lib/siteContent";
 import {
   mergeSqlDestinations,
   mergeSqlServices,
   sqlListDestinations,
+  sqlGetTourismPage,
+  sqlListFaqs,
   sqlListFeedbacks,
   sqlListGallery,
   sqlListServices,
@@ -97,7 +100,7 @@ export function addActivity(
 }
 
 export const getPublicData = cache(async () => {
-  const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlFeedbacks] = await Promise.all([
+  const [db, sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlFeedbacks, sqlTourismPage, sqlFaqs] = await Promise.all([
     readDbCached(),
     sqlListVehicles(),
     sqlListGallery(),
@@ -105,6 +108,8 @@ export const getPublicData = cache(async () => {
     sqlListDestinations(),
     sqlListTourismCards(),
     sqlListFeedbacks(),
+    sqlGetTourismPage(),
+    sqlListFaqs(),
   ]);
   const vehicles = sqlVehicles ?? db.vehicles;
   const gallery = sqlGallery ?? db.gallery;
@@ -115,6 +120,8 @@ export const getPublicData = cache(async () => {
     mergeSqlDestinations(sqlDestinations, db.siteContent.published.destinations) ??
     db.siteContent.published.destinations;
   const tourismCards = sqlTourismCards ?? db.tourismCards ?? [];
+  const faqs = sqlFaqs ?? db.faqs;
+  const tourismPage = sqlTourismPage ?? mergeTourismPage(db.tourismPage as unknown as Record<string, unknown> | undefined);
   const rawTestimonials = sqlFeedbacks ?? db.testimonials;
   // Strip visitor email addresses before exposing testimonials publicly
   const publicTestimonials = rawTestimonials
@@ -134,7 +141,8 @@ export const getPublicData = cache(async () => {
     whyChooseUs: [...db.whyChooseUs].sort((a, b) => a.order - b.order),
     navigation: [...db.navigation].filter((n) => n.visible).sort((a, b) => a.order - b.order),
     vehicles: [...vehicles].filter((v) => v.active && !v.archived).sort((a, b) => a.order - b.order),
-    faqs: [...db.faqs].filter((f) => f.visible).sort((a, b) => a.order - b.order),
+    tourismPage,
+    faqs: [...faqs].filter((f) => f.visible).sort((a, b) => a.order - b.order),
     testimonials: publicTestimonials,
     gallery: [...gallery].filter((g) => g.visible).sort((a, b) => a.order - b.order),
     seo: db.seo,

@@ -1,9 +1,11 @@
 import { cache } from "react";
 import { USE_SUPABASE, supabaseHeaders, supabaseUrl } from "@/lib/backend";
+import { mergeTourismPage, type TourismPageContent } from "@/lib/tourismPage";
 import type {
   AboutPageContent,
   AboutPhoto,
   DestinationEntry,
+  FAQItem,
   GalleryItem,
   ServiceContent,
   ServiceInfoSection,
@@ -185,6 +187,7 @@ interface VehicleRow {
   category_label: string;
   manufacturer: string;
   backdrop_word: string;
+  hero_headline?: string;
   tagline: string;
   description: string;
   starting_price: string;
@@ -201,12 +204,16 @@ interface VehicleRow {
   sort_order: number;
 }
 
+/** True once migration 10 (vehicles.hero_headline) is detected, so saves never send an unknown column. */
+let vehiclesHaveHeroHeadline = false;
+
 export const sqlListVehicles = cache(async (): Promise<Vehicle[] | null> => {
   const rows = await pgSelect<VehicleRow>(
     "vehicles",
     "select=*&order=sort_order.asc,name.asc"
   );
   if (!rows) return null;
+  if (rows.length > 0) vehiclesHaveHeroHeadline = "hero_headline" in rows[0];
   return rows.map((r) => ({
     id: r.id,
     slug: r.slug,
@@ -216,6 +223,7 @@ export const sqlListVehicles = cache(async (): Promise<Vehicle[] | null> => {
     categoryLabel: r.category_label || "",
     manufacturer: r.manufacturer || "",
     backdropWord: r.backdrop_word || "",
+    heroHeadline: r.hero_headline || "",
     tagline: r.tagline || "",
     description: r.description || "",
     startingPrice: r.starting_price || "",
@@ -252,6 +260,7 @@ export async function sqlSyncVehicles(vehicles: Vehicle[]): Promise<boolean> {
     category_label: v.categoryLabel || "",
     manufacturer: v.manufacturer || "",
     backdrop_word: v.backdropWord || "",
+    ...(vehiclesHaveHeroHeadline || v.heroHeadline ? { hero_headline: v.heroHeadline || "" } : {}),
     tagline: v.tagline || "",
     description: v.description || "",
     starting_price: v.startingPrice || "",
@@ -699,4 +708,73 @@ export async function sqlSyncFeedbacks(items: Testimonial[]): Promise<boolean> {
     created_at: t.createdAt || new Date().toISOString(),
   }));
   return pgSyncTable("feedbacks", "id", rows);
+}
+
+/* ---------- /tourism page wording (migration 10) ---------- */
+
+interface TourismPageRow {
+  id: string;
+  content: Record<string, unknown> | null;
+}
+
+export const sqlGetTourismPage = cache(async (): Promise<TourismPageContent | null> => {
+  const rows = await pgSelect<TourismPageRow>("tourism_page", "select=*&id=eq.default&limit=1");
+  if (!rows) return null;
+  return mergeTourismPage(rows[0]?.content);
+});
+
+export async function sqlSaveTourismPage(content: TourismPageContent): Promise<boolean> {
+  if (!USE_SUPABASE) return false;
+  invalidateSqlCache("tourism_page");
+  const res = await fetch(`${supabaseUrl()}/rest/v1/tourism_page?on_conflict=id`, {
+    method: "POST",
+    headers: supabaseHeaders({
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal",
+    }),
+    body: JSON.stringify([{ id: "default", content }]),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    if (isMissingTable(res.status, txt)) return false;
+    throw new Error(`Supabase upsert tourism_page failed (${res.status}): ${txt}`);
+  }
+  return true;
+}
+
+/* ---------- FAQs (migration 10) ---------- */
+
+interface FaqRow {
+  id: string;
+  service: string;
+  question: string;
+  answer: string;
+  visible: boolean;
+  sort_order: number;
+}
+
+export const sqlListFaqs = cache(async (): Promise<FAQItem[] | null> => {
+  const rows = await pgSelect<FaqRow>("faqs", "select=*&order=sort_order.asc,id.asc");
+  if (!rows) return null;
+  return rows.map((r) => ({
+    id: r.id,
+    service: r.service as FAQItem["service"],
+    question: r.question,
+    answer: r.answer,
+    order: r.sort_order ?? 0,
+    visible: Boolean(r.visible),
+  }));
+});
+
+export async function sqlSyncFaqs(items: FAQItem[]): Promise<boolean> {
+  const rows = items.map((f, i) => ({
+    id: f.id,
+    service: f.service,
+    question: f.question,
+    answer: f.answer,
+    visible: Boolean(f.visible),
+    sort_order: f.order || i + 1,
+  }));
+  return pgSyncTable("faqs", "id", rows);
 }
