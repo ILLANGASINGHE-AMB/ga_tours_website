@@ -435,27 +435,27 @@
    10. FEEDBACK — Sacred Bo Leaf · Pearl Lavender & Temple Plum
    -------------------------------------------------------------------------- */
 [data-sl-theme="feedback"] {
-  --sl-accent: #54326e;
-  --sl-focus-ring: rgba(84, 50, 110, 0.16);
-  --sl-chip-bg: #dfd3ea;
-  --sl-nav-bg: rgba(216, 204, 228, 0.9);
-  --sl-nav-ink: #1e1328;
-  --sl-input-bg: #f9f6fc;
-  --sl-input-border: rgba(84, 50, 110, 0.24);
-  --sl-btn-bg: #261633;
-  --sl-bg-top: #f2edf7;
-  --sl-bg: #ece5f3;
-  --sl-bg-bottom: #dfd5e9;
-  --sl-hero-from: #dfd2eb;
-  --sl-hero-via: #f5f1f9;
-  --sl-hero-to: #d6c5e6;
-  --sl-hero-glow: rgba(114, 72, 146, 0.18);
-  --sl-border: rgba(84, 50, 110, 0.26);
-  --sl-band: rgba(224, 212, 234, 0.56);
-  --sl-pattern-size: 136px 136px;
-  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='136' viewBox='0 0 136 136'%3E%3Cg fill='none' stroke='%2354326e' stroke-opacity='0.12' stroke-width='1.1'%3E%3Cpath d='M68 24c-2 10-20 18-20 34 0 12 9 20 20 16 11 4 20-4 20-16 0-16-18-24-20-34z'/%3E%3Cpath d='M68 28v56M68 50l-9-6M68 50l9-6M68 62l-11-6M68 62l11-6'/%3E%3Ccircle cx='24' cy='28' r='2' fill='%23b58932' fill-opacity='0.22'/%3E%3Ccircle cx='112' cy='102' r='2' fill='%23b58932' fill-opacity='0.22'/%3E%3Ccircle cx='22' cy='104' r='1.5' fill='%2354326e' fill-opacity='0.2'/%3E%3Ccircle cx='114' cy='32' r='1.5' fill='%2354326e' fill-opacity='0.2'/%3E%3C/g%3E%3C/svg%3E");
-  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%2354326e' stroke-opacity='0.24' stroke-width='2'%3E%3Cpath d='M180 34c-6 44-86 82-86 154 0 48 38 78 86 62 48 16 86-14 86-62 0-72-80-110-86-154z' fill='%23724892' fill-opacity='0.08'/%3E%3Cpath d='M180 54v250M180 140l-42-22M180 140l42-22M180 184l-54-26M180 184l54-26M180 226l-44-20M180 226l44-20' stroke='%23b58932' fill-opacity='0.26' stroke-opacity='0.3' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E");
-  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='18' viewBox='0 0 54 18'%3E%3Cpath d='M0 16h54' stroke='%2354326e' stroke-opacity='0.3' stroke-width='1'/%3E%3Cpath d='M27 3c-1 4-8 6-8 10 0 3 4 4 8 2 4 2 8 1 8-2 0-4-7-6-8-10z' fill='%23b58932' fill-opacity='0.18' stroke='%2354326e' stroke-opacity='0.38' stroke-width='1'/%3E%3Ccircle cx='8' cy='11' r='1.5' fill='%2354326e' fill-opacity='0.38'/%3E%3Ccircle cx='46' cy='11' r='1.5' fill='%2354326e' fill-opacity='0.38'/%3E%3C/svg%3E");
+  --sl-accent: #6b745d;
+  --sl-focus-ring: rgba(107, 116, 93, 0.16);
+  --sl-chip-bg: #efe8dd;
+  --sl-nav-bg: rgba(247, 241, 232, 0.9);
+  --sl-nav-ink: #2c2722;
+  --sl-input-bg: #fffcf7;
+  --sl-input-border: rgba(139, 126, 112, 0.22);
+  --sl-btn-bg: #2c2722;
+  --sl-bg-top: #faf6f0;
+  --sl-bg: #f5efe5;
+  --sl-bg-bottom: #f2ebe0;
+  --sl-hero-from: #faf6f0;
+  --sl-hero-via: #fdfaf5;
+  --sl-hero-to: #f2ebe0;
+  --sl-hero-glow: rgba(139, 126, 112, 0.08);
+  --sl-border: rgba(139, 126, 112, 0.18);
+  --sl-band: rgba(255, 252, 247, 0.72);
+  --sl-pattern-size: 96px 96px;
+  --sl-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%238c381a' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M48 0L96 48L48 96L0 48Z'/%3E%3Cpath d='M48 16L80 48L48 80L16 48Z' stroke='%23b57f2c' stroke-opacity='0.08'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3Ccircle cx='48' cy='24' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='48' cy='72' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='24' cy='48' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3Ccircle cx='72' cy='48' r='1.8' fill='%238c381a' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%238b7e70' stroke-opacity='0.14' stroke-width='1.5'%3E%3Ccircle cx='180' cy='150' r='112' fill='%238b7e70' fill-opacity='0.03'/%3E%3Ccircle cx='180' cy='150' r='90' stroke='%236b745d' stroke-opacity='0.16' stroke-dasharray='4 6'/%3E%3Ccircle cx='180' cy='150' r='62'/%3E%3Ccircle cx='180' cy='150' r='34' fill='%236b745d' fill-opacity='0.05'/%3E%3Ccircle cx='180' cy='150' r='10' fill='%238b7e70' fill-opacity='0.14'/%3E%3Cpath d='M180 38v40M180 222v100M68 150h40M252 150h40M101 71l28 28M231 201l28 28M259 71l-28 28M129 201l-28 28'/%3E%3C/g%3E%3C/svg%3E");
+  --sl-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='18' viewBox='0 0 56 18'%3E%3Cpath d='M0 16h56M0 4h56' stroke='%238b7e70' stroke-opacity='0.16' stroke-width='1'/%3E%3Cpath d='M14 4l14 6-14 6L0 10zM42 4l14 6-14 6-14-6z' fill='%236b745d' fill-opacity='0.06' stroke='%238b7e70' stroke-opacity='0.22' stroke-width='1'/%3E%3Ccircle cx='14' cy='10' r='1.4' fill='%236b745d' fill-opacity='0.28'/%3E%3Ccircle cx='42' cy='10' r='1.4' fill='%236b745d' fill-opacity='0.28'/%3E%3C/svg%3E");
 }
 
 /* --------------------------------------------------------------------------
