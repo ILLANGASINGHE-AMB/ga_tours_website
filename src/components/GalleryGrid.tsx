@@ -203,7 +203,12 @@ export function GalleryGrid({
   useEffect(() => {
     if (!activeItem) return;
     const thumb = thumbRefs.current[activeItem.id];
-    thumb?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    const rail = thumb?.parentElement;
+    if (!thumb || !rail) return;
+    // Scroll only the thumbnail rail. scrollIntoView() would also scroll every parent
+    // (even overflow:hidden ones), which shifted the whole viewer after a few photos.
+    const left = thumb.offsetLeft - (rail.clientWidth - thumb.offsetWidth) / 2;
+    rail.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
   }, [activeItem]);
 
   // Lock body scroll & wire keyboard navigation while lightbox is open
