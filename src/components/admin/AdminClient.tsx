@@ -91,20 +91,26 @@ export function AdminClient() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginBusy, setLoginBusy] = useState(false);
+  const [loginExiting, setLoginExiting] = useState(false);
 
-  async function loadAdmin() {
-    setLoading(true);
+  async function loadAdmin(options?: { silent?: boolean }) {
+    if (!options?.silent) setLoading(true);
     try {
       const res = await fetch("/api/admin/data", { cache: "no-store" });
       if (res.status === 401) {
         setAuthed(false);
         setData(null);
-        return;
+        return false;
       }
       const json = (await res.json()) as {
         session: { name: string };
         data: AdminData;
       };
+      if (options?.silent) {
+        setLoginExiting(true);
+        await new Promise((r) => window.setTimeout(r, 220));
+        setLoginExiting(false);
+      }
       setAuthed(true);
       setAdminName(json.session.name);
       setData(json.data);
@@ -116,8 +122,9 @@ export function AdminClient() {
           }
         })
         .catch(() => {});
+      return true;
     } finally {
-      setLoading(false);
+      if (!options?.silent) setLoading(false);
     }
   }
 
@@ -183,8 +190,9 @@ export function AdminClient() {
       });
       const json = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(json.error || "Sign in failed.");
-      await loadAdmin();
+      await loadAdmin({ silent: true });
     } catch (err) {
+      setLoginExiting(false);
       setLoginError(err instanceof Error ? err.message : "Invalid login.");
     } finally {
       setLoginBusy(false);
@@ -219,13 +227,29 @@ export function AdminClient() {
     return true;
   }
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="admin-root ga-admin-login-screen min-h-screen flex items-center justify-center bg-surface px-4 py-12">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="h-9 w-9 animate-spin rounded-full border-2 border-ink/15 border-t-ink" />
+          <p className="text-xs font-medium tracking-wide text-ink-muted">
+            Loading Admin Portal…
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!authed || !data) {
     return (
-      <div className="admin-root min-h-screen flex items-center justify-center bg-ink px-4 py-12">
-        <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
-          <div className="mb-6">
+      <div className="admin-root ga-admin-login-screen min-h-screen flex items-center justify-center bg-ink px-4 py-12">
+        <div
+          className={cn(
+            "w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl",
+            loginExiting ? "ga-admin-login-card-exit" : "ga-admin-login-card"
+          )}
+        >
+          <div className="mb-6 ga-admin-login-item" style={{ animationDelay: "60ms" }}>
             <img
               src={siteImg("adminLogo")}
               alt="GA Tours logo"
@@ -239,7 +263,10 @@ export function AdminClient() {
             </div>
           </div>
 
-          <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
+          <div
+            className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 ga-admin-login-item"
+            style={{ animationDelay: "120ms" }}
+          >
             <p className="font-semibold flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
               Protected Admin Area
@@ -248,12 +275,16 @@ export function AdminClient() {
           </div>
 
           {loginError && (
-            <p className="mb-4 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700">
+            <p className="mb-4 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700 ga-admin-tab-enter">
               {loginError}
             </p>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form
+            onSubmit={handleLogin}
+            className="space-y-4 ga-admin-login-item"
+            style={{ animationDelay: "180ms" }}
+          >
             <div>
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 Admin Email
@@ -292,7 +323,8 @@ export function AdminClient() {
 
           <Link
             href="/"
-            className="mt-6 block text-center text-xs font-medium text-ink-muted hover:text-ink"
+            className="mt-6 block text-center text-xs font-medium text-ink-muted hover:text-ink ga-admin-login-item"
+            style={{ animationDelay: "240ms" }}
           >
             ← Return to Public Website
           </Link>
@@ -432,9 +464,9 @@ export function AdminClient() {
   );
 
   return (
-    <div className="admin-root min-h-screen bg-surface flex flex-col lg:flex-row" style={{ "--bar": barHidden && !menuOpen ? "0px" : "2.75rem" } as React.CSSProperties}>
+    <div className="admin-root ga-admin-shell min-h-screen bg-surface flex flex-col lg:flex-row" style={{ "--bar": barHidden && !menuOpen ? "0px" : "2.75rem" } as React.CSSProperties}>
       {/* Sidebar (desktop) / one slim top bar with menu (mobile) */}
-      <aside className={cn("sticky top-0 z-50 flex w-full shrink-0 flex-col bg-ink text-white transition-transform duration-200 lg:h-screen lg:w-64 lg:translate-y-0 lg:self-start lg:overflow-hidden", barHidden && !menuOpen && "-translate-y-full")}>
+      <aside className={cn("ga-admin-sidebar sticky top-0 z-50 flex w-full shrink-0 flex-col bg-ink text-white transition-transform duration-200 lg:h-screen lg:w-64 lg:translate-y-0 lg:self-start lg:overflow-hidden", barHidden && !menuOpen && "-translate-y-full")}>
         <div className="flex h-11 items-center justify-between gap-2 border-b border-white/10 pl-4 pr-2 lg:h-auto lg:px-5 lg:py-4">
           {/* desktop: logo block */}
           <div className="hidden lg:flex lg:flex-col lg:items-start lg:gap-1.5">
@@ -545,7 +577,8 @@ export function AdminClient() {
       </aside>
 
       {/* Main Content */}
-      <main className="min-w-0 flex-1 p-5 sm:p-8">
+      <main className="ga-admin-main min-w-0 flex-1 p-5 sm:p-8">
+        <div key={tab} className="ga-admin-tab-enter">
         {tab === "appearance" && <AppearanceEditor />}
         {tab === "content" && <ContentEditor orderPanel={homepageOrderPanel} />}
 
@@ -572,10 +605,11 @@ export function AdminClient() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {stats.map((s) => (
+              {stats.map((s, idx) => (
                 <div
                   key={s.label}
-                  className="rounded-2xl border border-border-soft bg-white p-5 shadow-sm"
+                  style={{ animationDelay: `${idx * 55}ms` }}
+                  className="ga-admin-stagger-card rounded-2xl border border-border-soft bg-white p-5 shadow-sm"
                 >
                   <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                     {s.label}
@@ -592,15 +626,16 @@ export function AdminClient() {
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {navItems
                   .filter((i) => i.id !== "dashboard")
-                  .map((item) => (
+                  .map((item, idx) => (
                     <button
                       key={item.id}
                       type="button"
+                      style={{ animationDelay: `${Math.min(idx, 8) * 35}ms` }}
                       onClick={() => {
                         setTab(item.id);
                         window.scrollTo({ top: 0 });
                       }}
-                      className="flex items-center gap-3 rounded-2xl border border-border-soft bg-white p-4 text-left transition hover:border-ink hover:shadow-sm"
+                      className="ga-admin-stagger-card flex items-center gap-3 rounded-2xl border border-border-soft bg-white p-4 text-left transition hover:border-ink hover:shadow-sm"
                     >
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-ink">
                         <item.icon className="h-5 w-5" />
@@ -985,6 +1020,7 @@ export function AdminClient() {
             </div>
           </div>
         )}
+        </div>
       </main>
     </div>
   );

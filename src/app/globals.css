@@ -304,8 +304,138 @@ body::-webkit-scrollbar {
 .ga-page-fade {
   animation: gaPageFade 0.45s ease-out backwards;
 }
+
+/* ---------- Admin Login & Admin Panel entrance/transition animations ---------- */
+@keyframes gaAdminBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gaAdminCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gaAdminCardOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.98);
+  }
+}
+
+@keyframes gaAdminItemRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gaAdminSidebarIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gaAdminSidebarTopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gaAdminMainIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ga-admin-login-screen {
+  animation: gaAdminBackdropIn 0.36s ease-out backwards;
+}
+
+.ga-admin-login-card {
+  animation: gaAdminCardIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.ga-admin-login-card-exit {
+  animation: gaAdminCardOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.ga-admin-login-item {
+  animation: gaAdminItemRise 0.46s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.ga-admin-shell {
+  animation: gaAdminBackdropIn 0.3s ease-out backwards;
+}
+
+.ga-admin-sidebar {
+  animation: gaAdminSidebarTopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@media (min-width: 1024px) {
+  .ga-admin-sidebar {
+    animation: gaAdminSidebarIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+.ga-admin-main {
+  animation: gaAdminMainIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s backwards;
+}
+
+.ga-admin-tab-enter {
+  animation: gaAdminItemRise 0.34s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.ga-admin-stagger-card {
+  animation: gaAdminItemRise 0.44s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ga-page-fade { animation: none; }
+  .ga-page-fade,
+  .ga-admin-login-screen,
+  .ga-admin-login-card,
+  .ga-admin-login-card-exit,
+  .ga-admin-login-item,
+  .ga-admin-shell,
+  .ga-admin-sidebar,
+  .ga-admin-main,
+  .ga-admin-tab-enter,
+  .ga-admin-stagger-card {
+    animation: none !important;
+  }
 }
 
 /* ---- Language menu (Google Translate) ---- */
