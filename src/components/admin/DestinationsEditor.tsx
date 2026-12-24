@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronDown, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import type { DestinationEntry } from "@/types/cms";
 import { cn } from "@/lib/utils";
 import { useAdminUi } from "@/components/admin/AdminUi";
@@ -17,14 +17,24 @@ function slugify(s: string) {
 
 export function DestinationsEditor({
   destinations,
+  exploreHeading,
+  exploreViewAllLabel,
+  onSaveHeader,
   onChange,
   onSave,
 }: {
   destinations: DestinationEntry[];
+  exploreHeading: string;
+  exploreViewAllLabel: string;
+  onSaveHeader: (cfg: { heading: string; viewAllLabel: string }) => Promise<boolean>;
   onChange: (next: DestinationEntry[]) => void;
   onSave: (next: DestinationEntry[], summary?: string) => Promise<boolean>;
 }) {
   const { notify, confirmDelete } = useAdminUi();
+  const [heading, setHeading] = useState(exploreHeading);
+  const [viewAllLabel, setViewAllLabel] = useState(exploreViewAllLabel);
+  const [headerDirty, setHeaderDirty] = useState(false);
+  const [savingHeader, setSavingHeader] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -32,6 +42,27 @@ export function DestinationsEditor({
   const [newName, setNewName] = useState("");
   const [newArea, setNewArea] = useState("");
   const [showAdd, setShowAdd] = useState(false);
+
+  const moveDestination = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= destinations.length) return;
+    const next = [...destinations];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    edit(next);
+  };
+
+  async function saveHeader() {
+    const cleanHeading = heading.trim();
+    if (!cleanHeading) return notify("error", "Section heading cannot be empty.");
+    setSavingHeader(true);
+    try {
+      if (await onSaveHeader({ heading: cleanHeading, viewAllLabel: viewAllLabel.trim() || "View All" })) {
+        setHeaderDirty(false);
+      }
+    } finally {
+      setSavingHeader(false);
+    }
+  }
 
   const edit = (next: DestinationEntry[]) => {
     onChange(next);
@@ -123,10 +154,10 @@ export function DestinationsEditor({
         <div className="flex items-center justify-between gap-3 max-lg:sticky max-lg:top-[var(--bar,2.75rem)] max-lg:z-30 max-lg:-mx-5 max-lg:-mt-5 max-lg:border-b max-lg:border-border-soft max-lg:bg-surface/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur sm:max-lg:-mx-8 sm:max-lg:px-8">
           <div className="min-w-0">
             <h1 className="font-serif text-base font-semibold leading-tight text-ink sm:text-xl lg:text-3xl">
-              Destinations Management
+              Explore Sri Lanka &amp; Destinations
             </h1>
             <p className="truncate text-[11px] text-ink-muted sm:mt-1 sm:whitespace-normal sm:text-xs lg:text-sm">
-              Add, edit, or delete Sri Lanka destinations stored in Supabase (`public.destinations`).
+              Edit the homepage &ldquo;Explore Sri Lanka&rdquo; heading, button, and destination cards shared by Home, /destinations, and /tourism.
             </p>
           </div>
           <button
@@ -178,14 +209,68 @@ export function DestinationsEditor({
         </div>
       </div>
 
+      <div className="rounded-2xl border border-border-soft bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-serif text-lg font-semibold text-ink">
+              Homepage Section Heading &amp; Button
+            </h2>
+            <p className="text-xs text-ink-muted">
+              Stored in Supabase (<code>public.explore_section</code>) and displayed above the cards on the Home page.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={savingHeader}
+            onClick={saveHeader}
+            className={cn(
+              "rounded-full px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50",
+              headerDirty ? "bg-accent-dark" : "bg-ink hover:bg-forest"
+            )}
+          >
+            {savingHeader ? "Saving…" : headerDirty ? "Save section •" : "Save section"}
+          </button>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className={label}>Section Heading</label>
+            <input
+              className={input}
+              value={heading}
+              placeholder="Explore Sri Lanka"
+              onChange={(e) => {
+                setHeading(e.target.value);
+                setHeaderDirty(true);
+              }}
+            />
+          </div>
+          <div>
+            <label className={label}>&ldquo;View All&rdquo; Button Label</label>
+            <input
+              className={input}
+              value={viewAllLabel}
+              placeholder="View All"
+              onChange={(e) => {
+                setViewAllLabel(e.target.value);
+                setHeaderDirty(true);
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="grid gap-5 lg:grid-cols-2">
-        {destinations.map((d) => (
+        {destinations.map((d, idx) => (
           <DestinationCard
             key={d.slug}
             d={d}
+            canUp={idx > 0}
+            canDown={idx < destinations.length - 1}
             open={expanded === d.slug}
             busyCard={busyKey === `${d.slug}:image`}
             busyHero={busyKey === `${d.slug}:heroImage`}
+            onMoveUp={() => moveDestination(idx, -1)}
+            onMoveDown={() => moveDestination(idx, 1)}
             onToggle={() => setExpanded(expanded === d.slug ? null : d.slug)}
             onPatch={(fn) => patch(d.slug, fn)}
             onUploadCard={(f) => uploadField(d.slug, "image", f)}
@@ -204,12 +289,16 @@ export function DestinationsEditor({
 }
 
 function DestinationCard({
-  d, open, busyCard, busyHero, onToggle, onPatch, onUploadCard, onUploadHero, onDelete,
+  d, canUp, canDown, open, busyCard, busyHero, onMoveUp, onMoveDown, onToggle, onPatch, onUploadCard, onUploadHero, onDelete,
 }: {
   d: DestinationEntry;
+  canUp: boolean;
+  canDown: boolean;
   open: boolean;
   busyCard: boolean;
   busyHero: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
   onToggle: () => void;
   onPatch: (fn: (d: DestinationEntry) => DestinationEntry) => void;
   onUploadCard: (f: FileList | null) => void;
@@ -274,6 +363,24 @@ function DestinationCard({
       />
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={!canUp}
+          onClick={onMoveUp}
+          aria-label="Move destination up"
+          className="rounded-lg border border-border-soft bg-white p-1.5 hover:bg-surface-alt disabled:opacity-30"
+        >
+          <ArrowUp className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          disabled={!canDown}
+          onClick={onMoveDown}
+          aria-label="Move destination down"
+          className="rounded-lg border border-border-soft bg-white p-1.5 hover:bg-surface-alt disabled:opacity-30"
+        >
+          <ArrowDown className="h-3.5 w-3.5" />
+        </button>
         <button
           type="button"
           onClick={onToggle}

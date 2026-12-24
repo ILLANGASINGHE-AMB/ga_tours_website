@@ -387,3 +387,55 @@ export async function sqlSyncTourismCards(cards: TourismCard[]): Promise<boolean
   }));
   return pgSyncTable("tourism_cards", "id", rows);
 }
+
+export interface ExploreSectionConfig {
+  heading: string;
+  viewAllLabel: string;
+}
+
+interface ExploreSectionRow {
+  id: string;
+  heading: string;
+  view_all_label: string;
+}
+
+export async function sqlGetExploreSection(): Promise<ExploreSectionConfig | null> {
+  const rows = await pgSelect<ExploreSectionRow>(
+    "explore_section",
+    "select=*&id=eq.default&limit=1"
+  );
+  if (!rows || rows.length === 0) return null;
+  const r = rows[0];
+  return {
+    heading: r.heading || "Explore Sri Lanka",
+    viewAllLabel: r.view_all_label || "View All",
+  };
+}
+
+export async function sqlSaveExploreSection(
+  config: ExploreSectionConfig
+): Promise<boolean> {
+  if (!USE_SUPABASE) return false;
+  const base = `${supabaseUrl()}/rest/v1/explore_section`;
+  const res = await fetch(`${base}?on_conflict=id`, {
+    method: "POST",
+    headers: supabaseHeaders({
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal",
+    }),
+    body: JSON.stringify([
+      {
+        id: "default",
+        heading: config.heading,
+        view_all_label: config.viewAllLabel,
+      },
+    ]),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    if (isMissingTable(res.status, txt)) return false;
+    throw new Error(`Supabase upsert explore_section failed (${res.status}): ${txt}`);
+  }
+  return true;
+}

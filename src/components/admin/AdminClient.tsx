@@ -43,7 +43,7 @@ import {
 } from "@/lib/utils";
 
 type AdminData = Omit<Database, "users">;
-type SaveSection = keyof Omit<AdminData, "activityLogs"> | "destinations";
+type SaveSection = keyof Omit<AdminData, "activityLogs"> | "destinations" | "exploreSection";
 type Tab =
   | "dashboard"
   | "fleet"
@@ -245,7 +245,7 @@ export function AdminClient() {
     { id: "fleet", label: "Fleet", icon: Car },
     { id: "services", label: "Services", icon: Briefcase },
     { id: "tourism-cards", label: "Tourism Cards", icon: Compass },
-    { id: "destinations", label: "Destinations", icon: MapPin },
+    { id: "destinations", label: "Explore Sri Lanka", icon: MapPin },
     { id: "gallery", label: "Gallery", icon: ImageIcon },
     { id: "cms", label: "Homepage & CMS", icon: FileEdit },
     { id: "appearance", label: "Appearance", icon: Palette },
@@ -509,10 +509,15 @@ export function AdminClient() {
           />
         )}
 
-        {/* DESTINATIONS */}
+        {/* DESTINATIONS / EXPLORE SRI LANKA */}
         {tab === "destinations" && (
           <DestinationsEditor
             destinations={data.siteContent?.published?.destinations ?? []}
+            exploreHeading={data.siteContent?.published?.home?.exploreHeading ?? "Explore Sri Lanka"}
+            exploreViewAllLabel={data.siteContent?.published?.home?.exploreViewAllLabel ?? "View All"}
+            onSaveHeader={(cfg) =>
+              saveSection("exploreSection", cfg, "Explore Sri Lanka heading saved and live.")
+            }
             onChange={(destinations) =>
               setData({
                 ...data,

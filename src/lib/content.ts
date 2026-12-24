@@ -2,18 +2,30 @@ import { cookies } from "next/headers";
 import { getAdminSession } from "@/lib/auth";
 import { readDbCached } from "@/lib/store";
 import { PREVIEW_COOKIE } from "@/lib/siteConfig";
-import { sqlListDestinations, sqlListServices } from "@/lib/sqlCatalog";
+import {
+  sqlGetExploreSection,
+  sqlListDestinations,
+  sqlListServices,
+} from "@/lib/sqlCatalog";
 import type { SiteContent } from "@/types/cms";
 
 async function overlaySqlTables(content: SiteContent): Promise<SiteContent> {
-  const [sqlServices, sqlDestinations] = await Promise.all([
+  const [sqlServices, sqlDestinations, sqlExplore] = await Promise.all([
     sqlListServices(),
     sqlListDestinations(),
+    sqlGetExploreSection(),
   ]);
   return {
     ...content,
     services: sqlServices ?? content.services,
     destinations: sqlDestinations ?? content.destinations,
+    home: sqlExplore
+      ? {
+          ...content.home,
+          exploreHeading: sqlExplore.heading,
+          exploreViewAllLabel: sqlExplore.viewAllLabel,
+        }
+      : content.home,
   };
 }
 

@@ -301,7 +301,11 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
     return <article key={entry.id} className={"ga-card" + (similar ? " is-revealed" : "")}
       style={{"--i":index%4,"--small-i":index%2} as CSSProperties}>
       <button type="button" className="ga-card-link" aria-label={"View " + entry.name} onClick={event => openDetail(entry.id,event.currentTarget)}>
-        <img src={entry.image} alt={`${entry.name}, ${entry.area} — Sri Lanka private tour destination`} loading="lazy" />
+        {entry.image ? (
+          <img src={entry.image} alt={`${entry.name}, ${entry.area} — Sri Lanka private tour destination`} loading="lazy" />
+        ) : (
+          <div className="h-full w-full bg-surface-alt" />
+        )}
         <span className="ga-price">Explore</span>
         <span className="ga-card-copy"><span className="ga-card-title">{entry.name}</span>
           <span className="ga-location"><MapPin />{entry.area}</span>

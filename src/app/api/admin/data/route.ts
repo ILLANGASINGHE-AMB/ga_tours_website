@@ -4,11 +4,13 @@ import { getAdminSession } from "@/lib/auth";
 import { readDb, writeDb, addActivity } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
+  sqlGetExploreSection,
   sqlListDestinations,
   sqlListGallery,
   sqlListServices,
   sqlListTourismCards,
   sqlListVehicles,
+  sqlSaveExploreSection,
   sqlSyncDestinations,
   sqlSyncGallery,
   sqlSyncServices,
@@ -139,15 +141,21 @@ const tourismCardsSchema = z.array(
   "Duplicate tourism card id."
 );
 
+const exploreSectionSchema = z.object({
+  heading: str(80).min(1),
+  viewAllLabel: str(40),
+});
+
 export const dynamic = "force-dynamic";
 
 async function hydrateFromSqlTables(db: Database) {
-  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards] = await Promise.all([
+  const [sqlVehicles, sqlGallery, sqlServices, sqlDestinations, sqlTourismCards, sqlExplore] = await Promise.all([
     sqlListVehicles(),
     sqlListGallery(),
     sqlListServices(),
     sqlListDestinations(),
     sqlListTourismCards(),
+    sqlGetExploreSection(),
   ]);
   if (sqlVehicles !== null) db.vehicles = sqlVehicles;
   if (sqlGallery !== null) db.gallery = sqlGallery;
@@ -159,6 +167,10 @@ async function hydrateFromSqlTables(db: Database) {
     db.siteContent.published.destinations = sqlDestinations;
   }
   if (sqlTourismCards !== null) db.tourismCards = sqlTourismCards;
+  if (sqlExplore !== null && db.siteContent?.published?.home) {
+    db.siteContent.published.home.exploreHeading = sqlExplore.heading;
+    db.siteContent.published.home.exploreViewAllLabel = sqlExplore.viewAllLabel;
+  }
   return db;
 }
 
@@ -178,7 +190,8 @@ export async function GET() {
 
 type AllowedSection =
   | keyof Omit<Database, "users" | "activityLogs">
-  | "destinations";
+  | "destinations"
+  | "exploreSection";
 
 export async function PATCH(request: Request) {
   const session = await getAdminSession();
@@ -203,6 +216,7 @@ export async function PATCH(request: Request) {
       "services",
       "tourismCards",
       "destinations",
+      "exploreSection",
       "faqs",
       "testimonials",
       "gallery",
@@ -249,6 +263,13 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: `tourismCards.${i.path.join(".")}: ${i.message}` }, { status: 400 });
       }
       value = parsed.data;
+    } else if (body.section === "exploreSection") {
+      const parsed = exploreSectionSchema.safeParse(value);
+      if (!parsed.success) {
+        const i = parsed.error.issues[0];
+        return NextResponse.json({ error: `exploreSection.${i.path.join(".")}: ${i.message}` }, { status: 400 });
+      }
+      value = parsed.data;
     }
 
     const db = await hydrateFromSqlTables(await readDb());
@@ -277,6 +298,17 @@ export async function PATCH(request: Request) {
       const list = value as TourismCard[];
       await sqlSyncTourismCards(list);
       db.tourismCards = list;
+    } else if (body.section === "exploreSection") {
+      const cfg = value as { heading: string; viewAllLabel: string };
+      await sqlSaveExploreSection(cfg);
+      if (db.siteContent?.published?.home) {
+        db.siteContent.published.home.exploreHeading = cfg.heading;
+        db.siteContent.published.home.exploreViewAllLabel = cfg.viewAllLabel;
+      }
+      if (db.siteContent?.draft?.home) {
+        db.siteContent.draft.home.exploreHeading = cfg.heading;
+        db.siteContent.draft.home.exploreViewAllLabel = cfg.viewAllLabel;
+      }
     } else {
       (db as unknown as Record<string, unknown>)[body.section] = value;
     }
@@ -313,6 +345,8 @@ export async function PATCH(request: Request) {
       revalidatePath("/tourism");
     } else if (body.section === "tourismCards") {
       revalidatePath("/tourism");
+    } else if (body.section === "exploreSection") {
+      revalidatePath("/");
     }
 
     const { users: _users, ...safeDb } = db;

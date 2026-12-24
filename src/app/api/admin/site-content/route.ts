@@ -4,8 +4,10 @@ import { getAdminSession } from "@/lib/auth";
 import { addActivity, readDb, writeDb } from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
+  sqlGetExploreSection,
   sqlListDestinations,
   sqlListServices,
+  sqlSaveExploreSection,
   sqlSyncDestinations,
   sqlSyncServices,
 } from "@/lib/sqlCatalog";
@@ -19,12 +21,17 @@ const unauthorized = () => NextResponse.json({ error: "Unauthorized" }, { status
 export async function GET() {
   if (!(await getAdminSession())) return unauthorized();
   const db = await readDb();
-  const [sqlServices, sqlDestinations] = await Promise.all([
+  const [sqlServices, sqlDestinations, sqlExplore] = await Promise.all([
     sqlListServices(),
     sqlListDestinations(),
+    sqlGetExploreSection(),
   ]);
   if (sqlServices !== null) db.siteContent.published.services = sqlServices;
   if (sqlDestinations !== null) db.siteContent.published.destinations = sqlDestinations;
+  if (sqlExplore !== null && db.siteContent.published.home) {
+    db.siteContent.published.home.exploreHeading = sqlExplore.heading;
+    db.siteContent.published.home.exploreViewAllLabel = sqlExplore.viewAllLabel;
+  }
   return NextResponse.json({ siteContent: db.siteContent });
 }
 
@@ -69,6 +76,10 @@ export async function POST(request: Request) {
       await Promise.all([
         sqlSyncServices(state.published.services),
         sqlSyncDestinations(state.published.destinations),
+        sqlSaveExploreSection({
+          heading: state.published.home.exploreHeading,
+          viewAllLabel: state.published.home.exploreViewAllLabel,
+        }),
       ]);
       addActivity(db, session.name, "Published", "Site Content", "Published page-content changes live.");
       break;
@@ -84,6 +95,10 @@ export async function POST(request: Request) {
       await Promise.all([
         sqlSyncServices(state.published.services),
         sqlSyncDestinations(state.published.destinations),
+        sqlSaveExploreSection({
+          heading: state.published.home.exploreHeading,
+          viewAllLabel: state.published.home.exploreViewAllLabel,
+        }),
       ]);
       addActivity(db, session.name, "Rolled Back", "Site Content", "Restored previous published page content.");
       break;
