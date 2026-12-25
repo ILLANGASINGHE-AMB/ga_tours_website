@@ -13,9 +13,8 @@ import type { FAQItem, ServiceContent, Vehicle } from "@/types/cms";
 import { resolveServiceSections } from "@/lib/serviceDefaults";
 import { swatchFor } from "@/lib/vehicleColor";
 import {
-  formatPriceAmount,
+  getDisplayPrices,
   getVehiclePriceRaw,
-  hasDistinctForeignPrice,
   parseVehiclePrice,
   type CustomerType,
 } from "@/lib/pricing";
@@ -462,80 +461,54 @@ export function RentACarExperience({
 
           {/* Color switcher + Crossfading vehicle metadata */}
           <div className={styles.showroomMeta}>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <div className={styles.colorSwitcher} role="tablist" aria-label={t.ariaColors}>
-                {vehicles.map((v, idx) => {
-                  const isActive = idx === activeIndex;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      disabled={isTransitioning}
-                      onClick={() =>
-                        switchVehicle(idx, idx > activeIndex ? "next" : "prev")
-                      }
-                      className={`${styles.colorPill} ${
-                        isActive ? styles.colorPillActive : ""
-                      }`}
-                    >
-                      <span
-                        className={styles.swatch}
-                        style={{
-                          backgroundColor:
-                            swatchFor(v.specs.color, v.specs.swatch),
-                        }}
-                        aria-hidden="true"
-                      />
-                      <span>{v.specs.color}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {vehicles.some((v) => hasDistinctForeignPrice(v)) && (
-                <div className={styles.colorSwitcher} role="radiogroup" aria-label="Pricing region">
-                  {(["local", "foreign"] as const).map((type) => {
-                    const isActive = customerType === type;
-                    return (
-                      <button
-                        key={type}
-                        type="button"
-                        role="radio"
-                        aria-checked={isActive}
-                        onClick={() => setCustomerType(type)}
-                        className={`${styles.colorPill} ${
-                          isActive ? styles.colorPillActive : ""
-                        }`}
-                      >
-                        <span>{type === "local" ? "Local" : "Foreign"}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+            <div className={styles.colorSwitcher} role="tablist" aria-label={t.ariaColors}>
+              {vehicles.map((v, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    disabled={isTransitioning}
+                    onClick={() =>
+                      switchVehicle(idx, idx > activeIndex ? "next" : "prev")
+                    }
+                    className={`${styles.colorPill} ${
+                      isActive ? styles.colorPillActive : ""
+                    }`}
+                  >
+                    <span
+                      className={styles.swatch}
+                      style={{
+                        backgroundColor:
+                          swatchFor(v.specs.color, v.specs.swatch),
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span>{v.specs.color}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            <div key={`${activeVehicle.id}-${customerType}`} className={styles.infoCrossfade}>
+            <div key={activeVehicle.id} className={styles.infoCrossfade}>
               <span className={styles.modelLabel}>{activeVehicle.name}</span>
               <span aria-hidden="true">/</span>
               <span className={styles.priceTag}>
                 {(() => {
-                  const raw = getVehiclePriceRaw(activeVehicle, customerType);
-                  const parsed = parseVehiclePrice(raw, t.calcCurrency);
-                  if (!parsed) return t.noPriceLabel;
-                  return (
-                    <>
-                      {hasDistinctForeignPrice(activeVehicle) && (
-                        <span className={styles.priceUnit}>
-                          {customerType === "foreign" ? "Foreign: " : "Local: "}
-                        </span>
-                      )}
-                      {formatPriceAmount(parsed.amount, parsed.currency)}{" "}
-                      <span className={styles.priceUnit}>{t.perDayLabel}</span>
-                    </>
+                  const entries = getDisplayPrices(activeVehicle, t.calcCurrency).filter(
+                    (e) => e.parsed !== null
                   );
+                  if (entries.length === 0) return t.noPriceLabel;
+                  return entries.map((entry, i) => (
+                    <span key={entry.label ?? "single"}>
+                      {i > 0 && <span aria-hidden="true" className="mx-2 font-normal text-neutral-400">·</span>}
+                      {entry.label ? `${entry.label}: ` : ""}
+                      {entry.text}{" "}
+                      <span className={styles.priceUnit}>{t.perDayLabel}</span>
+                    </span>
+                  ));
                 })()}
               </span>
               <span aria-hidden="true">/</span>
@@ -633,16 +606,23 @@ export function RentACarExperience({
                   <div className={styles.specCell}>
                     <dt>{t.detailsSpecPrice}</dt>
                     <dd>
-                      {hasDistinctForeignPrice(activeVehicle) ? (
-                        <span className="flex flex-col gap-0.5">
-                          <span>Local: {activeVehicle.startingPrice || t.noPriceLabel}</span>
-                          <span>Foreign: {activeVehicle.startingPriceForeign}</span>
-                        </span>
-                      ) : (() => {
-                        const raw = getVehiclePriceRaw(activeVehicle, customerType);
-                        return parseVehiclePrice(raw, t.calcCurrency) === null
-                          ? t.noPriceLabel
-                          : `${raw}${activeVehicle.priceUnit ? ` (${activeVehicle.priceUnit})` : ""}`;
+                      {(() => {
+                        const entries = getDisplayPrices(activeVehicle, t.calcCurrency).filter(
+                          (e) => e.parsed !== null
+                        );
+                        if (entries.length === 0) return t.noPriceLabel;
+                        if (entries.length === 1) {
+                          return `${entries[0].text}${activeVehicle.priceUnit ? ` (${activeVehicle.priceUnit})` : ""}`;
+                        }
+                        return (
+                          <span className="flex flex-col gap-0.5">
+                            {entries.map((entry) => (
+                              <span key={entry.label}>
+                                {entry.label}: {entry.text}
+                              </span>
+                            ))}
+                          </span>
+                        );
                       })()}
                     </dd>
                   </div>
@@ -736,23 +716,22 @@ export function RentACarExperience({
 
                 <div className={styles.catalogueHead}>
                   <h3 className={styles.catalogueTitle}>{vehicle.name}</h3>
-                  <span className={styles.catalogueRate}>
+                  <span className={`${styles.catalogueRate} text-right`}>
                     {(() => {
-                      const raw = getVehiclePriceRaw(vehicle, customerType);
-                      const parsed = parseVehiclePrice(raw, t.calcCurrency);
-                      if (!parsed) return t.noPriceLabel;
+                      const entries = getDisplayPrices(vehicle, t.calcCurrency).filter(
+                        (e) => e.parsed !== null
+                      );
+                      if (entries.length === 0) return t.noPriceLabel;
                       return (
-                        <>
-                          {formatPriceAmount(parsed.amount, parsed.currency)}{" "}
-                          <span className={styles.priceUnit}>{t.perDayLabel}</span>
-                          {hasDistinctForeignPrice(vehicle) && (
-                            <span className="block text-[10px] font-semibold text-neutral-500">
-                              {customerType === "foreign"
-                                ? `Local: ${vehicle.startingPrice || t.noPriceLabel}`
-                                : `Foreign: ${vehicle.startingPriceForeign}`}
+                        <span className="flex flex-col items-end gap-0.5">
+                          {entries.map((entry) => (
+                            <span key={entry.label ?? "single"} className="whitespace-nowrap">
+                              {entry.label ? `${entry.label}: ` : ""}
+                              {entry.text}{" "}
+                              <span className={styles.priceUnit}>{t.perDayLabel}</span>
                             </span>
-                          )}
-                        </>
+                          ))}
+                        </span>
                       );
                     })()}
                   </span>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Users, Fuel, Settings2, ArrowUpRight } from "lucide-react";
 import type { Vehicle } from "@/types/cms";
 import { formatServiceName } from "@/lib/utils";
-import { hasDistinctForeignPrice } from "@/lib/pricing";
+import { getDisplayPrices } from "@/lib/pricing";
 
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const detailHref = `/${vehicle.service}/${vehicle.slug}`;
@@ -41,25 +41,38 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             </h3>
           </div>
           <div className="text-right shrink-0">
-            {hasDistinctForeignPrice(vehicle) ? (
-              <div className="space-y-0.5">
-                <p className="text-xs font-bold text-ink">
-                  Local: {vehicle.startingPrice || "On Request"}
-                </p>
-                <p className="text-xs font-semibold text-accent-dark">
-                  Foreign: {vehicle.startingPriceForeign}
-                </p>
-              </div>
-            ) : (
-              <>
-                <p className="text-sm font-bold text-ink">
-                  {vehicle.startingPrice || "On Request"}
-                </p>
-                {vehicle.priceUnit && (
-                  <p className="text-[10px] text-ink-muted">{vehicle.priceUnit}</p>
-                )}
-              </>
-            )}
+            {(() => {
+              const entries = getDisplayPrices(vehicle);
+              if (entries.length === 0) {
+                return (
+                  <>
+                    <p className="text-sm font-bold text-ink">On Request</p>
+                    {vehicle.priceUnit && (
+                      <p className="text-[10px] text-ink-muted">{vehicle.priceUnit}</p>
+                    )}
+                  </>
+                );
+              }
+              if (entries.length === 1) {
+                return (
+                  <>
+                    <p className="text-sm font-bold text-ink">{entries[0].text}</p>
+                    {vehicle.priceUnit && (
+                      <p className="text-[10px] text-ink-muted">{vehicle.priceUnit}</p>
+                    )}
+                  </>
+                );
+              }
+              return (
+                <div className="space-y-0.5">
+                  {entries.map((entry) => (
+                    <p key={entry.label} className="text-xs font-bold text-ink whitespace-nowrap">
+                      {entry.label}: {entry.text}
+                    </p>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         </div>
 
