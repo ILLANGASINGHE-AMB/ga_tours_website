@@ -3,26 +3,20 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/PublicShell";
 import { TourismExperience } from "@/components/tourism/TourismExperience";
 import { getSiteContent } from "@/lib/content";
-import { SITE_URL, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, buildBreadcrumbNode, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = await readDbCached();
-  const seo = db.seo.find((s) => s.path === "/tourism");
-  const title =
-    seo?.title ||
-    "Tourism Services, Private Tours & Airport Transfers Sri Lanka — GA Tours";
-  const description =
-    seo?.description ||
-    "Book tourist transportation Sri Lanka, CMB airport pickup and drop-off, customized tour packages, private sightseeing tours, hotel transfers, and Toyota HiAce van rental with driver.";
+  const { title, description, ogImage } = resolvePageSeo("/tourism", db.seo);
   return {
     title,
     description,
     alternates: { canonical: "/tourism" },
-    openGraph: { title, description, url: "/tourism", type: "website", images: ["/images/og-preview.jpg"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
+    openGraph: { title, description, url: "/tourism", type: "website", images: [ogImage] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

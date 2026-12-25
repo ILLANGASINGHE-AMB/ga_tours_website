@@ -12,7 +12,14 @@ import { getHomePageData } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
 import { resolveSiteImage } from "@/lib/siteImages";
 import { getAdminSecretPath } from "@/lib/adminPath";
-import { SITE_URL, absoluteUrl, serializeJsonLd } from "@/lib/seo";
+import {
+  SITE_NAME,
+  SITE_URL,
+  SQUARE_LOGO_PATH,
+  absoluteUrl,
+  isRealProfileUrl,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -20,9 +27,17 @@ export default async function HomePage() {
   const [{ settings, homepageSections, navigation, vehicles, testimonials }, content] =
     await Promise.all([getHomePageData(), getSiteContent()]);
   const services = content.services;
-  const sameAs = [settings.facebookUrl, settings.instagramUrl, settings.tiktokUrl].filter(
-    (u): u is string => Boolean(u && u.trim())
-  );
+  const shareImageUrl = absoluteUrl(resolveSiteImage(content.images, "shareImage"));
+  const squareLogoUrl = absoluteUrl(SQUARE_LOGO_PATH);
+  const sameAs = [
+    settings.facebookUrl,
+    settings.instagramUrl,
+    settings.tiktokUrl,
+    settings.mapDirectionsUrl,
+  ].filter(isRealProfileUrl);
+  const streetAddress = settings.address?.includes("Berathuduwa")
+    ? settings.address
+    : "160 Berathuduwa Rd, Ambalangoda";
   const aggregateRating =
     testimonials.length > 0
       ? {
@@ -41,21 +56,27 @@ export default async function HomePage() {
       {
         "@type": ["AutoRental", "TravelAgency", "LocalBusiness"],
         "@id": `${SITE_URL}/#business`,
-        name: "GA Tours and Rent a Car",
-        alternateName: settings.companyName,
+        name: SITE_NAME,
+        alternateName: [settings.companyName, "GA Tours Rent a Car"],
         description:
-          "Affordable car rental Sri Lanka, self-drive and chauffeur-driven vehicle hire, Toyota HiAce van rental, airport transfers, private tours, and luxury wedding and event transportation across Sri Lanka.",
+          "Official GA Tours and Rent a Car offering reliable self-drive and chauffeur-driven car rental, daily, weekly and monthly vehicle hire, airport transfers, private tours, and wedding and event transport across Sri Lanka.",
         url: SITE_URL,
-        image: absoluteUrl(resolveSiteImage(content.images, "shareImage")),
-        logo: absoluteUrl(resolveSiteImage(content.images, "footerLogo")),
+        image: [shareImageUrl, squareLogoUrl],
+        logo: {
+          "@type": "ImageObject",
+          url: squareLogoUrl,
+          width: 512,
+          height: 512,
+        },
         telephone: settings.phone,
         email: settings.email,
+        ...(settings.mapDirectionsUrl ? { hasMap: settings.mapDirectionsUrl } : {}),
         ...(sameAs.length > 0 ? { sameAs } : {}),
         ...(aggregateRating ? { aggregateRating } : {}),
         priceRange: "$$",
         address: {
           "@type": "PostalAddress",
-          streetAddress: settings.address,
+          streetAddress,
           addressLocality: "Ambalangoda",
           addressRegion: "Southern Province",
           addressCountry: "LK",
@@ -69,8 +90,13 @@ export default async function HomePage() {
           { "@type": "Country", name: "Sri Lanka" },
           "Ambalangoda",
           "Galle",
+          "Athurugiriya",
           "Colombo",
+          "Negombo",
+          "Katunayake",
           "Bandaranaike International Airport (CMB)",
+          "Hikkaduwa",
+          "Bentota",
           "Kandy",
           "Ella",
           "Sigiriya",
@@ -79,9 +105,25 @@ export default async function HomePage() {
           "Yala",
         ],
         openingHours: "Mo-Su 06:00-22:00",
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday",
+            ],
+            opens: "06:00",
+            closes: "22:00",
+          },
+        ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: "Car Rental, Tourism & Event Transport Services in Sri Lanka",
+          name: "Rent a Car, Tourism & Event Transport Services in Sri Lanka",
           itemListElement: [
             {
               "@type": "Offer",
@@ -89,7 +131,7 @@ export default async function HomePage() {
                 "@type": "Service",
                 name: "Rent a Car Sri Lanka",
                 description:
-                  "Daily, weekly, and monthly self-drive and chauffeur-driven car rental with Suzuki Wagon R, sedans, SUVs, and family vehicles.",
+                  "Affordable daily, weekly, and monthly self-drive and chauffeur-driven car rental across Ambalangoda, Galle, Colombo, and Sri Lanka.",
                 url: `${SITE_URL}/rent-a-car`,
               },
             },
@@ -97,9 +139,9 @@ export default async function HomePage() {
               "@type": "Offer",
               itemOffered: {
                 "@type": "Service",
-                name: "Tourism Services, Private Tours & Airport Transfers Sri Lanka",
+                name: "Private Tours & Airport Transfers Sri Lanka",
                 description:
-                  "Private sightseeing tours, customized tour packages, CMB airport pickup and drop-off, hotel transfers, and tourist van rental with driver.",
+                  "Private sightseeing tours, customized itineraries, CMB airport pickup and drop-off, hotel transfers, and tourist transport with experienced drivers.",
                 url: `${SITE_URL}/tourism`,
               },
             },
@@ -107,9 +149,9 @@ export default async function HomePage() {
               "@type": "Offer",
               itemOffered: {
                 "@type": "Service",
-                name: "Wedding Car Hire & Event Transportation Sri Lanka",
+                name: "Wedding Car Hire & Event Transport Sri Lanka",
                 description:
-                  "Luxury bridal car hire, Mercedes-Benz and Toyota Prado wedding cars, chauffeur service, corporate event transportation, and VIP transport.",
+                  "Luxury wedding and bridal car hire, uniformed chauffeur service, VIP travel, corporate event transportation, and special occasion rentals.",
                 url: `${SITE_URL}/wedding-and-events`,
               },
             },
@@ -120,10 +162,30 @@ export default async function HomePage() {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         url: SITE_URL,
-        name: "GA Tours and Rent a Car",
+        name: SITE_NAME,
+        alternateName: ["GA Tours", "gatoursandrentacar.com"],
         description:
-          "Car Rental Sri Lanka, Private Tours, Airport Transfers & Wedding Car Hire",
+          "Rent a Car, Self-Drive & Chauffeur Car Rental, Airport Transfers, Private Tours & Wedding Car Hire in Sri Lanka",
+        inLanguage: "en",
         publisher: { "@id": `${SITE_URL}/#business` },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/#webpage`,
+        url: SITE_URL,
+        name: `${SITE_NAME} | Car Rental & Tours in Sri Lanka`,
+        description:
+          "Official GA Tours and Rent a Car. Reliable self-drive & chauffeur car rental in Ambalangoda, Galle & Sri Lanka. Airport transfers, tours & wedding cars.",
+        inLanguage: "en",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${SITE_URL}/#business` },
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: shareImageUrl,
+          width: 1200,
+          height: 630,
+        },
+        thumbnailUrl: shareImageUrl,
       },
     ],
   };
@@ -177,4 +239,3 @@ export default async function HomePage() {
     <FeedbackSlider items={testimonials} />
   </CinematicLanding>;
 }
-

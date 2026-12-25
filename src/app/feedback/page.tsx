@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Star } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { FeedbackForm } from "@/components/FeedbackForm";
-import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 import { formatServiceName } from "@/lib/utils";
 
@@ -10,17 +10,13 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = await readDbCached();
-  const seo = db.seo.find((s) => s.path === "/feedback");
-  const title = seo?.title || "Customer Feedback & Reviews | GA Tours";
-  const description =
-    seo?.description ||
-    "Read verified customer testimonials or share your own experience with GA Tours vehicle rental, tourism, and event hire in Sri Lanka.";
+  const { title, description, ogImage } = resolvePageSeo("/feedback", db.seo);
   return {
     title,
     description,
     alternates: { canonical: "/feedback" },
-    openGraph: { title, description, url: "/feedback", type: "website", images: ["/images/og-preview.jpg"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
+    openGraph: { title, description, url: "/feedback", type: "website", images: [ogImage] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

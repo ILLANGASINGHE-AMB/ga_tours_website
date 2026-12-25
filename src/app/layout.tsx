@@ -12,6 +12,7 @@ import { ScrollRevealObserver } from "@/components/ScrollRevealObserver";
 import { SiteImagesProvider } from "@/components/SiteImagesProvider";
 import { getSiteImages } from "@/lib/content";
 import { resolveSiteImage } from "@/lib/siteImages";
+import { SITE_NAME, SITE_URL, resolvePageSeo } from "@/lib/seo";
 
 const exo2 = Exo_2({
   subsets: ["latin"],
@@ -56,31 +57,37 @@ const resolveSiteConfig = cache(async (): Promise<{ config: SiteConfig; previewi
   return { config: siteConfig.published, previewing: false };
 });
 
-const SITE_URL = "https://www.gatoursandrentacar.com";
-
 const SEO_KEYWORDS = [
-  "Car Rental Sri Lanka",
+  "GA Tours and Rent a Car",
   "Rent a Car Sri Lanka",
-  "Vehicle Hire Sri Lanka",
-  "Tourism Services Sri Lanka",
-  "Wedding Car Hire Sri Lanka",
-  "Airport Transfer Sri Lanka",
-  "Tourist Transportation Sri Lanka",
-  "Event Transportation Sri Lanka",
-  "Van Rental Sri Lanka",
-  "Private Tours Sri Lanka",
+  "Car Rental Sri Lanka",
   "Self Drive Car Rental Sri Lanka",
   "Chauffeur Driven Car Rental Sri Lanka",
+  "Rent a Car Ambalangoda",
+  "Rent a Car Galle",
+  "Rent a Car Colombo",
+  "Rent a Car Athurugiriya",
+  "Car Hire Sri Lanka",
+  "Airport Car Rental Sri Lanka",
+  "Airport Transfer Sri Lanka",
+  "Vehicle Hire Sri Lanka",
   "Affordable Car Rental Sri Lanka",
-  "Luxury Wedding Cars Sri Lanka",
-  "Bridal Car Hire Sri Lanka",
-  "Toyota HiAce Van Rental Sri Lanka",
-  "Corporate Event Transportation Sri Lanka",
-  "VIP Transportation Sri Lanka",
+  "Daily Car Rental Sri Lanka",
+  "Monthly Car Rental Sri Lanka",
+  "Long Term Car Rental Sri Lanka",
+  "Private Tours Sri Lanka",
   "Private Driver Sri Lanka",
-  "Ambalangoda Rent a Car",
-  "Galle Car Rental",
+  "Tourism Services Sri Lanka",
+  "Wedding Car Hire Sri Lanka",
+  "Bridal Car Hire Sri Lanka",
+  "Event Transportation Sri Lanka",
 ];
+
+/** Check whether the configured favicon is still the wide landscape logo (not suitable for Google SERPs). */
+function isLegacyLandscapeFavicon(path: string | undefined): boolean {
+  if (!path) return true;
+  return /\/ga-tours-logo(?:-header)?\.(png|webp|jpg|jpeg)$/i.test(path.trim());
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const [db, { config }, images] = await Promise.all([
@@ -88,14 +95,10 @@ export async function generateMetadata(): Promise<Metadata> {
     resolveSiteConfig(),
     getSiteImages(),
   ]);
-  const homeSeo = db.seo.find((s) => s.path === "/");
-  const title =
-    homeSeo?.title ||
-    "Car Rental, Private Tours & Wedding Vehicle Hire in Sri Lanka | GA Tours";
-  const description =
-    homeSeo?.description ||
-    "GA Tours offers affordable car rental Sri Lanka, self-drive & chauffeur-driven vehicle hire, airport transfers, van rental, private tours, and luxury wedding & event transportation islandwide.";
-  const rawOg = homeSeo?.ogImage;
+  const homeSeo = resolvePageSeo("/", db.seo);
+  const title = homeSeo.title;
+  const description = homeSeo.description;
+  const rawOg = homeSeo.ogImage;
   const ogImage =
     !rawOg ||
     rawOg === "/images/hero-sri-lanka.jpg" ||
@@ -103,14 +106,20 @@ export async function generateMetadata(): Promise<Metadata> {
       ? resolveSiteImage(images, "shareImage")
       : rawOg;
 
+  const customFavicon = !isLegacyLandscapeFavicon(config.branding.favicon)
+    ? config.branding.favicon
+    : undefined;
+
   return {
     metadataBase: new URL(SITE_URL),
+    applicationName: SITE_NAME,
     title: {
       default: title,
       template: "%s",
     },
     description,
     keywords: SEO_KEYWORDS,
+    manifest: "/manifest.webmanifest",
     alternates: {
       canonical: "/",
     },
@@ -132,7 +141,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: SITE_URL,
-      siteName: "GA Tours and Rent a Car",
+      siteName: SITE_NAME,
       locale: "en_US",
       images: [
         {
@@ -141,7 +150,7 @@ export async function generateMetadata(): Promise<Metadata> {
           width: 1200,
           height: 630,
           type: "image/jpeg",
-          alt: "GA Tours and Rent a Car — Car rental, tourism van, and luxury wedding vehicle fleet in Sri Lanka",
+          alt: "GA Tours and Rent a Car — Reliable car rental, airport transfers, private tours, and wedding car hire in Sri Lanka",
         },
       ],
       type: "website",
@@ -152,10 +161,26 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       images: [ogImage],
     },
-    icons: {
-      icon: config.branding.favicon,
-      apple: config.branding.favicon,
-    },
+    icons: customFavicon
+      ? {
+          icon: [
+            { url: "/favicon.ico", sizes: "any" },
+            { url: customFavicon },
+          ],
+          apple: customFavicon,
+        }
+      : {
+          icon: [
+            { url: "/favicon.ico", sizes: "48x48 32x32 16x16", type: "image/x-icon" },
+            { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
+            { url: "/icon-96.png", sizes: "96x96", type: "image/png" },
+            { url: "/icon-144.png", sizes: "144x144", type: "image/png" },
+            { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+            { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+          ],
+          shortcut: "/favicon.ico",
+          apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+        },
   };
 }
 
@@ -196,5 +221,3 @@ export default async function RootLayout({
     </html>
   );
 }
-
-

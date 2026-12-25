@@ -4,26 +4,20 @@ import { ArrowRight, Compass, MapPin, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { DestinationsCatalog } from "@/components/DestinationsCatalog";
 import { getSiteContent } from "@/lib/content";
-import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = await readDbCached();
-  const seo = db.seo.find((s) => s.path === "/destinations");
-  const title =
-    seo?.title ||
-    "Sri Lanka Tour Destinations | Private Sightseeing — GA Tours";
-  const description =
-    seo?.description ||
-    "Explore Sigiriya, Ella, Kandy, Galle, Nuwara Eliya, Mirissa & Yala with private sightseeing tours, hotel transfers, and comfortable tourist vehicles across Sri Lanka.";
+  const { title, description, ogImage } = resolvePageSeo("/destinations", db.seo);
   return {
     title,
     description,
     alternates: { canonical: "/destinations" },
-    openGraph: { title, description, url: "/destinations", type: "website", images: ["/images/og-preview.jpg"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
+    openGraph: { title, description, url: "/destinations", type: "website", images: [ogImage] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

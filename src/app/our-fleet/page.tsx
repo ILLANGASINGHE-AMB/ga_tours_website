@@ -1,26 +1,20 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
 import { FleetExplorer } from "@/components/FleetExplorer";
-import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = await readDbCached();
-  const seo = db.seo.find((s) => s.path === "/our-fleet");
-  const title =
-    seo?.title ||
-    "Our Fleet | Cars, SUVs, Vans & Wedding Vehicles — GA Tours Sri Lanka";
-  const description =
-    seo?.description ||
-    "Browse our complete Sri Lanka vehicle hire fleet including Suzuki Wagon R, Toyota Aqua, Toyota HiAce van rental, Mercedes-Benz sedan & Toyota Prado.";
+  const { title, description, ogImage } = resolvePageSeo("/our-fleet", db.seo);
   return {
     title,
     description,
     alternates: { canonical: "/our-fleet" },
-    openGraph: { title, description, url: "/our-fleet", type: "website", images: ["/images/og-preview.jpg"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
+    openGraph: { title, description, url: "/our-fleet", type: "website", images: [ogImage] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

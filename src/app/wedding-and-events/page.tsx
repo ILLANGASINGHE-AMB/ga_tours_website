@@ -3,26 +3,20 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/PublicShell";
 import { WeddingEventsExperience } from "@/components/events/WeddingEventsExperience";
 import { getSiteContent } from "@/lib/content";
-import { SITE_URL, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, buildBreadcrumbNode, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = await readDbCached();
-  const seo = db.seo.find((s) => s.path === "/wedding-and-events");
-  const title =
-    seo?.title ||
-    "Wedding Car Hire & Event Transportation Sri Lanka — GA Tours";
-  const description =
-    seo?.description ||
-    "Luxury wedding car hire Sri Lanka, bridal car rental, Mercedes-Benz & Toyota Prado chauffeur service, corporate event transportation, VIP travel, and wedding guest shuttles.";
+  const { title, description, ogImage } = resolvePageSeo("/wedding-and-events", db.seo);
   return {
     title,
     description,
     alternates: { canonical: "/wedding-and-events" },
-    openGraph: { title, description, url: "/wedding-and-events", type: "website", images: ["/images/og-preview.jpg"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
+    openGraph: { title, description, url: "/wedding-and-events", type: "website", images: [ogImage] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

@@ -56,6 +56,12 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" },
         ],
       },
+      {
+        source: "/(favicon\\.ico|apple-touch-icon\\.png|icon-48\\.png|icon-96\\.png|icon-144\\.png|icon-192\\.png|icon-512\\.png|manifest\\.webmanifest)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" },
+        ],
+      },
     ];
   },
   images: {

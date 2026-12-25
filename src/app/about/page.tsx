@@ -5,23 +5,19 @@ import { PublicShell } from "@/components/PublicShell";
 import { AboutPhotoStack } from "@/components/AboutPhotoStack";
 import { getPublicData, readDbCached } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
-import { SITE_URL, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, buildBreadcrumbNode, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = await readDbCached();
-  const seo = db.seo.find((s) => s.path === "/about" || s.path === "/about-us");
-  const title = seo?.title || "About GA Tours | Trusted Car Rental & Tourism Operator in Sri Lanka";
-  const description =
-    seo?.description ||
-    "Learn about GA Tours and Rent a Car in Ambalangoda & Galle — reliable car rental Sri Lanka, private driver tourism services, airport transfers, and luxury wedding & event transportation islandwide.";
+  const { title, description, ogImage } = resolvePageSeo("/about", db.seo, ["/about-us"]);
   return {
     title,
     description,
     alternates: { canonical: "/about" },
-    openGraph: { title, description, url: "/about", type: "website", images: ["/images/og-preview.jpg"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
+    openGraph: { title, description, url: "/about", type: "website", images: [ogImage] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

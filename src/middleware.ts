@@ -214,6 +214,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|images/|videos/|robots.txt|sitemap.xml).*)",
+    "/((?!_next/static|_next/image|favicon.ico|apple-touch-icon.png|icon-48.png|icon-96.png|icon-144.png|icon-192.png|icon-512.png|manifest.webmanifest|images/|videos/|robots.txt|sitemap.xml).*)",
   ],
 };

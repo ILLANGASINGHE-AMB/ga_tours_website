@@ -34,7 +34,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   },
   branding: {
     logo: "/images/ga-tours-logo.webp",
-    favicon: "/images/ga-tours-logo.png",
+    favicon: "/icon-192.png",
   },
 };
 

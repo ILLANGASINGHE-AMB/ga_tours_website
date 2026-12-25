@@ -1,26 +1,20 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
 import { GalleryGrid } from "@/components/GalleryGrid";
-import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = await readDbCached();
-  const seo = db.seo.find((s) => s.path === "/gallery");
-  const title =
-    seo?.title ||
-    "Gallery | Rental Cars, Tour Vans & Wedding Fleet — GA Tours Sri Lanka";
-  const description =
-    seo?.description ||
-    "Browse photos of our Sri Lanka car rental vehicles, Toyota HiAce tourism vans, bridal wedding cars, and executive event fleet.";
+  const { title, description, ogImage } = resolvePageSeo("/gallery", db.seo);
   return {
     title,
     description,
     alternates: { canonical: "/gallery" },
-    openGraph: { title, description, url: "/gallery", type: "website", images: ["/images/og-preview.jpg"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
+    openGraph: { title, description, url: "/gallery", type: "website", images: [ogImage] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 

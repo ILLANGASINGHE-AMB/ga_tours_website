@@ -3,26 +3,20 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/PublicShell";
 import { RentACarExperience } from "@/components/rent-a-car/RentACarExperience";
 import { getSiteContent } from "@/lib/content";
-import { SITE_URL, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, buildBreadcrumbNode, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const db = await readDbCached();
-  const seo = db.seo.find((s) => s.path === "/rent-a-car");
-  const title =
-    seo?.title ||
-    "Rent a Car Sri Lanka | Self-Drive & Chauffeur Car Rental — GA Tours";
-  const description =
-    seo?.description ||
-    "Affordable car rental Sri Lanka for daily, weekly, and monthly self-drive or chauffeur-driven vehicle hire. Book Suzuki Wagon R, family cars, and SUVs with fast WhatsApp confirmation.";
+  const { title, description, ogImage } = resolvePageSeo("/rent-a-car", db.seo);
   return {
     title,
     description,
     alternates: { canonical: "/rent-a-car" },
-    openGraph: { title, description, url: "/rent-a-car", type: "website", images: ["/images/og-preview.jpg"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/images/og-preview.jpg"] },
+    openGraph: { title, description, url: "/rent-a-car", type: "website", images: [ogImage] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 
