@@ -612,7 +612,8 @@ export function RentACarExperience({
                         );
                         if (entries.length === 0) return t.noPriceLabel;
                         if (entries.length === 1) {
-                          return `${entries[0].text}${activeVehicle.priceUnit ? ` (${activeVehicle.priceUnit})` : ""}`;
+                          const e = entries[0];
+                          return `${e.label ? `${e.label}: ` : ""}${e.text}${activeVehicle.priceUnit ? ` (${activeVehicle.priceUnit})` : ""}`;
                         }
                         return (
                           <span className="flex flex-col gap-0.5">

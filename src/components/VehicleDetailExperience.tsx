@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ServiceSlug, Vehicle } from "@/types/cms";
 import { formatServiceName } from "@/lib/utils";
-import { hasDistinctForeignPrice } from "@/lib/pricing";
+import { getDisplayPrices } from "@/lib/pricing";
 /** Editable wording for a vehicle page (keys shared by the Tourism and Rent a Car page content). */
 export interface VehicleDetailLabels {
   vdBackLabel: string;
@@ -71,13 +71,15 @@ export function VehicleDetailExperience({
   const cutoutSrc = vehicle.cutoutImage || cutout(vehicle.slug, vehicle.image);
   const encodedId = encodeURIComponent(vehicle.id);
 
-  const priceLine = hasDistinctForeignPrice(vehicle)
-    ? `Local: ${vehicle.startingPrice || (labels?.vdNoPriceLabel ?? "On Request")} · Foreign: ${vehicle.startingPriceForeign}`
-    : vehicle.startingPrice
-      ? vehicle.priceUnit
-        ? `${vehicle.startingPrice} / ${vehicle.priceUnit}`
-        : vehicle.startingPrice
-      : labels?.vdNoPriceLabel ?? "Custom Quotation";
+  const priceEntries = getDisplayPrices(vehicle);
+  const priceLine =
+    priceEntries.length === 0
+      ? labels?.vdNoPriceLabel ?? "Custom Quotation"
+      : priceEntries.length === 1
+        ? `${priceEntries[0].label ? `${priceEntries[0].label}: ` : ""}${priceEntries[0].text}${
+            vehicle.priceUnit ? ` / ${vehicle.priceUnit}` : ""
+          }`
+        : priceEntries.map((e) => `${e.label}: ${e.text}`).join(" · ");
 
   const specRows = [
     { label: labels?.vdSpecCapacity ?? "Passenger Capacity", value: vehicle.specs.capacity },

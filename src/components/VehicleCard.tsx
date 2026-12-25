@@ -54,9 +54,13 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
                 );
               }
               if (entries.length === 1) {
+                const e = entries[0];
                 return (
                   <>
-                    <p className="text-sm font-bold text-ink">{entries[0].text}</p>
+                    <p className="text-sm font-bold text-ink whitespace-nowrap">
+                      {e.label ? `${e.label}: ` : ""}
+                      {e.text}
+                    </p>
                     {vehicle.priceUnit && (
                       <p className="text-[10px] text-ink-muted">{vehicle.priceUnit}</p>
                     )}

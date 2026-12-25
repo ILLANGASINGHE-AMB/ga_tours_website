@@ -61,14 +61,15 @@ export function hasDistinctForeignPrice(
 }
 
 export interface PriceEntry {
-  label?: "Local" | "Foreign";
+  label?: "Local" | "Foreign" | "Local & Foreign";
   text: string;
   parsed: ParsedPrice | null;
 }
 
 /**
  * Returns both labeled prices when both Local and Foreign are configured and distinct;
- * otherwise returns a single unlabeled entry (or empty array if neither is set).
+ * when only one is configured, returns it labeled with its type ("Local" or "Foreign");
+ * when both are configured with the same value, labels it "Local & Foreign".
  */
 export function getDisplayPrices(
   vehicle: Pick<Vehicle, "startingPrice" | "startingPriceForeign">,
@@ -79,13 +80,42 @@ export function getDisplayPrices(
   const localParsed = parseVehiclePrice(localRaw, fallbackCurrency);
   const foreignParsed = parseVehiclePrice(foreignRaw, fallbackCurrency);
 
-  if (localRaw && foreignRaw && localRaw.toLowerCase() !== foreignRaw.toLowerCase()) {
+  if (localRaw && foreignRaw) {
+    if (localRaw.toLowerCase() !== foreignRaw.toLowerCase()) {
+      return [
+        {
+          label: "Local",
+          text: localParsed ? formatPriceAmount(localParsed.amount, localParsed.currency) : localRaw,
+          parsed: localParsed,
+        },
+        {
+          label: "Foreign",
+          text: foreignParsed ? formatPriceAmount(foreignParsed.amount, foreignParsed.currency) : foreignRaw,
+          parsed: foreignParsed,
+        },
+      ];
+    }
+    return [
+      {
+        label: "Local & Foreign",
+        text: localParsed ? formatPriceAmount(localParsed.amount, localParsed.currency) : localRaw,
+        parsed: localParsed,
+      },
+    ];
+  }
+
+  if (localRaw) {
     return [
       {
         label: "Local",
         text: localParsed ? formatPriceAmount(localParsed.amount, localParsed.currency) : localRaw,
         parsed: localParsed,
       },
+    ];
+  }
+
+  if (foreignRaw) {
+    return [
       {
         label: "Foreign",
         text: foreignParsed ? formatPriceAmount(foreignParsed.amount, foreignParsed.currency) : foreignRaw,
@@ -94,15 +124,7 @@ export function getDisplayPrices(
     ];
   }
 
-  const onlyRaw = localRaw || foreignRaw;
-  if (!onlyRaw) return [];
-  const onlyParsed = parseVehiclePrice(onlyRaw, fallbackCurrency);
-  return [
-    {
-      text: onlyParsed ? formatPriceAmount(onlyParsed.amount, onlyParsed.currency) : onlyRaw,
-      parsed: onlyParsed,
-    },
-  ];
+  return [];
 }
 
 export function customerTypeLabel(type: CustomerType): string {
