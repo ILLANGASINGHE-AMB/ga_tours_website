@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Archive, ChevronDown, Eye, EyeOff, ImagePlus, Plus, Star, Trash2, X } from "lucide-react";
+import { Archive, ChevronDown, Eye, EyeOff, ImagePlus, Loader2, Plus, Star, Trash2, X } from "lucide-react";
 import type { ServiceContent, ServiceSlug, Vehicle } from "@/types/cms";
 import { cn, formatServiceName } from "@/lib/utils";
 import { useAdminUi } from "@/components/admin/AdminUi";
@@ -63,6 +63,7 @@ export function FleetEditor({
       ? services.map((s) => ({ slug: s.slug, title: s.title }))
       : DEFAULT_SERVICES.map((slug) => ({ slug, title: formatServiceName(slug) }));
   const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [cutoutBusyId, setCutoutBusyId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -147,7 +148,12 @@ export function FleetEditor({
         galleryImages: v.galleryImages.includes(mainImg) ? v.galleryImages : [mainImg, ...v.galleryImages],
       };
     });
-    if (await onSave(cleaned)) setDirty(false);
+    setSaving(true);
+    try {
+      if (await onSave(cleaned)) setDirty(false);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -160,10 +166,15 @@ export function FleetEditor({
         </div>
         <button
           type="button"
+          disabled={saving}
           onClick={save}
-          className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white lg:px-5 lg:py-2.5", dirty ? "bg-accent-dark" : "bg-forest hover:bg-forest-light")}
+          className={cn(
+            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white transition disabled:opacity-60 lg:px-5 lg:py-2.5",
+            dirty ? "bg-accent-dark" : "bg-forest hover:bg-forest-light"
+          )}
         >
-          {dirty ? <>Save fleet •<span className="hidden lg:inline"> (unsaved changes)</span></> : "Save fleet"}
+          {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          {saving ? "Saving…" : dirty ? <>Save fleet •<span className="hidden lg:inline"> (unsaved changes)</span></> : "Save fleet"}
         </button>
       </div>
 

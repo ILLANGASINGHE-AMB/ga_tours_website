@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
 import type { TourismCard } from "@/types/cms";
 import { cn, generateId } from "@/lib/utils";
 import { useAdminUi } from "@/components/admin/AdminUi";
@@ -129,10 +129,11 @@ export function TourismCardsEditor({
             disabled={saving}
             onClick={save}
             className={cn(
-              "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 lg:px-5 lg:py-2.5",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white transition disabled:opacity-60 lg:px-5 lg:py-2.5",
               dirty ? "bg-accent-dark" : "bg-forest hover:bg-forest-light"
             )}
           >
+            {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {saving ? "Saving…" : dirty ? <>Save tourism cards •<span className="hidden lg:inline"> (unsaved changes)</span></> : "Save tourism cards"}
           </button>
         </div>

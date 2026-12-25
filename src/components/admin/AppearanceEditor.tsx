@@ -39,7 +39,7 @@ const input = "w-full rounded-lg border border-border-soft bg-white px-3 py-2 te
 const card = "rounded-2xl border border-border-soft bg-white p-5";
 
 export function AppearanceEditor() {
-  const { notify, confirmDelete } = useAdminUi();
+  const { notify, confirmDelete, beginSave, finishSave } = useAdminUi();
   const [state, setState] = useState<SiteConfigState | null>(null);
   const [form, setForm] = useState<SiteConfig | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -84,20 +84,24 @@ export function AppearanceEditor() {
     setDirty(true);
   };
 
-  async function run(label: string, fn: () => Promise<unknown>) {
+  async function run(label: string, fn: () => Promise<boolean>) {
     setBusy(true);
+    beginSave("Saving appearance…");
+    let ok = false;
     try {
-      await fn();
+      ok = await fn();
     } finally {
       setBusy(false);
     }
-    if (label) notify("success", label);
+    finishSave(ok, ok ? (label || "Saved") : "Could not save");
+    if (ok && label) notify("success", label);
   }
 
   const saveDraft = () =>
     run("Draft saved (not live yet).", async () => {
       const s = await call({ method: "PUT", body: JSON.stringify(form) });
       if (s) setDirty(false);
+      return Boolean(s);
     });
   const action = (a: string, msg: string, reload = true) =>
     run(msg, async () => {
@@ -106,6 +110,7 @@ export function AppearanceEditor() {
         setForm(structuredClone(s.draft ?? s.published));
         setDirty(false);
       }
+      return Boolean(s);
     });
   const hasDraft = Boolean(state.draft);
 

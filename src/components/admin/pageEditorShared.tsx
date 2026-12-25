@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Loader2, Plus, Trash2 } from "lucide-react";
 import type { FAQItem, Vehicle } from "@/types/cms";
 import { cn, generateId } from "@/lib/utils";
 import { useAdminUi } from "@/components/admin/AdminUi";
@@ -12,13 +12,20 @@ const card = "rounded-2xl border border-border-soft bg-white p-4 sm:p-5";
 export function SaveBar({ dirty, saving, onSave, label }: { dirty: boolean; saving: boolean; onSave: () => void; label: string }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-2xl border border-border-soft bg-white p-3 sm:p-4">
-      <p className="text-xs text-ink-muted">{dirty ? "You have unsaved changes." : "All changes saved."}</p>
+      <p className="flex items-center gap-2 text-xs text-ink-muted">
+        {saving && <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-dark" />}
+        {saving ? "Saving changes…" : dirty ? "You have unsaved changes." : "All changes saved."}
+      </p>
       <button
         type="button"
         disabled={saving || !dirty}
         onClick={onSave}
-        className={cn("shrink-0 rounded-full px-5 py-2 text-xs font-semibold text-white disabled:opacity-50", dirty ? "bg-accent-dark" : "bg-forest")}
+        className={cn(
+          "inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold text-white transition disabled:opacity-60",
+          dirty ? "bg-accent-dark hover:brightness-105" : "bg-forest"
+        )}
       >
+        {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
         {saving ? "Saving…" : label}
       </button>
     </div>

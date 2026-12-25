@@ -441,6 +441,63 @@ body::-webkit-scrollbar {
   border-radius: 999px;
 }
 
+@keyframes gaAdminSaveDockIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 16px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+@keyframes gaAdminSaveShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes gaAdminCheckPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ga-admin-save-dock {
+  animation: gaAdminSaveDockIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ga-admin-save-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.ga-admin-save-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: gaAdminSaveShimmer 1.15s ease-in-out infinite;
+}
+
+.ga-admin-check-pop {
+  animation: gaAdminCheckPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ga-page-fade,
   .ga-admin-login-screen,
@@ -451,7 +508,10 @@ body::-webkit-scrollbar {
   .ga-admin-sidebar,
   .ga-admin-main,
   .ga-admin-tab-enter,
-  .ga-admin-stagger-card {
+  .ga-admin-stagger-card,
+  .ga-admin-save-dock,
+  .ga-admin-save-shimmer::after,
+  .ga-admin-check-pop {
     animation: none !important;
   }
 }

@@ -84,7 +84,7 @@ export function AdminClient() {
   }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [barHidden, setBarHidden] = useState(false);
-  const { notify } = useAdminUi();
+  const { notify, beginSave, finishSave } = useAdminUi();
   const siteImg = useSiteImage();
 
   // Login state
@@ -224,20 +224,32 @@ export function AdminClient() {
     value: unknown,
     summary?: string
   ) {
-    const res = await fetch("/api/admin/data", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section, value, summary }),
-    });
-    if (!res.ok) {
-      const err = (await res.json().catch(() => null)) as { error?: string } | null;
-      notify("error", err?.error || "Failed to save changes.");
+    beginSave("Saving changes…");
+    try {
+      const res = await fetch("/api/admin/data", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ section, value, summary }),
+      });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => null)) as { error?: string } | null;
+        const msg = err?.error || "Failed to save changes.";
+        finishSave(false, msg);
+        notify("error", msg);
+        return false;
+      }
+      const json = (await res.json()) as { data: AdminData };
+      setData(json.data);
+      const okMsg = summary || "Changes saved.";
+      finishSave(true, "Saved & live");
+      notify("success", okMsg);
+      return true;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to save changes.";
+      finishSave(false, msg);
+      notify("error", msg);
       return false;
     }
-    const json = (await res.json()) as { data: AdminData };
-    setData(json.data);
-    notify("success", summary || "Changes saved.");
-    return true;
   }
 
   if (loading) {
@@ -383,34 +395,44 @@ export function AdminClient() {
   const navGroups: { title: string; items: NavItem[] }[] = [
     {
       title: "Overview",
-      items: [{ id: "dashboard", label: "Dashboard", icon: LayoutDashboard, hint: "Stats & recent activity" }],
+      items: [{ id: "dashboard", label: "Dashboard", icon: LayoutDashboard, hint: "Stats & quick shortcuts" }],
     },
     {
-      title: "Website Pages",
+      title: "Vehicles & Prices",
       items: [
-        { id: "content", label: "Homepage", icon: LayoutTemplate, hint: "Hero, text, menus, section order, Moments, site images" },
-        { id: "rent-a-car-page", label: "Rent a Car Page", icon: KeyRound, hint: "Showroom, calculator, reservation form, FAQs" },
-        { id: "events-page", label: "Wedding & Events Page", icon: PartyPopper, hint: "Hero, occasions, quotation form, FAQs" },
-        { id: "services", label: "Services", icon: Briefcase, hint: "Rent a Car, Tourism, Weddings & vehicles" },
-        { id: "fleet", label: "Our Fleet", icon: Car, hint: "All vehicles" },
-        { id: "tourism", label: "Tourism Page", icon: Compass, hint: "Hero, journey cards, destinations, form text, FAQs" },
-        { id: "destinations", label: "Explore Sri Lanka", icon: MapPin, hint: "Destinations & photos" },
-        { id: "gallery", label: "Gallery", icon: ImageIcon, hint: "Photo gallery" },
-        { id: "about", label: "About Us", icon: Info, hint: "About page copy, stats & photos" },
+        { id: "fleet", label: "Fleet & Prices", icon: Car, hint: "Local/Foreign prices, photos & specs" },
+        { id: "services", label: "Services & Cards", icon: Briefcase, hint: "Service sections & assigned vehicles" },
+      ],
+    },
+    {
+      title: "Service Pages (Text & FAQs)",
+      items: [
+        { id: "rent-a-car-page", label: "Rent a Car Page", icon: KeyRound, hint: "Headings, calculator wording & FAQs" },
+        { id: "tourism", label: "Tourism Page", icon: Compass, hint: "Hero, tour cards, form text & FAQs" },
+        { id: "events-page", label: "Wedding & Events Page", icon: PartyPopper, hint: "Hero, occasions, form text & FAQs" },
+      ],
+    },
+    {
+      title: "Website Content & Photos",
+      items: [
+        { id: "content", label: "Homepage", icon: LayoutTemplate, hint: "Hero slides, menus & site images" },
+        { id: "destinations", label: "Explore Sri Lanka", icon: MapPin, hint: "Destinations & travel photos" },
+        { id: "gallery", label: "Gallery", icon: ImageIcon, hint: "Company & vehicle photo gallery" },
+        { id: "about", label: "About Us", icon: Info, hint: "Company story, stats & photos" },
       ],
     },
     {
       title: "Customers",
       items: [
-        { id: "customers", label: "Customer Details", icon: IdCard, hint: "NIC verification photos, service, vehicle & expiry", count: customerCount },
-        { id: "feedback", label: "Feedback", icon: MessageSquareHeart, hint: "Approve or reject reviews", count: pendingFeedback },
+        { id: "customers", label: "Customer Details", icon: IdCard, hint: "Bookings, NIC photos & expiry", count: customerCount },
+        { id: "feedback", label: "Reviews & Feedback", icon: MessageSquareHeart, hint: "Approve or hide customer reviews", count: pendingFeedback },
       ],
     },
     {
-      title: "Site Settings",
+      title: "Settings",
       items: [
-        { id: "appearance", label: "Appearance", icon: Palette, hint: "Colors, loading screen, branding" },
-        { id: "seo", label: "Contact & SEO", icon: Settings, hint: "Phone, WhatsApp, address, SEO" },
+        { id: "appearance", label: "Appearance & Logo", icon: Palette, hint: "Colors, splash screen & branding" },
+        { id: "seo", label: "Contact & SEO", icon: Settings, hint: "Phone, WhatsApp, address & Google SEO" },
       ],
     },
   ];
@@ -583,9 +605,19 @@ export function AdminClient() {
                       tab === item.id ? "bg-accent text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"
                     )}
                   >
-                    <span className="flex items-center gap-3 lg:gap-2.5">
-                      <item.icon className="h-5 w-5 lg:h-4 lg:w-4" />
-                      {item.label}
+                    <span className="flex min-w-0 items-center gap-3 lg:gap-2.5">
+                      <item.icon className="h-5 w-5 shrink-0 lg:h-4 lg:w-4" />
+                      <span className="min-w-0 text-left">
+                        <span className="block truncate leading-tight">{item.label}</span>
+                        <span
+                          className={cn(
+                            "block truncate text-[10px] font-normal leading-tight",
+                            tab === item.id ? "text-ink/75" : "text-white/45"
+                          )}
+                        >
+                          {item.hint}
+                        </span>
+                      </span>
                     </span>
                     {item.count ? (
                       <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", tab === item.id ? "bg-ink text-white" : "bg-accent text-ink")}>
@@ -625,6 +657,35 @@ export function AdminClient() {
       {/* Main Content */}
       <main className="ga-admin-main min-w-0 flex-1 p-5 sm:p-8">
         <div key={tab} className="ga-admin-tab-enter">
+        {(tab === "rent-a-car-page" || tab === "tourism" || tab === "events-page") && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-accent/40 bg-accent/15 px-4 py-3 text-xs text-ink">
+            <span>
+              <strong>Note:</strong> This page edits <strong>headings, button wording &amp; FAQs</strong> only. To change <strong>Local / Foreign prices or vehicle photos</strong>, open <strong>Fleet &amp; Prices</strong>.
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("fleet");
+                  window.scrollTo({ top: 0 });
+                }}
+                className="rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-forest"
+              >
+                Open Fleet &amp; Prices →
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("services");
+                  window.scrollTo({ top: 0 });
+                }}
+                className="rounded-full border border-ink/25 bg-white px-3.5 py-1.5 text-[11px] font-semibold text-ink transition hover:border-ink"
+              >
+                Open Services →
+              </button>
+            </div>
+          </div>
+        )}
         {tab === "appearance" && <AppearanceEditor />}
         {tab === "content" && <ContentEditor orderPanel={homepageOrderPanel} />}
 
@@ -668,7 +729,83 @@ export function AdminClient() {
             </div>
 
             <div>
-              <h2 className="mb-3 font-serif text-xl font-semibold text-ink">What do you want to edit?</h2>
+              <h2 className="mb-3 font-serif text-xl font-semibold text-ink">Quick Find — Where to Edit</h2>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {(
+                  [
+                    {
+                      tab: "fleet" as Tab,
+                      title: "Vehicle Prices & Specs",
+                      desc: "Edit Local & Foreign daily prices, colors, seats & vehicle details",
+                      badge: "Prices",
+                      icon: Car,
+                    },
+                    {
+                      tab: "fleet" as Tab,
+                      title: "Vehicle Photos",
+                      desc: "Upload, replace, or reorder main photos & cutouts for each vehicle",
+                      badge: "Photos",
+                      icon: ImageIcon,
+                    },
+                    {
+                      tab: "gallery" as Tab,
+                      title: "Gallery Photos",
+                      desc: "Manage website gallery photos, titles & categories",
+                      badge: "Photos",
+                      icon: ImageIcon,
+                    },
+                    {
+                      tab: "content" as Tab,
+                      title: "Homepage & Site Images",
+                      desc: "Hero slides, navigation menus, section order & logos",
+                      badge: "Home",
+                      icon: LayoutTemplate,
+                    },
+                    {
+                      tab: "customers" as Tab,
+                      title: "Customer Bookings & NICs",
+                      desc: "View Local / Foreign bookings, NIC photos & link expiry",
+                      badge: "Customers",
+                      icon: IdCard,
+                    },
+                    {
+                      tab: "seo" as Tab,
+                      title: "Contact, WhatsApp & SEO",
+                      desc: "Phone number, WhatsApp, address & Google search titles",
+                      badge: "Settings",
+                      icon: Settings,
+                    },
+                  ]
+                ).map((q, idx) => (
+                  <button
+                    key={q.title}
+                    type="button"
+                    style={{ animationDelay: `${idx * 35}ms` }}
+                    onClick={() => {
+                      setTab(q.tab);
+                      window.scrollTo({ top: 0 });
+                    }}
+                    className="ga-admin-stagger-card flex items-start gap-3 rounded-2xl border border-border-soft bg-white p-4 text-left transition hover:border-forest hover:shadow-sm"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest">
+                      <q.icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-ink">{q.title}</span>
+                        <span className="rounded-full bg-surface-alt px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
+                          {q.badge}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block text-xs text-ink-muted">{q.desc}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h2 className="mb-3 font-serif text-xl font-semibold text-ink">All Sections</h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {navItems
                   .filter((i) => i.id !== "dashboard")

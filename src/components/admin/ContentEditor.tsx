@@ -53,7 +53,7 @@ function move<T>(arr: T[], i: number, dir: -1 | 1) {
 }
 
 export function ContentEditor({ orderPanel }: { orderPanel?: ReactNode }) {
-  const { notify, confirmDelete } = useAdminUi();
+  const { notify, confirmDelete, beginSave, finishSave } = useAdminUi();
   const [state, setState] = useState<SiteContentState | null>(null);
   const [form, setForm] = useState<SiteContent | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -86,19 +86,23 @@ export function ContentEditor({ orderPanel }: { orderPanel?: ReactNode }) {
     setDirty(true);
   };
 
-  async function run(msg: string, fn: () => Promise<unknown>) {
+  async function run(msg: string, fn: () => Promise<boolean>) {
     setBusy(true);
+    beginSave("Saving homepage…");
+    let ok = false;
     try {
-      await fn();
+      ok = await fn();
     } finally {
       setBusy(false);
     }
-    if (msg) notify("success", msg);
+    finishSave(ok, ok ? (msg || "Saved") : "Could not save");
+    if (ok && msg) notify("success", msg);
   }
   const saveDraft = () =>
     run("Draft saved (not live yet).", async () => {
       const s = await call({ method: "PUT", body: JSON.stringify(form) });
       if (s) setDirty(false);
+      return Boolean(s);
     });
   const action = (a: string, msg: string, reload = true) =>
     run(msg, async () => {
@@ -107,6 +111,7 @@ export function ContentEditor({ orderPanel }: { orderPanel?: ReactNode }) {
         setForm(structuredClone(s.draft ?? s.published));
         setDirty(false);
       }
+      return Boolean(s);
     });
   const hasDraft = Boolean(state.draft);
   const toggle = (id: string) => setOpen(open === id ? null : id);
