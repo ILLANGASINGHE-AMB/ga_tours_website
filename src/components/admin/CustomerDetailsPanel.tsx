@@ -608,6 +608,18 @@ export function CustomerDetailsPanel({
                           {rec.vehicleName}
                         </span>
                       )}
+                      {rec.customerType && (
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-1 font-semibold capitalize",
+                            rec.customerType === "foreign"
+                              ? "bg-sky-50 text-sky-800 border border-sky-200"
+                              : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                          )}
+                        >
+                          {rec.customerType === "foreign" ? "Foreign" : "Local"}
+                        </span>
+                      )}
                       {rec.estimatedTotal && (
                         <span className="rounded-full border border-border-soft px-2.5 py-1 font-semibold text-ink">
                           {rec.estimatedTotal}

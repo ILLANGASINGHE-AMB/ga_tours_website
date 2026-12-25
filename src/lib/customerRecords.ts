@@ -34,6 +34,7 @@ interface CustomerRow {
   pickup_location: string;
   special_notes: string;
   estimated_total: string;
+  customer_type?: string;
   nic_front_path: string;
   nic_back_path: string;
   nic_expires_at: string;
@@ -64,6 +65,9 @@ function mapRow(r: CustomerRow): CustomerRecord {
     pickupLocation: r.pickup_location || "",
     specialNotes: r.special_notes || "",
     estimatedTotal: r.estimated_total || "",
+    ...(r.customer_type === "foreign" || r.customer_type === "local"
+      ? { customerType: r.customer_type }
+      : {}),
     nicFrontPath: r.nic_front_path || "",
     nicBackPath: r.nic_back_path || "",
     nicExpiresAt: r.nic_expires_at || r.created_at || new Date().toISOString(),
@@ -89,6 +93,7 @@ function toRow(c: CustomerRecord): CustomerRow {
     pickup_location: c.pickupLocation,
     special_notes: c.specialNotes,
     estimated_total: c.estimatedTotal,
+    customer_type: c.customerType === "foreign" ? "foreign" : "local",
     nic_front_path: c.nicFrontPath,
     nic_back_path: c.nicBackPath,
     nic_expires_at: c.nicExpiresAt,
@@ -230,20 +235,38 @@ export async function createCustomerRecord(record: CustomerRecord): Promise<void
   let savedInSql = false;
 
   if (USE_SUPABASE) {
-    const res = await fetch(`${supabaseUrl()}/rest/v1/customer_records`, {
+    const fullRow = toRow(record);
+    let res = await fetch(`${supabaseUrl()}/rest/v1/customer_records`, {
       method: "POST",
       headers: supabaseHeaders({
         "Content-Type": "application/json",
         Prefer: "return=minimal",
       }),
-      body: JSON.stringify([toRow(record)]),
+      body: JSON.stringify([fullRow]),
       cache: "no-store",
     });
     if (res.ok) {
       savedInSql = true;
     } else {
       const txt = await res.text().catch(() => "");
-      if (!isMissingTable(res.status, txt)) {
+      // Migration 15 not applied yet on live Supabase: retry without customer_type
+      if (
+        txt.includes("customer_type") &&
+        (txt.includes("PGRST204") || txt.includes("42703") || txt.includes("Could not find"))
+      ) {
+        const { customer_type: _ct, ...rowWithoutType } = fullRow;
+        void _ct;
+        res = await fetch(`${supabaseUrl()}/rest/v1/customer_records`, {
+          method: "POST",
+          headers: supabaseHeaders({
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          }),
+          body: JSON.stringify([rowWithoutType]),
+          cache: "no-store",
+        });
+        if (res.ok) savedInSql = true;
+      } else if (!isMissingTable(res.status, txt)) {
         console.error(`Supabase insert customer_records failed (${res.status}):`, txt);
       }
     }

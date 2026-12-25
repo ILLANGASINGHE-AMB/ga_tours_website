@@ -12,6 +12,13 @@ import {
 import type { FAQItem, ServiceContent, Vehicle } from "@/types/cms";
 import { resolveServiceSections } from "@/lib/serviceDefaults";
 import { swatchFor } from "@/lib/vehicleColor";
+import {
+  formatPriceAmount,
+  getVehiclePriceRaw,
+  hasDistinctForeignPrice,
+  parseVehiclePrice,
+  type CustomerType,
+} from "@/lib/pricing";
 import { GuidedRentalReservation } from "./GuidedRentalReservation";
 import { DEFAULT_RENT_CAR_PAGE, fillText, type RentCarPageContent } from "@/lib/rentCarPage";
 import { useCutout, useSiteImage } from "@/components/SiteImagesProvider";
@@ -31,13 +38,6 @@ function SpecLine({ parts }: { parts: (string | undefined)[] }) {
       ))}
     </>
   );
-}
-
-/** The daily rate typed in the admin, or null when the vehicle has no usable price ("Price on request"). */
-function parseDailyRate(startingPrice: string | undefined): number | null {
-  const digits = (startingPrice ?? "").replace(/[^\d]/g, "");
-  const num = Number(digits);
-  return Number.isFinite(num) && num > 0 ? num : null;
 }
 
 function addDaysIso(baseIso: string, days: number): string {
@@ -168,6 +168,7 @@ export function RentACarExperience({
 
   // Calculator & Reservation shared state
   const defaultPickup = useMemo(() => addDaysIso(todayIso(), 1), []);
+  const [customerType, setCustomerType] = useState<CustomerType>("local");
   const [selectedVehicleId, setSelectedVehicleId] = useState(
     vehicles[0]?.id || ""
   );
@@ -190,13 +191,18 @@ export function RentACarExperience({
   const story3Reveal = useRevealOnScroll<HTMLElement>();
 
   useEffect(() => {
-    const param = new URLSearchParams(window.location.search).get("vehicle");
+    const params = new URLSearchParams(window.location.search);
+    const param = params.get("vehicle");
     if (param) {
       const idx = vehicles.findIndex((v) => v.id === param || v.slug === param);
       if (idx >= 0) {
         setActiveIndex(idx);
         setSelectedVehicleId(vehicles[idx].id);
       }
+    }
+    const rateParam = params.get("rate")?.toLowerCase();
+    if (rateParam === "foreign" || rateParam === "local") {
+      setCustomerType(rateParam);
     }
     return () => {
       if (exitTimer.current) clearTimeout(exitTimer.current);
@@ -207,7 +213,12 @@ export function RentACarExperience({
   const activeVehicle = vehicles[activeIndex] || vehicles[0];
   const calcVehicle =
     vehicles.find((v) => v.id === selectedVehicleId) || vehicles[0];
-  const dailyRate = parseDailyRate(calcVehicle?.startingPrice);
+  const parsedCalcPrice = parseVehiclePrice(
+    calcVehicle ? getVehiclePriceRaw(calcVehicle, customerType) : "",
+    t.calcCurrency
+  );
+  const dailyRate = parsedCalcPrice ? parsedCalcPrice.amount : null;
+  const rateCurrency = parsedCalcPrice ? parsedCalcPrice.currency : t.calcCurrency;
   const estimatedTotal = dailyRate === null ? 0 : dailyRate * days;
   const animatedTotal = useAnimatedNumber(estimatedTotal);
 
@@ -451,49 +462,81 @@ export function RentACarExperience({
 
           {/* Color switcher + Crossfading vehicle metadata */}
           <div className={styles.showroomMeta}>
-            <div className={styles.colorSwitcher} role="tablist" aria-label={t.ariaColors}>
-              {vehicles.map((v, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    disabled={isTransitioning}
-                    onClick={() =>
-                      switchVehicle(idx, idx > activeIndex ? "next" : "prev")
-                    }
-                    className={`${styles.colorPill} ${
-                      isActive ? styles.colorPillActive : ""
-                    }`}
-                  >
-                    <span
-                      className={styles.swatch}
-                      style={{
-                        backgroundColor:
-                          swatchFor(v.specs.color, v.specs.swatch),
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span>{v.specs.color}</span>
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className={styles.colorSwitcher} role="tablist" aria-label={t.ariaColors}>
+                {vehicles.map((v, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      disabled={isTransitioning}
+                      onClick={() =>
+                        switchVehicle(idx, idx > activeIndex ? "next" : "prev")
+                      }
+                      className={`${styles.colorPill} ${
+                        isActive ? styles.colorPillActive : ""
+                      }`}
+                    >
+                      <span
+                        className={styles.swatch}
+                        style={{
+                          backgroundColor:
+                            swatchFor(v.specs.color, v.specs.swatch),
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span>{v.specs.color}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {vehicles.some((v) => hasDistinctForeignPrice(v)) && (
+                <div className={styles.colorSwitcher} role="radiogroup" aria-label="Pricing region">
+                  {(["local", "foreign"] as const).map((type) => {
+                    const isActive = customerType === type;
+                    return (
+                      <button
+                        key={type}
+                        type="button"
+                        role="radio"
+                        aria-checked={isActive}
+                        onClick={() => setCustomerType(type)}
+                        className={`${styles.colorPill} ${
+                          isActive ? styles.colorPillActive : ""
+                        }`}
+                      >
+                        <span>{type === "local" ? "Local" : "Foreign"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            <div key={activeVehicle.id} className={styles.infoCrossfade}>
+            <div key={`${activeVehicle.id}-${customerType}`} className={styles.infoCrossfade}>
               <span className={styles.modelLabel}>{activeVehicle.name}</span>
               <span aria-hidden="true">/</span>
               <span className={styles.priceTag}>
-                {parseDailyRate(activeVehicle.startingPrice) === null ? (
-                  t.noPriceLabel
-                ) : (
-                  <>
-                    {activeVehicle.startingPrice}{" "}
-                    <span className={styles.priceUnit}>{t.perDayLabel}</span>
-                  </>
-                )}
+                {(() => {
+                  const raw = getVehiclePriceRaw(activeVehicle, customerType);
+                  const parsed = parseVehiclePrice(raw, t.calcCurrency);
+                  if (!parsed) return t.noPriceLabel;
+                  return (
+                    <>
+                      {hasDistinctForeignPrice(activeVehicle) && (
+                        <span className={styles.priceUnit}>
+                          {customerType === "foreign" ? "Foreign: " : "Local: "}
+                        </span>
+                      )}
+                      {formatPriceAmount(parsed.amount, parsed.currency)}{" "}
+                      <span className={styles.priceUnit}>{t.perDayLabel}</span>
+                    </>
+                  );
+                })()}
               </span>
               <span aria-hidden="true">/</span>
               <span className={styles.availabilityChip}>
@@ -590,9 +633,17 @@ export function RentACarExperience({
                   <div className={styles.specCell}>
                     <dt>{t.detailsSpecPrice}</dt>
                     <dd>
-                      {parseDailyRate(activeVehicle.startingPrice) === null
-                      ? t.noPriceLabel
-                      : `${activeVehicle.startingPrice}${activeVehicle.priceUnit ? ` (${activeVehicle.priceUnit})` : ""}`}
+                      {hasDistinctForeignPrice(activeVehicle) ? (
+                        <span className="flex flex-col gap-0.5">
+                          <span>Local: {activeVehicle.startingPrice || t.noPriceLabel}</span>
+                          <span>Foreign: {activeVehicle.startingPriceForeign}</span>
+                        </span>
+                      ) : (() => {
+                        const raw = getVehiclePriceRaw(activeVehicle, customerType);
+                        return parseVehiclePrice(raw, t.calcCurrency) === null
+                          ? t.noPriceLabel
+                          : `${raw}${activeVehicle.priceUnit ? ` (${activeVehicle.priceUnit})` : ""}`;
+                      })()}
                     </dd>
                   </div>
                 </dl>
@@ -686,14 +737,24 @@ export function RentACarExperience({
                 <div className={styles.catalogueHead}>
                   <h3 className={styles.catalogueTitle}>{vehicle.name}</h3>
                   <span className={styles.catalogueRate}>
-                    {parseDailyRate(vehicle.startingPrice) === null ? (
-                      t.noPriceLabel
-                    ) : (
-                      <>
-                        {vehicle.startingPrice}{" "}
-                        <span className={styles.priceUnit}>{t.perDayLabel}</span>
-                      </>
-                    )}
+                    {(() => {
+                      const raw = getVehiclePriceRaw(vehicle, customerType);
+                      const parsed = parseVehiclePrice(raw, t.calcCurrency);
+                      if (!parsed) return t.noPriceLabel;
+                      return (
+                        <>
+                          {formatPriceAmount(parsed.amount, parsed.currency)}{" "}
+                          <span className={styles.priceUnit}>{t.perDayLabel}</span>
+                          {hasDistinctForeignPrice(vehicle) && (
+                            <span className="block text-[10px] font-semibold text-neutral-500">
+                              {customerType === "foreign"
+                                ? `Local: ${vehicle.startingPrice || t.noPriceLabel}`
+                                : `Foreign: ${vehicle.startingPriceForeign}`}
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
                   </span>
                 </div>
 
@@ -813,12 +874,15 @@ export function RentACarExperience({
 
           <GuidedRentalReservation
             vehicles={vehicles}
+            customerType={customerType}
+            onCustomerTypeChange={setCustomerType}
             preset={{
               vehicleId: selectedVehicleId,
               pickupDate,
               returnDate,
               days,
               dailyRate,
+              rateCurrency,
               animatedTotal,
               cutoutMap,
             }}

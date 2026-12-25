@@ -7,6 +7,7 @@ import { getSiteContent } from "@/lib/content";
 import { SITE_URL, absoluteUrl, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
 import { getPublicData } from "@/lib/store";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import { hasDistinctForeignPrice } from "@/lib/pricing";
 
 export const revalidate = 60;
 
@@ -203,9 +204,11 @@ export default async function ServicePage({ params }: Props) {
                       <h3 className="font-serif text-xl font-semibold text-ink">
                         {v.name}
                       </h3>
-                      {v.startingPrice && (
-                        <span className="text-xs font-bold text-accent">
-                          {v.startingPrice}
+                      {(v.startingPrice || v.startingPriceForeign) && (
+                        <span className="text-right text-xs font-bold text-accent">
+                          {hasDistinctForeignPrice(v)
+                            ? `Local: ${v.startingPrice || "On Request"} / Foreign: ${v.startingPriceForeign}`
+                            : v.startingPrice || v.startingPriceForeign}
                         </span>
                       )}
                     </div>

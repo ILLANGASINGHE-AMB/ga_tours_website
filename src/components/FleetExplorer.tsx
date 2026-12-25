@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ServiceSlug, Vehicle } from "@/types/cms";
 import { formatServiceName } from "@/lib/utils";
+import { hasDistinctForeignPrice } from "@/lib/pricing";
 import { useCutout } from "@/components/SiteImagesProvider";
 import styles from "./FleetExplorer.module.css";
 
@@ -198,11 +199,13 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
   const activeCutout = activeVehicle.cutoutImage || cutout(activeVehicle.slug, activeVehicle.image);
   const action = getVehicleAction(activeVehicle);
   const detailHref = `/${activeVehicle.service}/${activeVehicle.slug}`;
-  const priceText = activeVehicle.startingPrice
-    ? activeVehicle.priceUnit
-      ? `${activeVehicle.startingPrice} / ${activeVehicle.priceUnit}`
-      : activeVehicle.startingPrice
-    : "Custom Quotation";
+  const priceText = hasDistinctForeignPrice(activeVehicle)
+    ? `Local: ${activeVehicle.startingPrice || "On Request"} · Foreign: ${activeVehicle.startingPriceForeign}`
+    : activeVehicle.startingPrice
+      ? activeVehicle.priceUnit
+        ? `${activeVehicle.startingPrice} / ${activeVehicle.priceUnit}`
+        : activeVehicle.startingPrice
+      : "Custom Quotation";
 
   return (
     <div className={styles.pageRoot}>

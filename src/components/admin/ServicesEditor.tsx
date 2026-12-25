@@ -85,6 +85,7 @@ function createBlankServiceVehicle(
     tagline: "",
     description: "",
     startingPrice: "Custom Quote",
+    startingPriceForeign: "",
     priceUnit: "",
     availabilityNote: "Available for inquiry",
     featured: false,
@@ -1080,15 +1081,26 @@ function ServiceVehicleRow({
           />
         </div>
         <div>
-          <label className={label}>Price / Quote</label>
+          <label className={label}>Local Price</label>
           <input
             className={cn(input, "!py-1 text-xs")}
             value={v.startingPrice || ""}
-            placeholder="e.g. LKR 7,500"
+            placeholder="e.g. LKR 4,500"
             onChange={(e) => onPatch((prev) => ({ ...prev, startingPrice: e.target.value }))}
           />
         </div>
         <div>
+          <label className={label}>Foreign Price</label>
+          <input
+            className={cn(input, "!py-1 text-xs")}
+            value={v.startingPriceForeign || ""}
+            placeholder="e.g. USD 35 or LKR 7,500"
+            onChange={(e) =>
+              onPatch((prev) => ({ ...prev, startingPriceForeign: e.target.value }))
+            }
+          />
+        </div>
+        <div className="col-span-2">
           <label className={label}>Assigned Service</label>
           <select
             className={cn(input, "!py-1 text-xs")}

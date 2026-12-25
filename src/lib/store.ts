@@ -11,6 +11,7 @@ import { DEFAULT_FREIGHT, DEFAULT_HERO, DEFAULT_MARQUEE, DEFAULT_NAV, DEFAULT_WH
 import {
   mergeSqlDestinations,
   mergeSqlServices,
+  mergeSqlVehicles,
   sqlListDestinations,
   sqlGetEventsPage,
   sqlGetRentCarPage,
@@ -110,7 +111,7 @@ export const getHomePageData = cache(async () => {
     sqlListVehicles(),
     sqlListFeedbacks(),
   ]);
-  const vehicles = sqlVehicles ?? db.vehicles;
+  const vehicles = mergeSqlVehicles(sqlVehicles, db.vehicles) ?? db.vehicles;
   const rawTestimonials = sqlFeedbacks ?? db.testimonials;
   const publicTestimonials = rawTestimonials
     .filter((t) => t.status === "Approved" && t.published)
@@ -143,7 +144,7 @@ export const getPublicData = cache(async () => {
     sqlGetRentCarPage(),
     sqlGetEventsPage(),
   ]);
-  const vehicles = sqlVehicles ?? db.vehicles;
+  const vehicles = mergeSqlVehicles(sqlVehicles, db.vehicles) ?? db.vehicles;
   const gallery = sqlGallery ?? db.gallery;
   const services =
     mergeSqlServices(sqlServices, db.siteContent.published.services) ??

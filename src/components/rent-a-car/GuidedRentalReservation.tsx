@@ -17,6 +17,7 @@ import {
 import type { Vehicle } from "@/types/cms";
 import { buildWhatsAppUrl, formatFileSize } from "@/lib/utils";
 import { swatchFor } from "@/lib/vehicleColor";
+import { customerTypeLabel, type CustomerType } from "@/lib/pricing";
 import { DEFAULT_RENT_CAR_PAGE, fillText, type RentCarPageContent } from "@/lib/rentCarPage";
 import {
   blurActiveFormField,
@@ -40,6 +41,8 @@ export interface RentalPreset {
   days: number;
   /** null = this vehicle has no price ("Price on request"). */
   dailyRate: number | null;
+  /** Currency code matching the selected Local/Foreign rate (e.g. "LKR", "USD"). */
+  rateCurrency: string;
   animatedTotal: number;
   cutoutMap: Record<string, string>;
 }
@@ -272,6 +275,8 @@ function UploadField({
 
 export function GuidedRentalReservation({
   vehicles,
+  customerType,
+  onCustomerTypeChange,
   preset,
   onSelectVehicle,
   onPickupChange,
@@ -284,6 +289,8 @@ export function GuidedRentalReservation({
   content,
 }: {
   vehicles: Vehicle[];
+  customerType: CustomerType;
+  onCustomerTypeChange: (type: CustomerType) => void;
   preset: RentalPreset;
   onSelectVehicle: (id: string) => void;
   onPickupChange: (val: string) => void;
@@ -379,14 +386,15 @@ export function GuidedRentalReservation({
 
   const estimatedTotal =
     preset.dailyRate === null ? null : preset.days * preset.dailyRate;
-  const estimatedCurrency = t.calcCurrency;
+  const estimatedCurrency = preset.rateCurrency || t.calcCurrency;
+  const idLabel = customerType === "foreign" ? "NIC / Passport" : "NIC";
 
   function validateStep2(): string | null {
     if (!customerName.trim()) {
       return "Please enter your full name.";
     }
     if (!nicNumber.trim()) {
-      return "Please enter your NIC number.";
+      return `Please enter your ${idLabel} number.`;
     }
     if (!customerPhone.trim()) {
       return "Please enter your phone / WhatsApp number.";
@@ -395,12 +403,12 @@ export function GuidedRentalReservation({
       return "Please enter your residential address.";
     }
     if (!nicFront || !nicBack) {
-      return "Please upload both NIC Front and NIC Back photos (PNG or JPEG).";
+      return `Please upload both ${idLabel} Front and ${idLabel} Back photos (PNG or JPEG).`;
     }
     const frontErr = validateNicFile(nicFront);
-    if (frontErr) return `NIC Front: ${frontErr}`;
+    if (frontErr) return `${idLabel} Front: ${frontErr}`;
     const backErr = validateNicFile(nicBack);
-    if (backErr) return `NIC Back: ${backErr}`;
+    if (backErr) return `${idLabel} Back: ${backErr}`;
 
     const trimmedEmail = customerEmail.trim();
     if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -491,6 +499,7 @@ export function GuidedRentalReservation({
         const commonMeta = {
           reference,
           service: "rent-a-car",
+          customerType,
           vehicleId: selectedVehicle?.id || "",
           vehicleName: vehicleLine,
           customerName: customerName.trim(),
@@ -633,12 +642,13 @@ export function GuidedRentalReservation({
       const whatsappMessage = [
         t.whatsappGreeting,
         `${t.msgRef}: ${reference}`,
+        `Customer Type: ${customerTypeLabel(customerType)}`,
         vehicleLine ? `${t.msgVehicle}: ${vehicleLine}` : "",
         dateRangeLine ? `${t.msgDates}: ${dateRangeLine}` : "",
         estimatedTotalStr ? `${t.sumTotal}: ${estimatedTotalStr}` : "",
         "",
         `${t.msgName}: ${customerName.trim()}`,
-        `NIC: ${nicNumber.trim()}`,
+        `${idLabel}: ${nicNumber.trim()}`,
         `${t.msgPhone}: ${customerPhone.trim()}`,
         `${t.msgAddress}: ${customerAddress.trim()}`,
         customerEmail.trim() ? `${t.msgEmail}: ${customerEmail.trim()}` : "",
@@ -647,8 +657,8 @@ export function GuidedRentalReservation({
         resolvedPickupLocation ? `${t.msgPickup}: ${resolvedPickupLocation}` : "",
         specialNotes.trim() ? `Special Notes: ${specialNotes.trim()}` : "",
         "",
-        `Download NIC Front:\n${nicFrontUrl}`,
-        `Download NIC Back:\n${nicBackUrl}`,
+        `Download ${idLabel} Front:\n${nicFrontUrl}`,
+        `Download ${idLabel} Back:\n${nicBackUrl}`,
       ]
         .filter((line, idx, arr) => {
           // Remove consecutive blank lines and leading/trailing blanks
@@ -776,11 +786,15 @@ export function GuidedRentalReservation({
                 <span className={styles.summaryVal}>{result.vehicleName}</span>
               </li>
               <li className={styles.summaryRow}>
+                <span className={styles.summaryKey}>Rate Type</span>
+                <span className={styles.summaryVal}>{customerTypeLabel(customerType)}</span>
+              </li>
+              <li className={styles.summaryRow}>
                 <span className={styles.summaryKey}>{t.sumCustomer}</span>
                 <span className={styles.summaryVal}>{customerName.trim()}</span>
               </li>
               <li className={styles.summaryRow}>
-                <span className={styles.summaryKey}>NIC</span>
+                <span className={styles.summaryKey}>{idLabel}</span>
                 <span className={styles.summaryVal}>{nicNumber.trim()}</span>
               </li>
               {result.pickupDate && (
@@ -892,14 +906,14 @@ export function GuidedRentalReservation({
 
             <div className="flex items-baseline justify-between border-t border-neutral-200 pt-4">
               <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                {t.calcDailyRateLabel}
+                {t.calcDailyRateLabel} ({customerTypeLabel(customerType)})
               </span>
               <span className="font-serif text-xl font-extrabold text-neutral-900">
                 {preset.dailyRate === null ? (
                   t.noPriceLabel
                 ) : (
                   <>
-                    {t.calcCurrency} {preset.dailyRate.toLocaleString("en-US")}{" "}
+                    {estimatedCurrency} {preset.dailyRate.toLocaleString("en-US")}{" "}
                     <span className={styles.priceUnit}>{t.perDayLabel}</span>
                   </>
                 )}
@@ -908,6 +922,41 @@ export function GuidedRentalReservation({
           </div>
 
           <div className={styles.calcRight}>
+            <div>
+              <span className={styles.fieldLabel}>Customer Type *</span>
+              <div className={styles.calcSelectorRow} role="radiogroup" aria-label="Customer type for pricing">
+                {(
+                  [
+                    { value: "local", title: "Local", sub: "Sri Lankan resident" },
+                    { value: "foreign", title: "Foreign", sub: "Tourist / visitor" },
+                  ] as const
+                ).map((opt) => {
+                  const active = customerType === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => onCustomerTypeChange(opt.value)}
+                      className={`${styles.calcVehicleOption} ${
+                        active ? styles.calcVehicleOptionActive : ""
+                      }`}
+                    >
+                      <span>
+                        <strong className="block text-xs font-bold text-neutral-900">
+                          {opt.title}
+                        </strong>
+                        <span className="block text-[11px] text-neutral-500">
+                          {opt.sub}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div>
               <span className={styles.fieldLabel}>{t.calcSelectLabel}</span>
               <div className={styles.calcSelectorRow}>
@@ -1009,7 +1058,7 @@ export function GuidedRentalReservation({
                 <span className={styles.totalAmount}>
                   {preset.dailyRate === null
                     ? t.noPriceLabel
-                    : `${t.calcCurrency} ${preset.animatedTotal.toLocaleString("en-US")}`}
+                    : `${estimatedCurrency} ${preset.animatedTotal.toLocaleString("en-US")}`}
                 </span>
               </div>
               <p className={styles.totalNote}>
@@ -1017,7 +1066,8 @@ export function GuidedRentalReservation({
                   t.calcNoPriceNote
                 ) : (
                   <>
-                    {t.calcCurrency} {preset.dailyRate.toLocaleString("en-US")} × {preset.days}{" "}
+                    {customerTypeLabel(customerType)} rate: {estimatedCurrency}{" "}
+                    {preset.dailyRate.toLocaleString("en-US")} × {preset.days}{" "}
                     {preset.days === 1 ? t.calcDayWord : t.calcDaysWord}. {t.calcNote}
                   </>
                 )}
@@ -1071,7 +1121,7 @@ export function GuidedRentalReservation({
 
                     <div>
                       <label htmlFor="res-nic" className={styles.fieldLabel}>
-                        NIC *
+                        {idLabel} *
                       </label>
                       <input
                         id="res-nic"
@@ -1082,7 +1132,11 @@ export function GuidedRentalReservation({
                           setNicNumber(e.target.value);
                           if (error) setError(null);
                         }}
-                        placeholder="National Identity Card number"
+                        placeholder={
+                          customerType === "foreign"
+                            ? "Passport or National ID number"
+                            : "National Identity Card number"
+                        }
                         className={styles.input}
                       />
                     </div>
@@ -1142,7 +1196,7 @@ export function GuidedRentalReservation({
 
                     <UploadField
                       id="res-nic-front"
-                      label="NIC Front (PNG/JPEG) *"
+                      label={`${idLabel} Front (PNG/JPEG) *`}
                       hint="PNG or JPEG (auto-optimized)"
                       tapLabel={t.uploadTapLabel}
                       removeLabel={t.uploadRemoveLabel}
@@ -1156,12 +1210,12 @@ export function GuidedRentalReservation({
                         setNicFront(null);
                         uploadedDocsRef.current = null;
                       }}
-                      onInvalid={(msg) => setError(`NIC Front: ${msg}`)}
+                      onInvalid={(msg) => setError(`${idLabel} Front: ${msg}`)}
                     />
 
                     <UploadField
                       id="res-nic-back"
-                      label="NIC Back (PNG/JPEG) *"
+                      label={`${idLabel} Back (PNG/JPEG) *`}
                       hint="PNG or JPEG (auto-optimized)"
                       tapLabel={t.uploadTapLabel}
                       removeLabel={t.uploadRemoveLabel}
@@ -1175,7 +1229,7 @@ export function GuidedRentalReservation({
                         setNicBack(null);
                         uploadedDocsRef.current = null;
                       }}
-                      onInvalid={(msg) => setError(`NIC Back: ${msg}`)}
+                      onInvalid={(msg) => setError(`${idLabel} Back: ${msg}`)}
                     />
                   </div>
                 </>
@@ -1380,6 +1434,10 @@ export function GuidedRentalReservation({
 
             <ul className={styles.summaryList}>
               <li className={styles.summaryRow}>
+                <span className={styles.summaryKey}>Rate Type</span>
+                <span className={styles.summaryVal}>{customerTypeLabel(customerType)}</span>
+              </li>
+              <li className={styles.summaryRow}>
                 <span className={styles.summaryKey}>{t.sumModel}</span>
                 <span className={styles.summaryVal}>{selectedVehicle?.name}</span>
               </li>
@@ -1415,7 +1473,7 @@ export function GuidedRentalReservation({
               )}
               {nicNumber.trim() && (
                 <li className={styles.summaryRow}>
-                  <span className={styles.summaryKey}>NIC</span>
+                  <span className={styles.summaryKey}>{idLabel}</span>
                   <span className={styles.summaryVal}>{nicNumber.trim()}</span>
                 </li>
               )}

@@ -7,6 +7,7 @@ import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
   mergeSqlDestinations,
   mergeSqlServices,
+  mergeSqlVehicles,
   sqlGetAboutSection,
   sqlGetEventsPage,
   sqlGetRentCarPage,
@@ -179,6 +180,7 @@ const vehiclesSchema = z.array(
     tagline: str(300),
     description: str(3000),
     startingPrice: str(60).optional(),
+    startingPriceForeign: str(60).optional(),
     priceUnit: str(80).optional(),
     availabilityNote: str(200),
     featured: z.boolean(),
@@ -359,7 +361,8 @@ async function hydrateFromSqlTables(db: Database) {
     sqlGetRentCarPage(),
     sqlGetEventsPage(),
   ]);
-  if (sqlVehicles !== null) db.vehicles = sqlVehicles;
+  const mergedVehicles = mergeSqlVehicles(sqlVehicles, db.vehicles ?? []);
+  if (mergedVehicles !== null) db.vehicles = mergedVehicles;
   if (sqlGallery !== null) db.gallery = sqlGallery;
   const mergedServices = mergeSqlServices(
     sqlServices,

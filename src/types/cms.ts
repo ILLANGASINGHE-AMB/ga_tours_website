@@ -34,7 +34,10 @@ export interface Vehicle {
   heroHeadline?: string;
   tagline: string;
   description: string;
+  /** Local (Sri Lankan resident) rate or quote label. */
   startingPrice?: string;
+  /** Foreign (tourist / visitor) rate or quote label. */
+  startingPriceForeign?: string;
   priceUnit?: string;
   availabilityNote: string;
   featured: boolean;
@@ -239,6 +242,8 @@ export interface CustomerRecord {
   pickupLocation: string;
   specialNotes: string;
   estimatedTotal: string;
+  /** Whether the customer booked under Local or Foreign pricing. */
+  customerType?: "local" | "foreign";
   nicFrontPath: string;
   nicBackPath: string;
   nicExpiresAt: string;

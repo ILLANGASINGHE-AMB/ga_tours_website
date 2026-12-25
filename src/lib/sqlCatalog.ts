@@ -205,6 +205,7 @@ interface VehicleRow {
   tagline: string;
   description: string;
   starting_price: string;
+  starting_price_foreign?: string;
   price_unit: string;
   availability_note: string;
   featured: boolean;
@@ -220,6 +221,8 @@ interface VehicleRow {
 
 /** True once migration 10 (vehicles.hero_headline) is detected, so saves never send an unknown column. */
 let vehiclesHaveHeroHeadline = false;
+/** True once migration 15 (vehicles.starting_price_foreign) is detected, so saves never send an unknown column. */
+let vehiclesHaveForeignPrice = false;
 
 export const sqlListVehicles = cache(async (): Promise<Vehicle[] | null> => {
   const rows = await pgSelect<VehicleRow>(
@@ -227,7 +230,10 @@ export const sqlListVehicles = cache(async (): Promise<Vehicle[] | null> => {
     "select=*&order=sort_order.asc,name.asc"
   );
   if (!rows) return null;
-  if (rows.length > 0) vehiclesHaveHeroHeadline = "hero_headline" in rows[0];
+  if (rows.length > 0) {
+    vehiclesHaveHeroHeadline = "hero_headline" in rows[0];
+    vehiclesHaveForeignPrice = "starting_price_foreign" in rows[0];
+  }
   return rows.map((r) => ({
     id: r.id,
     slug: r.slug,
@@ -241,6 +247,7 @@ export const sqlListVehicles = cache(async (): Promise<Vehicle[] | null> => {
     tagline: r.tagline || "",
     description: r.description || "",
     startingPrice: r.starting_price || "",
+    ...( "starting_price_foreign" in r ? { startingPriceForeign: r.starting_price_foreign || "" } : {} ),
     priceUnit: r.price_unit || "",
     availabilityNote: r.availability_note || "Available for inquiry",
     featured: Boolean(r.featured),
@@ -264,8 +271,24 @@ export const sqlListVehicles = cache(async (): Promise<Vehicle[] | null> => {
   }));
 });
 
+/** Preserve `startingPriceForeign` from site_data when migration 15 has not been run on live Postgres yet. */
+export function mergeSqlVehicles(
+  sqlVehicles: Vehicle[] | null,
+  fallbackVehicles: Vehicle[] = []
+): Vehicle[] | null {
+  if (sqlVehicles === null) return null;
+  const byId = new Map(fallbackVehicles.map((v) => [v.id, v]));
+  return sqlVehicles.map((v) => {
+    if (v.startingPriceForeign !== undefined) return v;
+    const prev = byId.get(v.id);
+    return prev?.startingPriceForeign !== undefined
+      ? { ...v, startingPriceForeign: prev.startingPriceForeign }
+      : v;
+  });
+}
+
 export async function sqlSyncVehicles(vehicles: Vehicle[]): Promise<boolean> {
-  const rows = vehicles.map((v, i) => ({
+  const rowsWithForeign = vehicles.map((v, i) => ({
     id: v.id,
     slug: v.slug,
     name: v.name,
@@ -278,6 +301,7 @@ export async function sqlSyncVehicles(vehicles: Vehicle[]): Promise<boolean> {
     tagline: v.tagline || "",
     description: v.description || "",
     starting_price: v.startingPrice || "",
+    ...(vehiclesHaveForeignPrice ? { starting_price_foreign: v.startingPriceForeign || "" } : {}),
     price_unit: v.priceUnit || "",
     availability_note: v.availabilityNote || "Available for inquiry",
     featured: Boolean(v.featured),
@@ -291,9 +315,22 @@ export async function sqlSyncVehicles(vehicles: Vehicle[]): Promise<boolean> {
     sort_order: v.order || i + 1,
   }));
   try {
-    return await pgSyncTable("vehicles", "id", rows);
+    return await pgSyncTable("vehicles", "id", rowsWithForeign);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
+    if (
+      msg.includes("starting_price_foreign") &&
+      (msg.includes("PGRST204") || msg.includes("42703") || msg.includes("Could not find"))
+    ) {
+      vehiclesHaveForeignPrice = false;
+      const rowsWithoutForeign = rowsWithForeign.map(
+        ({ starting_price_foreign: _f, ...rest }) => {
+          void _f;
+          return rest;
+        }
+      );
+      return pgSyncTable("vehicles", "id", rowsWithoutForeign);
+    }
     if (msg.includes("23514") && msg.includes("service")) {
       throw new Error(
         "Supabase vehicles table still restricts services to the 3 original slugs. Run supabase/migrations/20261224_08_editable_services.sql in Supabase SQL Editor, then save again."

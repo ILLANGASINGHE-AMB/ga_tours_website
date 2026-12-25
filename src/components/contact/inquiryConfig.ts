@@ -1,5 +1,6 @@
 import type { ServiceContent, Vehicle } from "@/types/cms";
 import { formatServiceName } from "@/lib/utils";
+import { hasDistinctForeignPrice } from "@/lib/pricing";
 
 export type ServiceIntent = string;
 
@@ -267,7 +268,9 @@ export function buildServiceVehicleOptions(
       v.categoryLabel,
       v.specs?.capacity,
       v.startingPrice && v.startingPrice !== "Quotation Only" && v.startingPrice !== "Custom Quote"
-        ? v.startingPrice
+        ? hasDistinctForeignPrice(v)
+          ? `Local: ${v.startingPrice} / Foreign: ${v.startingPriceForeign}`
+          : v.startingPrice
         : "",
     ].filter(Boolean);
 

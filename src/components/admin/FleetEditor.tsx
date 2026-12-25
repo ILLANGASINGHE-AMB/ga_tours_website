@@ -31,6 +31,7 @@ function blankVehicle(name: string, service: ServiceSlug, order: number, slugs: 
     tagline: "",
     description: "",
     startingPrice: "",
+    startingPriceForeign: "",
     priceUnit: "",
     availabilityNote: "Available for inquiry",
     featured: false,
@@ -278,9 +279,16 @@ function FleetCard({
               });
             }}
           />
-          <div className="flex gap-2">
-            <input className={cn(input, "w-1/2 !py-1 text-xs")} value={v.startingPrice || ""} placeholder="Price / Quote" onChange={(e) => set("startingPrice", e.target.value)} />
-            <span className="inline-flex items-center rounded-lg bg-surface-alt px-2.5 py-1 text-[11px] font-semibold text-ink-muted">{formatServiceName(v.service)}</span>
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="min-w-[110px] flex-1">
+              <label className={label}>Local Price</label>
+              <input className={cn(input, "!py-1 text-xs")} value={v.startingPrice || ""} placeholder="e.g. LKR 4,500" onChange={(e) => set("startingPrice", e.target.value)} />
+            </div>
+            <div className="min-w-[110px] flex-1">
+              <label className={label}>Foreign Price</label>
+              <input className={cn(input, "!py-1 text-xs")} value={v.startingPriceForeign || ""} placeholder="e.g. USD 35" onChange={(e) => set("startingPriceForeign", e.target.value)} />
+            </div>
+            <span className="inline-flex h-[29px] items-center rounded-lg bg-surface-alt px-2.5 text-[11px] font-semibold text-ink-muted">{formatServiceName(v.service)}</span>
           </div>
         </div>
       </div>

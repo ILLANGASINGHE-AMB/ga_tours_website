@@ -58,6 +58,7 @@ interface RentalMetaInput {
   pickupLocation?: unknown;
   specialNotes?: unknown;
   estimatedTotal?: unknown;
+  customerType?: unknown;
   nicFrontPath?: unknown;
   nicBackPath?: unknown;
 }
@@ -158,8 +159,12 @@ export async function POST(request: Request) {
         pickupLocation: form.get("pickupLocation"),
         specialNotes: form.get("specialNotes"),
         estimatedTotal: form.get("estimatedTotal"),
+        customerType: form.get("customerType"),
       };
     }
+
+    const customerType =
+      cleanStr(meta.customerType, 20).toLowerCase() === "foreign" ? "foreign" : "local";
 
     const recordId = crypto.randomBytes(5).toString("hex");
     await createCustomerRecord({
@@ -179,6 +184,7 @@ export async function POST(request: Request) {
       pickupLocation: cleanStr(meta.pickupLocation, 200),
       specialNotes: cleanStr(meta.specialNotes, 1500),
       estimatedTotal: cleanStr(meta.estimatedTotal, 60),
+      customerType,
       nicFrontPath,
       nicBackPath,
       nicExpiresAt: expiresAt,
