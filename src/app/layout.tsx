@@ -12,7 +12,7 @@ import { ScrollRevealObserver } from "@/components/ScrollRevealObserver";
 import { SiteImagesProvider } from "@/components/SiteImagesProvider";
 import { getSiteImages } from "@/lib/content";
 import { resolveSiteImage } from "@/lib/siteImages";
-import { SITE_NAME, SITE_URL, resolvePageSeo } from "@/lib/seo";
+import { SITE_NAME, SITE_URL, buildSocialMetadata, resolvePageSeo } from "@/lib/seo";
 
 const exo2 = Exo_2({
   subsets: ["latin"],
@@ -57,36 +57,14 @@ const resolveSiteConfig = cache(async (): Promise<{ config: SiteConfig; previewi
   return { config: siteConfig.published, previewing: false };
 });
 
-const SEO_KEYWORDS = [
-  "GA Tours and Rent a Car",
-  "Rent a Car Sri Lanka",
-  "Car Rental Sri Lanka",
-  "Self Drive Car Rental Sri Lanka",
-  "Chauffeur Driven Car Rental Sri Lanka",
-  "Rent a Car Ambalangoda",
-  "Rent a Car Galle",
-  "Rent a Car Colombo",
-  "Rent a Car Athurugiriya",
-  "Car Hire Sri Lanka",
-  "Airport Car Rental Sri Lanka",
-  "Airport Transfer Sri Lanka",
-  "Vehicle Hire Sri Lanka",
-  "Affordable Car Rental Sri Lanka",
-  "Daily Car Rental Sri Lanka",
-  "Monthly Car Rental Sri Lanka",
-  "Long Term Car Rental Sri Lanka",
-  "Private Tours Sri Lanka",
-  "Private Driver Sri Lanka",
-  "Tourism Services Sri Lanka",
-  "Wedding Car Hire Sri Lanka",
-  "Bridal Car Hire Sri Lanka",
-  "Event Transportation Sri Lanka",
-];
-
-/** Check whether the configured favicon is still the wide landscape logo (not suitable for Google SERPs). */
-function isLegacyLandscapeFavicon(path: string | undefined): boolean {
+/** Check whether the configured favicon is a default bundled icon or the old wide landscape logo. */
+function usesBuiltInIconSet(path: string | undefined): boolean {
   if (!path) return true;
-  return /\/ga-tours-logo(?:-header)?\.(png|webp|jpg|jpeg)$/i.test(path.trim());
+  const trimmed = path.trim();
+  return (
+    /\/ga-tours-logo(?:-header)?\.(png|webp|jpg|jpeg)$/i.test(trimmed) ||
+    /^\/(?:favicon\.ico|apple-touch-icon\.png|icon-(?:48|96|144|192|512)\.png)$/i.test(trimmed)
+  );
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -106,7 +84,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? resolveSiteImage(images, "shareImage")
       : rawOg;
 
-  const customFavicon = !isLegacyLandscapeFavicon(config.branding.favicon)
+  const customFavicon = !usesBuiltInIconSet(config.branding.favicon)
     ? config.branding.favicon
     : undefined;
 
@@ -118,11 +96,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s",
     },
     description,
-    keywords: SEO_KEYWORDS,
     manifest: "/manifest.webmanifest",
-    alternates: {
-      canonical: "/",
-    },
     robots: {
       index: true,
       follow: true,
@@ -137,30 +111,14 @@ export async function generateMetadata(): Promise<Metadata> {
     verification: db.settings.searchConsoleVerification
       ? { google: db.settings.searchConsoleVerification }
       : undefined,
-    openGraph: {
+    ...buildSocialMetadata({
       title,
       description,
       url: SITE_URL,
-      siteName: SITE_NAME,
-      locale: "en_US",
-      images: [
-        {
-          url: ogImage,
-          secureUrl: `${SITE_URL}${ogImage.startsWith("/") ? ogImage : `/${ogImage}`}`,
-          width: 1200,
-          height: 630,
-          type: "image/jpeg",
-          alt: "GA Tours and Rent a Car — Reliable car rental, airport transfers, private tours, and wedding car hire in Sri Lanka",
-        },
-      ],
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [ogImage],
-    },
+      image: ogImage,
+      imageAlt:
+        "GA Tours and Rent a Car — Reliable car rental, airport transfers, private tours, and wedding car hire in Sri Lanka",
+    }),
     icons: customFavicon
       ? {
           icon: [

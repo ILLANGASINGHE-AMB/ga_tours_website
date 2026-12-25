@@ -8,7 +8,13 @@ import type { ServiceSlug } from "@/types/cms";
 import { mergeTourismPage } from "@/lib/tourismPage";
 import { mergeRentCarPage } from "@/lib/rentCarPage";
 import { mergeEventsPage } from "@/lib/eventsPage";
-import { SITE_URL, absoluteUrl, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
+import {
+  SITE_URL,
+  absoluteUrl,
+  buildBreadcrumbNode,
+  buildVehiclePriceOffer,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export async function VehicleDetailView({
   service,
@@ -87,6 +93,14 @@ export async function VehicleDetailView({
         ? "Tourism"
         : "Weddings & Events";
 
+  const vehicleUrl = absoluteUrl(`/${vehicle.service}/${vehicle.slug}`);
+  const offer = buildVehiclePriceOffer(
+    vehicle.startingPrice,
+    vehicleUrl,
+    `${SITE_URL}/#business`
+  );
+  const year = vehicle.specs.year?.trim();
+  const hasFourDigitYear = Boolean(year && /^\d{4}$/.test(year));
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -99,7 +113,7 @@ export async function VehicleDetailView({
         "@type": "Vehicle",
         name: vehicle.name,
         description: vehicle.description || vehicle.tagline,
-        url: absoluteUrl(`/${vehicle.service}/${vehicle.slug}`),
+        url: vehicleUrl,
         ...(vehicle.image ? { image: absoluteUrl(vehicle.image) } : {}),
         ...(vehicle.manufacturer
           ? { brand: { "@type": "Brand", name: vehicle.manufacturer } }
@@ -109,7 +123,16 @@ export async function VehicleDetailView({
           : {}),
         ...(vehicle.specs.fuelType ? { fuelType: vehicle.specs.fuelType } : {}),
         ...(vehicle.specs.color ? { color: vehicle.specs.color } : {}),
+        ...(hasFourDigitYear ? { vehicleModelDate: year } : {}),
+        ...(offer ? { offers: offer } : {}),
+      },
+      {
+        "@type": "Service",
+        name: `${vehicle.name} — ${serviceTitle}`,
+        description: vehicle.tagline || vehicle.description,
+        url: vehicleUrl,
         provider: { "@id": `${SITE_URL}/#business` },
+        areaServed: { "@type": "Country", name: "Sri Lanka" },
       },
     ],
   };

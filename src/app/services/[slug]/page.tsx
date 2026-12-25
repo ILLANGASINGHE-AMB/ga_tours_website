@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { CheckCircle2, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { InquiryCta } from "@/components/InquiryCta";
 import { getSiteContent } from "@/lib/content";
-import { SITE_URL, absoluteUrl, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
+import {
+  SITE_URL,
+  absoluteUrl,
+  buildBreadcrumbNode,
+  buildSocialMetadata,
+  serializeJsonLd,
+} from "@/lib/seo";
 import { getPublicData } from "@/lib/store";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { hasDistinctForeignPrice } from "@/lib/pricing";
@@ -26,24 +32,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${service.title} | GA Tours`;
   const description = service.summary || service.description;
   const canonicalPath = service.href.startsWith("/") ? service.href : `/services/${service.slug}`;
-  const ogImage = service.image || "/images/og-preview.jpg";
+  const ogImage = service.image || undefined;
   return {
     title,
     description,
     alternates: { canonical: canonicalPath },
-    openGraph: {
+    ...buildSocialMetadata({
       title,
       description,
       url: canonicalPath,
-      type: "website",
-      images: [{ url: ogImage, alt: service.title }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [ogImage],
-    },
+      image: ogImage,
+      imageAlt: service.title,
+    }),
   };
 }
 
@@ -56,7 +56,7 @@ export default async function ServicePage({ params }: Props) {
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
   // Services with their own dedicated page keep it.
-  if (!service.href.startsWith("/services/")) redirect(service.href);
+  if (!service.href.startsWith("/services/")) permanentRedirect(service.href);
 
   const serviceVehicles = vehicles.filter((v) => v.service === service.slug);
   const whatsapp = service.whatsappNumber || settings.whatsappDefault;

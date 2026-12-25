@@ -10,7 +10,7 @@ import {
 } from "@/lib/galleryCollections";
 import { getPublicData } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
-import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildSocialMetadata, serializeJsonLd } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -30,24 +30,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   const title = `${collection.title} | Gallery — GA Tours`;
   const canonicalPath = `/gallery/${collection.slug}`;
-  const ogImage = collection.coverImage || "/images/og-preview.jpg";
+  const ogImage = collection.coverImage || undefined;
   return {
     title,
     description: collection.subtitle,
     alternates: { canonical: canonicalPath },
-    openGraph: {
+    ...buildSocialMetadata({
       title,
       description: collection.subtitle,
       url: canonicalPath,
-      type: "website",
-      images: [{ url: ogImage, alt: collection.coverAlt || collection.title }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: collection.subtitle,
-      images: [ogImage],
-    },
+      image: ogImage,
+      imageAlt: collection.coverAlt || collection.title,
+    }),
   };
 }
 

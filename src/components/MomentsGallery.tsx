@@ -454,7 +454,7 @@ function MomentsCarousel({
               >
                 <Image
                   src={collection.coverImage}
-                  alt={`${collection.title} ambient backdrop`}
+                  alt=""
                   fill
                   sizes="420px"
                   className={styles.ambientImage}

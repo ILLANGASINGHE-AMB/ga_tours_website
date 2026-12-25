@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
 import { FleetExplorer } from "@/components/FleetExplorer";
-import { buildBreadcrumbJsonLd, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
+import {
+  SITE_URL,
+  absoluteUrl,
+  buildBreadcrumbNode,
+  buildSocialMetadata,
+  resolvePageSeo,
+  serializeJsonLd,
+} from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
@@ -13,22 +20,40 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/our-fleet" },
-    openGraph: { title, description, url: "/our-fleet", type: "website", images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
+    ...buildSocialMetadata({ title, description, url: "/our-fleet", image: ogImage }),
   };
 }
 
 export default async function OurFleetPage() {
   const data = await getPublicData();
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Our Fleet", path: "/our-fleet" },
-  ]);
+  const structuredJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumbNode([
+        { name: "Home", path: "/" },
+        { name: "Our Fleet", path: "/our-fleet" },
+      ]),
+      {
+        "@type": "CollectionPage",
+        name: "Our Fleet",
+        url: `${SITE_URL}/our-fleet`,
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: data.vehicles.map((v, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: v.name,
+            url: absoluteUrl(`/${v.service}/${v.slug}`),
+          })),
+        },
+      },
+    ],
+  };
   return (
     <PublicShell theme="our-fleet">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredJsonLd) }}
       />
       <FleetExplorer vehicles={data.vehicles} />
     </PublicShell>

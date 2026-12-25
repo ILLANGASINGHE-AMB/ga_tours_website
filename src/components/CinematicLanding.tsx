@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MapPin, ChevronRight, Heart, Minus, Plus, Compass, MessageCircle, Check } from "lucide-react";
 import type { DestinationEntry, HomeHeroContent, NavContent } from "@/types/cms";
@@ -117,7 +118,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
   const mainPhoto = useRef<HTMLDivElement>(null);
   const flight = useRef<HTMLDivElement>(null);
   const origin = useRef<DOMRect | null>(null);
-  const trigger = useRef<HTMLButtonElement | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
   const crumb = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -397,11 +398,11 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
     setFilter(next);
     destinationGrid.current?.scrollIntoView({behavior:"smooth"});
   }
-  function openDetail(id: number, button: HTMLButtonElement) {
+  function openDetail(id: number, triggerEl: HTMLElement) {
     if (closing) return;
-    if (!detail) trigger.current = button;
+    if (!detail) trigger.current = triggerEl;
     const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    origin.current = motion ? button.getBoundingClientRect() : null;
+    origin.current = motion ? triggerEl.getBoundingClientRect() : null;
     setFlying(motion);
     setSelected(id);
     setPhotoIndex(0);
@@ -439,7 +440,16 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
   function card(entry: typeof entries[number], index: number, similar = false) {
     return <article key={entry.id} className={"ga-card" + (similar ? " is-revealed" : "")}
       style={{"--i":index%4,"--small-i":index%2} as CSSProperties}>
-      <button type="button" className="ga-card-link" aria-label={"View " + entry.name} onClick={event => openDetail(entry.id,event.currentTarget)}>
+      <Link
+        href={`/destinations/${entry.slug}`}
+        className="ga-card-link"
+        aria-label={"View " + entry.name}
+        onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+          event.preventDefault();
+          openDetail(entry.id, event.currentTarget);
+        }}
+      >
         {entry.image ? (
           <img src={entry.image} alt={`${entry.name}, ${entry.area} — Sri Lanka private tour destination`} loading="lazy" />
         ) : (
@@ -449,7 +459,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
         <span className="ga-card-copy"><span className="ga-card-title">{entry.name}</span>
           <span className="ga-location"><MapPin />{entry.area}</span>
         </span>
-      </button>{heart(entry.id)}
+      </Link>{heart(entry.id)}
     </article>;
   }
 
@@ -484,9 +494,9 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
           <div className="ga-cinema">
             <div className="ga-slides">{slides.map((slide,index) =>
               <div key={index} className="ga-slide" ref={node => { layers.current[index] = node; }} aria-hidden={index !== active}>
-                <img className="ga-slide-ambient" src={slide.image} alt={`${slide.mobileTitle || slide.title} backdrop`} aria-hidden="true" loading="lazy" decoding="async" />
+                <img className="ga-slide-ambient" src={slide.image} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                 <img className="ga-slide-photo" src={slide.image} alt={`${slide.mobileTitle || slide.title} — GA Tours Car Rental, Tours & Vehicle Hire Sri Lanka`} style={{objectPosition:"center "+slide.position}}
-                  ref={node => { photos.current[index] = node; }} loading={index === 0 ? "eager" : "lazy"} decoding="async" fetchPriority={index === 0 ? "high" : "low"} />
+                  ref={node => { photos.current[index] = node; }} loading={index === 0 ? "eager" : "lazy"} decoding={index === 0 ? "sync" : "async"} fetchPriority={index === 0 ? "high" : "low"} />
                 <div className="ga-tint" />
               </div>)}</div>
             <div className="ga-hero-titles">{slides.map((slide,index) => {
@@ -631,7 +641,7 @@ export function CinematicLanding({ nav, services, heroData, destinations: destin
           </section>
         </div>
       </div>
-      {flying && <div className="ga-flight" ref={flight} aria-hidden="true"><img src={detail.image} alt={detail.name} /></div>}
+      {flying && <div className="ga-flight" ref={flight} aria-hidden="true"><img src={detail.image} alt="" /></div>}
     </>}
   </div>
   <div className="isolate" inert={!!detail}>

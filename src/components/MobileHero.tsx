@@ -58,7 +58,7 @@ export function MobileHero({
               aria-hidden={!isActive}
               className={`${styles.photo} ${isActive ? styles.photoActive : ""}`}
               loading={index === 0 ? "eager" : "lazy"}
-              decoding="async"
+              decoding={index === 0 ? "sync" : "async"}
               fetchPriority={index === 0 ? "high" : "low"}
               draggable={false}
             />
@@ -71,20 +71,21 @@ export function MobileHero({
         {/* Keep all slide titles mounted so Google Translate translates every slide upfront */}
         {slides.map((slide, index) => {
           const isActive = index === active;
+          const TitleTag = index === 0 ? "h1" : "p";
           return (
             <div
               key={`title-${index}`}
               className={`${styles.titleWrap} ${isActive ? styles.titleWrapActive : ""}`}
               aria-hidden={!isActive}
             >
-              <p className={styles.title} aria-label={slide.title}>
+              <TitleTag className={styles.title} aria-label={slide.title}>
                 {slide.lines.map((line, i) => (
                   <span key={i} className={styles.titleLine}>
                     {line}
                     {i < slide.lines.length - 1 ? " " : ""}
                   </span>
                 ))}
-              </p>
+              </TitleTag>
             </div>
           );
         })}

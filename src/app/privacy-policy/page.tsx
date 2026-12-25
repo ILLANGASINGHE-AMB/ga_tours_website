@@ -1,27 +1,37 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
+import { buildBreadcrumbJsonLd, buildSocialMetadata, serializeJsonLd } from "@/lib/seo";
 import { getPublicData } from "@/lib/store";
 
 export const revalidate = 60;
 
+const PRIVACY_TITLE = "Privacy Policy | GA Tours and Rent a Car Sri Lanka";
+const PRIVACY_DESCRIPTION =
+  "Read the GA Tours and Rent a Car privacy policy covering customer inquiry details, rental verification documents, and data protection in Sri Lanka.";
+
 export const metadata: Metadata = {
-  title: "Privacy Policy | GA Tours and Rent a Car Sri Lanka",
-  description:
-    "Read the GA Tours and Rent a Car privacy policy covering customer inquiry details, rental verification documents, and data protection in Sri Lanka.",
+  title: PRIVACY_TITLE,
+  description: PRIVACY_DESCRIPTION,
   alternates: { canonical: "/privacy-policy" },
-  openGraph: {
-    title: "Privacy Policy | GA Tours and Rent a Car Sri Lanka",
-    description:
-      "Read the GA Tours and Rent a Car privacy policy covering customer inquiry details, rental verification documents, and data protection in Sri Lanka.",
+  ...buildSocialMetadata({
+    title: PRIVACY_TITLE,
+    description: PRIVACY_DESCRIPTION,
     url: "/privacy-policy",
-    type: "website",
-  },
+  }),
 };
 
 export default async function PrivacyPolicyPage() {
   const { settings } = await getPublicData();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Privacy Policy", path: "/privacy-policy" },
+  ]);
   return (
     <PublicShell theme="legal">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       <section className="ga-sl-hero py-14 text-ink">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 ga-hero-enter">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">

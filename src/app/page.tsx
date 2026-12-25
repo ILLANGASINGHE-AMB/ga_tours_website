@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import FreightScroll from "./freight-scroll/FreightScroll";
 import { AboutGaTours } from "@/components/AboutGaTours";
 import { CinematicLanding } from "@/components/CinematicLanding";
@@ -8,7 +9,7 @@ import { Footer } from "@/components/Footer";
 import { MomentsGallery } from "@/components/MomentsGallery";
 import { ServiceMarquee } from "@/components/ServiceMarquee";
 import { WhyGaToursScroll } from "@/components/WhyGaToursScroll";
-import { getHomePageData } from "@/lib/store";
+import { getHomePageData, readDbCached } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
 import { resolveSiteImage } from "@/lib/siteImages";
 import { getAdminSecretPath } from "@/lib/adminPath";
@@ -17,11 +18,41 @@ import {
   SITE_URL,
   SQUARE_LOGO_PATH,
   absoluteUrl,
+  buildSocialMetadata,
   isRealProfileUrl,
+  resolvePageSeo,
   serializeJsonLd,
 } from "@/lib/seo";
 
 export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [db, content] = await Promise.all([readDbCached(), getSiteContent()]);
+  const homeSeo = resolvePageSeo("/", db.seo);
+  const rawOg = homeSeo.ogImage;
+  const ogImage =
+    !rawOg ||
+    rawOg === "/images/hero-sri-lanka.jpg" ||
+    rawOg === "/images/home-hero/full-fleet.webp"
+      ? resolveSiteImage(content.images, "shareImage")
+      : rawOg;
+
+  return {
+    title: homeSeo.title,
+    description: homeSeo.description,
+    alternates: {
+      canonical: "/",
+    },
+    ...buildSocialMetadata({
+      title: homeSeo.title,
+      description: homeSeo.description,
+      url: SITE_URL,
+      image: ogImage,
+      imageAlt:
+        "GA Tours and Rent a Car — Reliable car rental, airport transfers, private tours, and wedding car hire in Sri Lanka",
+    }),
+  };
+}
 
 export default async function HomePage() {
   const [{ settings, homepageSections, navigation, vehicles, testimonials }, content] =
@@ -33,7 +64,6 @@ export default async function HomePage() {
     settings.facebookUrl,
     settings.instagramUrl,
     settings.tiktokUrl,
-    settings.mapDirectionsUrl,
   ].filter(isRealProfileUrl);
   const streetAddress = settings.address?.includes("Berathuduwa")
     ? settings.address

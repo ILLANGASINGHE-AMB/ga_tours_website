@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
 import { GalleryGrid } from "@/components/GalleryGrid";
-import { buildBreadcrumbJsonLd, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildSocialMetadata, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
@@ -13,8 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/gallery" },
-    openGraph: { title, description, url: "/gallery", type: "website", images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
+    ...buildSocialMetadata({ title, description, url: "/gallery", image: ogImage }),
   };
 }
 

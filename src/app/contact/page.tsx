@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
 import { GuidedInquiry } from "@/components/contact/GuidedInquiry";
-import { SITE_URL, buildBreadcrumbNode, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, buildBreadcrumbNode, buildSocialMetadata, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
@@ -13,8 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/contact" },
-    openGraph: { title, description, url: "/contact", type: "website", images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
+    ...buildSocialMetadata({ title, description, url: "/contact", image: ogImage }),
   };
 }
 

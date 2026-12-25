@@ -110,9 +110,9 @@ export function VehicleDetailExperience({
 
           <div className={styles.stageWrap}>
             <div className={styles.backdropTitleWrap} aria-hidden="true">
-              <h1 className={styles.backdropTitle}>
+              <p className={styles.backdropTitle}>
                 {displayMeta.backdropWord}
-              </h1>
+              </p>
             </div>
 
             <div className={styles.vehicleStage}>
@@ -130,7 +130,7 @@ export function VehicleDetailExperience({
           </div>
 
           <div className={styles.showroomMeta}>
-            <h2 className={styles.vehicleName}>{vehicle.name}</h2>
+            <h1 className={styles.vehicleName}>{vehicle.name}</h1>
             <p className={styles.vehicleTagline}>{vehicle.tagline}</p>
 
             <div className={styles.quickSpecs}>

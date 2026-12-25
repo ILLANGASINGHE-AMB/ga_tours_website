@@ -5,7 +5,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { AboutPhotoStack } from "@/components/AboutPhotoStack";
 import { getPublicData, readDbCached } from "@/lib/store";
 import { getSiteContent } from "@/lib/content";
-import { SITE_URL, buildBreadcrumbNode, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, buildBreadcrumbNode, buildSocialMetadata, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -16,8 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/about" },
-    openGraph: { title, description, url: "/about", type: "website", images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
+    ...buildSocialMetadata({ title, description, url: "/about", image: ogImage }),
   };
 }
 

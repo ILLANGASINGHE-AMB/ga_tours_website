@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/PublicShell";
 import { WeddingEventsExperience } from "@/components/events/WeddingEventsExperience";
 import { getSiteContent } from "@/lib/content";
-import { SITE_URL, buildBreadcrumbNode, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, buildBreadcrumbNode, buildSocialMetadata, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
@@ -15,8 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/wedding-and-events" },
-    openGraph: { title, description, url: "/wedding-and-events", type: "website", images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
+    ...buildSocialMetadata({ title, description, url: "/wedding-and-events", image: ogImage }),
   };
 }
 

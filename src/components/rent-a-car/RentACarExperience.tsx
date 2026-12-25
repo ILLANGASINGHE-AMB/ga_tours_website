@@ -391,6 +391,7 @@ export function RentACarExperience({
         onKeyDown={handleShowroomKeyDown}
       >
         <div className={`${styles.container} ${styles.showroomInner}`}>
+          <h1 className="sr-only">{service.title || "Rent a Car in Sri Lanka"}</h1>
           <p className={styles.brandEyebrow}>
             <span>{brandEyebrow}</span>
           </p>
@@ -401,7 +402,7 @@ export function RentACarExperience({
             onTouchEnd={handleTouchEnd}
           >
             <div className={styles.backdropTitleWrap} aria-hidden="true">
-              <h1 className={styles.backdropTitle}>{backdropWord}</h1>
+              <p className={styles.backdropTitle}>{backdropWord}</p>
             </div>
 
             {vehicles.length > 1 && (

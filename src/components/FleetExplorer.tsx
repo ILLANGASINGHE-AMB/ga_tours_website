@@ -274,12 +274,12 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
             }}
           >
             <div className={styles.backdropTitleWrap} aria-hidden="true">
-              <h1
+              <p
                 key={displayMeta.backdropWord}
                 className={styles.backdropTitle}
               >
                 {displayMeta.backdropWord}
-              </h1>
+              </p>
             </div>
 
             {filtered.length > 1 && (
@@ -339,7 +339,7 @@ export function FleetExplorer({ vehicles }: { vehicles: Vehicle[] }) {
           {/* Synchronized vehicle details */}
           <div className={styles.showroomMeta}>
             <div key={activeVehicle.id} className={styles.infoCrossfade}>
-              <h2 className={styles.vehicleName}>{activeVehicle.name}</h2>
+              <h1 className={styles.vehicleName}>{activeVehicle.name}</h1>
               <p className={styles.vehicleDesc}>{activeVehicle.tagline}</p>
 
               <div className={styles.quickSpecs}>

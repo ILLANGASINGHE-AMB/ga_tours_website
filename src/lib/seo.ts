@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { parseVehiclePrice } from "@/lib/pricing";
 import { getPublicData } from "@/lib/store";
 import type { SeoEntry, ServiceSlug } from "@/types/cms";
 
@@ -185,6 +186,67 @@ const SERVICE_SEO_LABELS: Record<string, string> = {
   "wedding-and-events": "Wedding & Event Hire",
 };
 
+export function buildSocialMetadata({
+  title,
+  description,
+  url,
+  image,
+  imageAlt,
+}: {
+  title: string;
+  description: string;
+  url: string;
+  image?: string;
+  imageAlt?: string;
+}): Pick<Metadata, "openGraph" | "twitter"> {
+  const ogImage = image || DEFAULT_OG_IMAGE;
+  const isDefaultOg = ogImage === DEFAULT_OG_IMAGE;
+  const fullImageUrl = absoluteUrl(ogImage);
+  const alt = imageAlt || `${title} — ${SITE_NAME}`;
+
+  return {
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      siteName: SITE_NAME,
+      url,
+      title,
+      description,
+      images: [
+        {
+          url: ogImage,
+          secureUrl: fullImageUrl,
+          alt,
+          ...(isDefaultOg ? { width: 1200, height: 630, type: "image/jpeg" } : {}),
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
+
+export function buildVehiclePriceOffer(
+  startingPrice: string | undefined,
+  url: string,
+  sellerId: string
+): Record<string, unknown> | undefined {
+  const parsed = parseVehiclePrice(startingPrice || "");
+  if (!parsed || parsed.amount <= 0) return undefined;
+  return {
+    "@type": "Offer",
+    price: parsed.amount,
+    priceCurrency: parsed.currency,
+    availability: "https://schema.org/InStock",
+    url,
+    seller: { "@id": sellerId },
+  };
+}
+
 export async function generateVehicleMetadata(
   service: ServiceSlug,
   slug: string
@@ -214,23 +276,12 @@ export async function generateVehicleMetadata(
     title,
     description,
     alternates: { canonical: canonicalPath },
-    openGraph: {
+    ...buildSocialMetadata({
       title,
       description,
       url: canonicalPath,
-      type: "website",
-      images: [
-        {
-          url: ogImage,
-          alt: `${vehicle.name} — GA Tours and Rent a Car Sri Lanka`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [ogImage],
-    },
+      image: ogImage,
+      imageAlt: `${vehicle.name} — GA Tours and Rent a Car Sri Lanka`,
+    }),
   };
 }

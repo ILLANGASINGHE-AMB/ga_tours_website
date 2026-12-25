@@ -401,7 +401,7 @@ export function DestinationsCatalog({
 
           {flying && (active.heroImage || active.image) && (
             <div ref={flightRef} className={styles.flight} aria-hidden="true">
-              <img src={active.heroImage || active.image} alt={active.name} />
+              <img src={active.heroImage || active.image} alt="" />
             </div>
           )}
         </>,

@@ -4,7 +4,14 @@ import { ArrowRight, Compass, MapPin, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { DestinationsCatalog } from "@/components/DestinationsCatalog";
 import { getSiteContent } from "@/lib/content";
-import { buildBreadcrumbJsonLd, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
+import {
+  SITE_URL,
+  absoluteUrl,
+  buildBreadcrumbNode,
+  buildSocialMetadata,
+  resolvePageSeo,
+  serializeJsonLd,
+} from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
@@ -16,8 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/destinations" },
-    openGraph: { title, description, url: "/destinations", type: "website", images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
+    ...buildSocialMetadata({ title, description, url: "/destinations", image: ogImage }),
   };
 }
 
@@ -27,15 +33,34 @@ export default async function DestinationsPage() {
     getPublicData(),
   ]);
   const whatsappNumber = settings.whatsappTourism || settings.whatsappDefault;
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Destinations", path: "/destinations" },
-  ]);
+  const structuredJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumbNode([
+        { name: "Home", path: "/" },
+        { name: "Destinations", path: "/destinations" },
+      ]),
+      {
+        "@type": "CollectionPage",
+        name: "Destinations",
+        url: `${SITE_URL}/destinations`,
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: destinations.map((d, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: d.name,
+            url: absoluteUrl(`/destinations/${d.slug}`),
+          })),
+        },
+      },
+    ],
+  };
   return (
     <PublicShell theme="destinations">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredJsonLd) }}
       />
       <section className="ga-sl-hero py-16 text-ink lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ga-hero-enter">

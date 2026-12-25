@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublishedContent } from "@/lib/content";
 import { SITE_URL } from "@/lib/seo";
-import { sqlListVehicles } from "@/lib/sqlCatalog";
+import { mergeSqlVehicles, sqlListVehicles } from "@/lib/sqlCatalog";
 import { readDbCached } from "@/lib/store";
 
 export const revalidate = 300;
@@ -31,19 +31,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getPublishedContent(),
     sqlListVehicles(),
   ]);
-  const vehicles = sqlVehicles ?? db.vehicles;
+  const vehicles = mergeSqlVehicles(sqlVehicles, db.vehicles) ?? db.vehicles;
   const lastModRaw = db.siteContent?.publishedAt;
-  const lastModified = lastModRaw && !Number.isNaN(Date.parse(lastModRaw))
-    ? new Date(lastModRaw)
-    : new Date();
+  const lastModified =
+    lastModRaw && !Number.isNaN(Date.parse(lastModRaw))
+      ? new Date(lastModRaw)
+      : undefined;
+  const nonIndexablePaths = new Set(
+    db.seo
+      .filter((s) => !s.indexable && (s.path || s.canonicalUrl))
+      .map((s) => normalizePath(s.path || s.canonicalUrl))
+  );
   const entries = new Map<string, MetadataRoute.Sitemap[number]>();
 
   const add = (pathOrUrl: string, priority: number, changeFrequency: "weekly" | "monthly") => {
     const normalizedPath = normalizePath(pathOrUrl);
     if (EXCLUDED_SITEMAP_PATHS.has(normalizedPath)) return;
+    if (nonIndexablePaths.has(normalizedPath)) return;
     const url = `${SITE_URL}${normalizedPath}`;
     if (!entries.has(url)) {
-      entries.set(url, { url, lastModified, changeFrequency, priority });
+      entries.set(url, {
+        url,
+        ...(lastModified ? { lastModified } : {}),
+        changeFrequency,
+        priority,
+      });
     }
   };
 

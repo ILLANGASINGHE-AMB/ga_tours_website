@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Star } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { FeedbackForm } from "@/components/FeedbackForm";
-import { buildBreadcrumbJsonLd, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildSocialMetadata, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 import { formatServiceName } from "@/lib/utils";
 
@@ -15,8 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/feedback" },
-    openGraph: { title, description, url: "/feedback", type: "website", images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
+    ...buildSocialMetadata({ title, description, url: "/feedback", image: ogImage }),
   };
 }
 

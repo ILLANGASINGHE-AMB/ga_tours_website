@@ -6,7 +6,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { DestinationPhotoGallery } from "@/components/DestinationPhotoGallery";
 import { DestinationTripPlanner } from "@/components/DestinationTripPlanner";
 import { getSiteContent } from "@/lib/content";
-import { absoluteUrl, buildBreadcrumbNode, serializeJsonLd } from "@/lib/seo";
+import { absoluteUrl, buildBreadcrumbNode, buildSocialMetadata, serializeJsonLd } from "@/lib/seo";
 import { getPublicData } from "@/lib/store";
 
 export const revalidate = 60;
@@ -27,24 +27,18 @@ export async function generateMetadata({
   }
   const title = `${entry.name} | Destinations | GA Tours`;
   const canonicalPath = `/destinations/${entry.slug}`;
-  const ogImage = entry.heroImage || entry.image || "/images/og-preview.jpg";
+  const ogImage = entry.heroImage || entry.image || undefined;
   return {
     title,
     description: entry.description,
     alternates: { canonical: canonicalPath },
-    openGraph: {
+    ...buildSocialMetadata({
       title,
       description: entry.description,
       url: canonicalPath,
-      type: "website",
-      images: [{ url: ogImage, alt: `${entry.name}, ${entry.area} — Sri Lanka` }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: entry.description,
-      images: [ogImage],
-    },
+      image: ogImage,
+      imageAlt: `${entry.name}, ${entry.area} — Sri Lanka`,
+    }),
   };
 }
 

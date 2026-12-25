@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/PublicShell";
 import { RentACarExperience } from "@/components/rent-a-car/RentACarExperience";
 import { getSiteContent } from "@/lib/content";
-import { SITE_URL, buildBreadcrumbNode, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, buildBreadcrumbNode, buildSocialMetadata, resolvePageSeo, serializeJsonLd } from "@/lib/seo";
 import { getPublicData, readDbCached } from "@/lib/store";
 
 export const revalidate = 60;
@@ -15,8 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/rent-a-car" },
-    openGraph: { title, description, url: "/rent-a-car", type: "website", images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
+    ...buildSocialMetadata({ title, description, url: "/rent-a-car", image: ogImage }),
   };
 }
 

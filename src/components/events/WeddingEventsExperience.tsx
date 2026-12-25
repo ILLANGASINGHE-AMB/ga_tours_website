@@ -383,13 +383,13 @@ export function WeddingEventsExperience({
             onTouchEnd={handleTouchEnd}
           >
             <div className={styles.backdropTitleWrap} aria-hidden="true">
-              <h1
+              <p
                 key={heroCopy.backdropWord}
                 className={styles.backdropTitle}
                 style={{ color: "rgba(150, 133, 103, 0.16)" }}
               >
                 {heroCopy.backdropWord}
-              </h1>
+              </p>
             </div>
 
             {vehicles.length > 1 && (
@@ -472,7 +472,7 @@ export function WeddingEventsExperience({
             </div>
 
             <div key={activeVehicle.id} className={styles.infoCrossfade}>
-              <h2 className={styles.heroHeadline}>{heroCopy.headline}</h2>
+              <h1 className={styles.heroHeadline}>{heroCopy.headline}</h1>
               <p className={styles.heroDesc}>{heroCopy.description}</p>
               <div className={styles.quickSpecs}>
                 {heroCopy.specs.map((spec, idx) => (

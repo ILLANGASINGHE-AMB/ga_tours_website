@@ -362,9 +362,9 @@ export function TourismExperience({
             onTouchEnd={handleTouchEnd}
           >
             <div className={styles.backdropTitleWrap} aria-hidden="true">
-              <h1 key={heroCopy.backdropWord} className={styles.backdropTitle}>
+              <p key={heroCopy.backdropWord} className={styles.backdropTitle}>
                 {heroCopy.backdropWord}
-              </h1>
+              </p>
             </div>
 
             {vehicles.length > 1 && (
@@ -447,7 +447,7 @@ export function TourismExperience({
             </div>
 
             <div key={activeVehicle.id} className={styles.infoCrossfade}>
-              <h2 className={styles.heroHeadline}>{heroCopy.headline}</h2>
+              <h1 className={styles.heroHeadline}>{heroCopy.headline}</h1>
               <p className={styles.heroDesc}>{heroCopy.description}</p>
               <div className={styles.quickSpecs}>
                 {joinSpecs(
