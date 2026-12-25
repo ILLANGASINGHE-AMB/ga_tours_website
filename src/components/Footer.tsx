@@ -298,6 +298,17 @@ export function Footer({
             </span>
           </button>
         </div>
+
+        <div className={styles.creditRow}>
+          <a
+            href="https://www.kailabs.lk"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.creditLink}
+          >
+            Developed by KAI Labs
+          </a>
+        </div>
       </div>
     </footer>
   );
