@@ -82,7 +82,9 @@ function fileSet(key: string, value: unknown) {
 /* ---------- Public API ---------- */
 
 export async function kvGet<T>(key: string, opts?: { fresh?: boolean }): Promise<T | null> {
-  if (!opts?.fresh && key === MAIN_KEY) {
+  // Only use the in-process Map cache for local file dev; on Supabase rely on Next.js's shared
+  // Data Cache (tagged "site-data") so revalidateTag clears every serverless instance instantly.
+  if (!USE_SUPABASE && !opts?.fresh && key === MAIN_KEY) {
     const cached = kvCache.get(key);
     if (cached && cached.expiresAt > Date.now()) {
       return cached.value as T;
@@ -104,7 +106,7 @@ export async function kvGet<T>(key: string, opts?: { fresh?: boolean }): Promise
   } else {
     result = fileGet<T>(key);
   }
-  if (key === MAIN_KEY && result !== null) {
+  if (!USE_SUPABASE && key === MAIN_KEY && result !== null) {
     kvCache.set(key, { value: result, expiresAt: Date.now() + KV_TTL_MS });
   }
   return result;

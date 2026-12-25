@@ -42,29 +42,13 @@ function isMissingTable(status: number, body: string): boolean {
   return body.includes("PGRST205") || body.includes("does not exist");
 }
 
-const SQL_TTL_MS = 60_000;
-const sqlReadCache = new Map<string, { value: unknown; expiresAt: number }>();
-
 function invalidateSqlCache(table?: string) {
-  if (!table) {
-    sqlReadCache.clear();
-    safeRevalidateTag("sql-catalog");
-    return;
-  }
-  for (const k of sqlReadCache.keys()) {
-    if (k.startsWith(`${table}:`)) sqlReadCache.delete(k);
-  }
-  safeRevalidateTag(`sql-${table}`);
+  if (table) safeRevalidateTag(`sql-${table}`);
   safeRevalidateTag("sql-catalog");
 }
 
 async function pgSelect<T>(table: string, query: string): Promise<T[] | null> {
   if (!USE_SUPABASE) return null;
-  const cacheKey = `${table}:${query}`;
-  const cached = sqlReadCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) {
-    return cached.value as T[] | null;
-  }
   try {
     const res = await fetch(`${supabaseUrl()}/rest/v1/${table}?${query}`, {
       headers: supabaseHeaders(),
@@ -76,9 +60,7 @@ async function pgSelect<T>(table: string, query: string): Promise<T[] | null> {
       console.error(`Supabase SELECT ${table} failed (${res.status}):`, txt);
       return null;
     }
-    const data = (await res.json()) as T[];
-    sqlReadCache.set(cacheKey, { value: data, expiresAt: Date.now() + SQL_TTL_MS });
-    return data;
+    return (await res.json()) as T[];
   } catch (err) {
     console.error(`Supabase SELECT ${table} error:`, err);
     return null;
@@ -141,6 +123,8 @@ async function pgSyncTable(
     }
   }
 
+  // Re-invalidate AFTER all writes finish so concurrent reads never keep stale rows
+  invalidateSqlCache(table);
   return true;
 }
 

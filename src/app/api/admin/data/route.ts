@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { ADMIN_RESPONSE_HEADERS, getAdminSession } from "@/lib/auth";
 import { checkRateLimit, clientIp, rateLimitHeaders } from "@/lib/rateLimit";
 import { readDb, writeDb, addActivity } from "@/lib/store";
@@ -634,7 +634,11 @@ export async function PATCH(request: Request) {
     await writeDb(db);
     await cleanupRemovedUploads(beforeMedia, db);
 
+    // Flush shared Next.js Data Cache tags after writes finish so every Vercel instance sees updates immediately
+    revalidateTag("site-data");
+    revalidateTag("sql-catalog");
     if (body.section === "vehicles") {
+      revalidateTag("sql-vehicles");
       revalidatePath("/");
       revalidatePath("/our-fleet");
       revalidatePath("/rent-a-car");
