@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { readDb, writeDb } from "@/lib/store";
+import { readDb, updateDb } from "@/lib/store";
 import {
   ADMIN_RESPONSE_HEADERS,
   SESSION_COOKIE_NAME,
@@ -14,7 +14,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { IS_SERVERLESS, USE_SUPABASE } from "@/lib/backend";
-import { checkSecondFactor } from "@/lib/twoFactor";
+import { checkSecondFactor, type SecondFactorResult } from "@/lib/twoFactor";
 import {
   checkRateLimit,
   clearFailures,
@@ -102,48 +102,60 @@ export async function POST(request: Request) {
     }
 
     // Second factor: the password was correct, but the account also needs a code from the authenticator app.
-    if (user.totpEnabled) {
-      const code = typeof body.code === "string" ? body.code.slice(0, 32) : "";
-      if (!code.trim()) {
-        return NextResponse.json(
-          { needsCode: true },
-          { headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(burst) } }
-        );
+    const code = typeof body.code === "string" ? body.code.slice(0, 32) : "";
+    if (user.totpEnabled && !code.trim()) {
+      return NextResponse.json(
+        { needsCode: true },
+        { headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(burst) } }
+      );
+    }
+
+    // Use up the code (and upgrade an old password hash) in one atomic save: if two requests race with
+    // the same code, only one save succeeds and the other re-reads the data, sees the code used, and fails.
+    const outcome = await updateDb((fresh, tx) => {
+      const u = fresh.users.find((x) => x.id === user.id);
+      if (!u) {
+        tx.noWrite();
+        return null;
       }
-      const factor = checkSecondFactor(user, code);
-      if (!factor) {
-        const acctFails = await recordFailure("acct", `${ip}|${email}`, MAX_PER_ACCOUNT);
-        await recordFailure("ip", ip, MAX_PER_IP);
-        await logSecurityEvent("admin_2fa_failed", email, ip, `Wrong verification code (attempt #${acctFails}).`);
-        return NextResponse.json(
-          { error: "That verification code is not correct.", needsCode: true },
-          { status: 401, headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(burst) } }
-        );
+      let factor: SecondFactorResult = null;
+      if (u.totpEnabled) {
+        factor = checkSecondFactor(u, code);
+        if (!factor) {
+          tx.noWrite();
+          return null;
+        }
       }
-      await writeDb(db); // saves the used time step / burned recovery code
-      if (factor === "recovery") {
-        await logSecurityEvent(
-          "admin_2fa_recovery_used",
-          email,
-          ip,
-          `Recovery code used; ${user.recoveryHashes?.length ?? 0} left.`
-        );
+      if (isLegacyHash(u.passwordHash)) {
+        u.passwordHash = hashPassword(password); // upgrade to a per-user salt
+      } else if (!factor) {
+        tx.noWrite();
       }
+      return { user: { ...u }, factor, recoveryLeft: u.recoveryHashes?.length ?? 0 };
+    });
+
+    if (!outcome) {
+      const acctFails = await recordFailure("acct", `${ip}|${email}`, MAX_PER_ACCOUNT);
+      await recordFailure("ip", ip, MAX_PER_IP);
+      await logSecurityEvent("admin_2fa_failed", email, ip, `Wrong verification code (attempt #${acctFails}).`);
+      return NextResponse.json(
+        { error: "That verification code is not correct.", needsCode: true },
+        { status: 401, headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(burst) } }
+      );
+    }
+    if (outcome.factor === "recovery") {
+      await logSecurityEvent("admin_2fa_recovery_used", email, ip, `Recovery code used; ${outcome.recoveryLeft} left.`);
     }
 
     await clearFailures("acct", `${ip}|${email}`);
 
-    if (isLegacyHash(user.passwordHash)) {
-      user.passwordHash = hashPassword(password); // upgrade to a per-user salt
-      await writeDb(db);
-    }
-
+    const signedIn = outcome.user;
     const token = createSessionToken({
-      userId: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      ph: passwordFingerprint(user.passwordHash),
+      userId: signedIn.id,
+      email: signedIn.email,
+      name: signedIn.name,
+      role: signedIn.role,
+      ph: passwordFingerprint(signedIn.passwordHash),
       ua: hashUserAgent(request.headers.get("user-agent")),
     });
 

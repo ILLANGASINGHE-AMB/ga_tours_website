@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Eye, Palette, Rocket, RotateCcw, Trash2, Plus, Undo2 } from "lucide-react";
 import type { SiteConfig, SiteConfigState, ThemeColors } from "@/types/cms";
 import { DEFAULT_SITE_CONFIG } from "@/lib/siteConfig";
@@ -44,13 +44,16 @@ export function AppearanceEditor() {
   const [form, setForm] = useState<SiteConfig | null>(null);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
+  const revisionRef = useRef(0);
 
   async function call(init?: RequestInit) {
+    // Send the revision this editor started from, so the server can refuse to overwrite someone else's edit.
     const res = await fetch("/api/admin/site-config", {
       ...init,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Base-Revision": String(revisionRef.current) },
     });
-    const json = (await res.json()) as { siteConfig?: SiteConfigState; error?: string };
+    const json = (await res.json()) as { siteConfig?: SiteConfigState; error?: string; revision?: number };
+    if (typeof json.revision === "number") revisionRef.current = json.revision;
     if (!res.ok || !json.siteConfig) {
       notify("error", json.error || "Request failed.");
       return null;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -94,6 +94,7 @@ export function AdminClient() {
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginExiting, setLoginExiting] = useState(false);
   const [needsCode, setNeedsCode] = useState(false);
+  const revisionsRef = useRef<Record<string, number>>({});
   const [code, setCode] = useState("");
 
   async function loadAdmin(options?: { silent?: boolean }) {
@@ -116,6 +117,7 @@ export function AdminClient() {
       }
       setAuthed(true);
       setAdminName(json.session.name);
+      revisionsRef.current = json.data.revisions ?? {};
       setData(json.data);
       fetch("/api/admin/customers", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
@@ -229,7 +231,9 @@ export function AdminClient() {
       const res = await fetch("/api/admin/data", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ section, value, summary }),
+        // The revision this section had when it was loaded: the server refuses the save if someone
+        // else changed the section since, instead of silently overwriting their work.
+        body: JSON.stringify({ section, value, summary, baseRevision: revisionsRef.current[section] ?? 0 }),
       });
       if (!res.ok) {
         const err = (await res.json().catch(() => null)) as { error?: string } | null;
@@ -239,6 +243,7 @@ export function AdminClient() {
         return false;
       }
       const json = (await res.json()) as { data: AdminData };
+      revisionsRef.current = json.data.revisions ?? {};
       setData(json.data);
       const okMsg = summary || "Changes saved.";
       finishSave(true, "Saved & live");

@@ -1,5 +1,5 @@
 import { USE_SUPABASE, supabaseHeaders, supabaseUrl } from "@/lib/backend";
-import { addActivity, readDb, writeDb } from "@/lib/store";
+import { addActivity, readDb, updateDb } from "@/lib/store";
 import {
   DEFAULT_NIC_EXPIRY_HOURS,
   clampExpiryHours,
@@ -170,18 +170,18 @@ export async function saveRentalDocSettings(
     }
   }
 
-  const db = await readDb();
-  db.rentalDocSettings = clean;
-  if (actor) {
-    addActivity(
-      db,
-      actor,
-      "Updated NIC Expiry",
-      "Customer Details",
-      `Set NIC expiration to ${clean.nicExpiryHours}h (auto-delete: ${clean.autoDeleteExpired ? "ON" : "OFF"}).`
-    );
-  }
-  await writeDb(db);
+  await updateDb((db) => {
+    db.rentalDocSettings = clean;
+    if (actor) {
+      addActivity(
+        db,
+        actor,
+        "Updated NIC Expiry",
+        "Customer Details",
+        `Set NIC expiration to ${clean.nicExpiryHours}h (auto-delete: ${clean.autoDeleteExpired ? "ON" : "OFF"}).`
+      );
+    }
+  });
   return clean;
 }
 
@@ -274,19 +274,19 @@ export async function createCustomerRecord(record: CustomerRecord): Promise<void
 
   // Always mirror in site_data for local dev & pre-migration resilience
   try {
-    const db = await readDb();
-    if (!savedInSql) {
-      const existing = db.customerRecords ?? [];
-      db.customerRecords = [record, ...existing.filter((x) => x.id !== record.id)].slice(0, 500);
-    }
-    addActivity(
-      db,
-      "Public Visitor",
-      "Rental NIC Uploaded",
-      record.customerName,
-      `${record.vehicleName || "Vehicle"} (${record.service}) · Ref ${record.reference}`
-    );
-    await writeDb(db);
+    await updateDb((db) => {
+      if (!savedInSql) {
+        const existing = db.customerRecords ?? [];
+        db.customerRecords = [record, ...existing.filter((x) => x.id !== record.id)].slice(0, 500);
+      }
+      addActivity(
+        db,
+        "Public Visitor",
+        "Rental NIC Uploaded",
+        record.customerName,
+        `${record.vehicleName || "Vehicle"} (${record.service}) · Ref ${record.reference}`
+      );
+    });
   } catch (err) {
     console.error("Could not mirror customer record to site_data:", err);
   }
@@ -315,15 +315,17 @@ export async function updateCustomerRecordExpiry(
     }
   }
 
-  const db = await readDb();
-  let updated: CustomerRecord | null = null;
-  db.customerRecords = (db.customerRecords ?? []).map((r) => {
-    if (r.id !== id) return r;
-    updated = { ...r, nicExpiresAt: nicExpiresAtIso };
+  return updateDb((db, tx): CustomerRecord | null => {
+    const list = db.customerRecords ?? [];
+    const idx = list.findIndex((r) => r.id === id);
+    if (idx < 0) {
+      tx.noWrite();
+      return null;
+    }
+    const updated: CustomerRecord = { ...list[idx], nicExpiresAt: nicExpiresAtIso };
+    db.customerRecords = list.map((r, i) => (i === idx ? updated : r));
     return updated;
   });
-  if (updated) await writeDb(db);
-  return updated;
 }
 
 /** Recalculate `nicExpiresAt` for every existing customer record from `createdAt + expiryHours`. */
@@ -367,18 +369,18 @@ export async function deleteCustomerRecord(id: string, actor?: string): Promise<
     }
   }
 
-  const db = await readDb();
-  db.customerRecords = (db.customerRecords ?? []).filter((r) => r.id !== id);
-  if (actor) {
-    addActivity(
-      db,
-      actor,
-      "Deleted Customer Record",
-      target.customerName,
-      `Removed record & NIC photos (Ref ${target.reference || target.id}).`
-    );
-  }
-  await writeDb(db);
+  await updateDb((db) => {
+    db.customerRecords = (db.customerRecords ?? []).filter((r) => r.id !== id);
+    if (actor) {
+      addActivity(
+        db,
+        actor,
+        "Deleted Customer Record",
+        target.customerName,
+        `Removed record & NIC photos (Ref ${target.reference || target.id}).`
+      );
+    }
+  });
   return true;
 }
 
@@ -416,18 +418,18 @@ export async function purgeExpiredCustomerRecords(
     }
   }
 
-  const db = await readDb();
-  db.customerRecords = (db.customerRecords ?? []).filter((r) => !expiredIds.has(r.id));
-  if (actor) {
-    addActivity(
-      db,
-      actor,
-      "Purged Expired NICs",
-      "Customer Details",
-      `Removed ${expired.length} expired record(s) and ${deletedFiles.length} NIC photo(s).`
-    );
-  }
-  await writeDb(db);
+  await updateDb((db) => {
+    db.customerRecords = (db.customerRecords ?? []).filter((r) => !expiredIds.has(r.id));
+    if (actor) {
+      addActivity(
+        db,
+        actor,
+        "Purged Expired NICs",
+        "Customer Details",
+        `Removed ${expired.length} expired record(s) and ${deletedFiles.length} NIC photo(s).`
+      );
+    }
+  });
 
   return { removedRecords: expired.length, removedFiles: deletedFiles.length };
 }

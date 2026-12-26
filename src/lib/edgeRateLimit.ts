@@ -26,6 +26,7 @@ const MAX_BUCKETS = 3000;
 const memory = new Map<string, Bucket>();
 const SHARED_TIMEOUT_MS = 1500;
 let sharedUnavailableUntil = 0;
+let atomicHitFnAvailable: boolean | null = null;
 
 function supabaseConfig(): { url: string; key: string } | null {
   const url = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
@@ -84,6 +85,34 @@ async function sharedCheck(
   const headers = { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` };
   const signal = AbortSignal.timeout(SHARED_TIMEOUT_MS);
 
+  // Preferred: count in one locked database statement (migration 16), so simultaneous requests are
+  // all counted.
+  if (atomicHitFnAvailable !== false) {
+    const rpc = await fetch(`${cfg.url}/rest/v1/rpc/rl_hit`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_key: key, p_window_seconds: Math.ceil(windowMs / 1000) }),
+      cache: "no-store",
+      signal,
+    });
+    if (rpc.ok) {
+      const row = ((await rpc.json()) as { out_count: number; out_window_start: string }[])[0];
+      const start = row ? Date.parse(row.out_window_start) : NaN;
+      if (row && typeof row.out_count === "number" && Number.isFinite(start)) {
+        atomicHitFnAvailable = true;
+        return result(row.out_count, limit, start + windowMs, now);
+      }
+      return null;
+    }
+    const txt = await rpc.text().catch(() => "");
+    if (rpc.status === 404 || txt.includes("PGRST202")) {
+      atomicHitFnAvailable = false; // migration 16 not run yet: use the older method below
+    } else {
+      return null;
+    }
+  }
+
+  // Fallback: read, add 1, write back.
   const read = await fetch(
     `${cfg.url}/rest/v1/rate_limits?key=eq.${encodeURIComponent(key)}&select=count,window_start,expires_at&limit=1`,
     { headers, cache: "no-store", signal }

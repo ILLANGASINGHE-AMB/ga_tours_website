@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ADMIN_RESPONSE_HEADERS, getAdminSession, verifyPassword } from "@/lib/auth";
-import { addActivity, readDb, writeDb } from "@/lib/store";
+import { addActivity, readDb, updateDb } from "@/lib/store";
 import {
   checkRateLimit,
   clearFailures,
@@ -78,24 +78,45 @@ export async function POST(request: Request) {
       return fail("Your current password is not correct.", "admin_2fa_setup_failed");
     }
     const secret = generateTotpSecret();
-    user.totpSecretEnc = encryptSecret(secret); // stays inactive until a code is confirmed
-    await writeDb(db);
+    const started = await updateDb((fresh, tx) => {
+      const u = fresh.users.find((x) => x.id === session.userId);
+      if (!u || u.totpEnabled) {
+        tx.noWrite();
+        return false;
+      }
+      u.totpSecretEnc = encryptSecret(secret); // stays inactive until a code is confirmed
+      return true;
+    });
+    if (!started) return json({ error: "Two-factor sign-in is already on." }, 400);
     return json({ secret, uri: otpauthUri(secret, user.email, ISSUER) });
   }
 
   if (input.action === "enable") {
-    if (user.totpEnabled) return json({ error: "Two-factor sign-in is already on." }, 400);
-    const secret = user.totpSecretEnc ? decryptSecret(user.totpSecretEnc) : null;
-    if (!secret) return json({ error: "Start the setup again." }, 400);
-    const step = verifyTotp(secret, input.code);
-    if (step === null) return fail("That code is not correct. Check the time on your phone and try again.", "admin_2fa_setup_failed");
-
     const codes = generateRecoveryCodes();
-    user.totpEnabled = true;
-    user.totpLastStep = step;
-    user.recoveryHashes = codes.map(hashRecoveryCode);
-    addActivity(db, session.name, "Two-Factor Enabled", "Account", "Turned on two-factor sign-in.");
-    await writeDb(db);
+    // Check and turn on in one atomic save, so two racing requests cannot both enable it.
+    const outcome = await updateDb((fresh, tx): "on" | "already" | "restart" | "badcode" => {
+      const u = fresh.users.find((x) => x.id === session.userId);
+      const stop = (r: "already" | "restart" | "badcode") => {
+        tx.noWrite();
+        return r;
+      };
+      if (!u) return stop("restart");
+      if (u.totpEnabled) return stop("already");
+      const secret = u.totpSecretEnc ? decryptSecret(u.totpSecretEnc) : null;
+      if (!secret) return stop("restart");
+      const step = verifyTotp(secret, input.code);
+      if (step === null) return stop("badcode");
+      u.totpEnabled = true;
+      u.totpLastStep = step;
+      u.recoveryHashes = codes.map(hashRecoveryCode);
+      addActivity(fresh, session.name, "Two-Factor Enabled", "Account", "Turned on two-factor sign-in.");
+      return "on";
+    });
+    if (outcome === "already") return json({ error: "Two-factor sign-in is already on." }, 400);
+    if (outcome === "restart") return json({ error: "Start the setup again." }, 400);
+    if (outcome === "badcode") {
+      return fail("That code is not correct. Check the time on your phone and try again.", "admin_2fa_setup_failed");
+    }
     await clearFailures("2fa", failId);
     await logSecurityEvent("admin_2fa_enabled", session.email, ip, "Two-factor sign-in enabled.");
     return json({ ok: true, recoveryCodes: codes });
@@ -106,15 +127,23 @@ export async function POST(request: Request) {
   if (!verifyPassword(input.password, user.passwordHash)) {
     return fail("Your current password is not correct.", "admin_2fa_disable_failed");
   }
-  if (!checkSecondFactor(user, input.code)) {
+  // Use up the code and turn 2FA off in one atomic save (a code can only be used once).
+  const disabled = await updateDb((fresh, tx) => {
+    const u = fresh.users.find((x) => x.id === session.userId);
+    if (!u || !u.totpEnabled || !checkSecondFactor(u, input.code)) {
+      tx.noWrite();
+      return false;
+    }
+    u.totpEnabled = false;
+    delete u.totpSecretEnc;
+    delete u.totpLastStep;
+    delete u.recoveryHashes;
+    addActivity(fresh, session.name, "Two-Factor Disabled", "Account", "Turned off two-factor sign-in.");
+    return true;
+  });
+  if (!disabled) {
     return fail("That verification code is not correct.", "admin_2fa_disable_failed");
   }
-  user.totpEnabled = false;
-  delete user.totpSecretEnc;
-  delete user.totpLastStep;
-  delete user.recoveryHashes;
-  addActivity(db, session.name, "Two-Factor Disabled", "Account", "Turned off two-factor sign-in.");
-  await writeDb(db);
   await clearFailures("2fa", failId);
   await logSecurityEvent("admin_2fa_disabled", session.email, ip, "Two-factor sign-in disabled.");
   return json({ ok: true });

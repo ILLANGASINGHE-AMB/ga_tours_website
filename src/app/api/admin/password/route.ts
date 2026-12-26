@@ -12,7 +12,7 @@ import {
   validatePasswordStrength,
   verifyPassword,
 } from "@/lib/auth";
-import { addActivity, readDb, writeDb } from "@/lib/store";
+import { addActivity, readDb, updateDb } from "@/lib/store";
 import {
   checkRateLimit,
   clearFailures,
@@ -88,9 +88,25 @@ export async function POST(request: Request) {
   }
   await clearFailures("pw", id);
 
-  user.passwordHash = hashPassword(newPassword);
-  addActivity(db, session.name, "Password Changed", "Account", "Changed the admin password.");
-  await writeDb(db);
+  const newHash = hashPassword(newPassword);
+  const changed = await updateDb((fresh, tx) => {
+    const u = fresh.users.find((x) => x.id === session.userId);
+    // Refuse if the password was changed by another request since we checked the current one.
+    if (!u || u.passwordHash !== user.passwordHash) {
+      tx.noWrite();
+      return false;
+    }
+    u.passwordHash = newHash;
+    addActivity(fresh, session.name, "Password Changed", "Account", "Changed the admin password.");
+    return true;
+  });
+  if (!changed) {
+    return NextResponse.json(
+      { error: "Your password was just changed elsewhere. Sign in again." },
+      { status: 409, headers: ADMIN_RESPONSE_HEADERS }
+    );
+  }
+  user.passwordHash = newHash;
   await logSecurityEvent("admin_password_changed", session.email, ip, "Admin password rotated; old sessions invalidated.");
 
   // Every other signed-in device is signed out; this one stays signed in.
