@@ -2,7 +2,16 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { ADMIN_RESPONSE_HEADERS, getAdminSession } from "@/lib/auth";
 import { checkRateLimit, clientIp, rateLimitHeaders } from "@/lib/rateLimit";
-import { readDb, writeDb, addActivity } from "@/lib/store";
+import {
+  ConcurrentUpdateError,
+  SECTION_CONFLICT_MESSAGE,
+  addActivity,
+  bumpRevision,
+  claimRevision,
+  parseBaseRevision,
+  readDb,
+  updateDb,
+} from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
   mergeSqlDestinations,
@@ -464,6 +473,7 @@ export async function PATCH(request: Request) {
       section: AllowedSection;
       value: unknown;
       summary?: string;
+      baseRevision?: number;
     };
 
     const allowed: AllowedSection[] = [
@@ -526,44 +536,20 @@ export async function PATCH(request: Request) {
     }
     const value = parsed.data;
 
-    const db = await hydrateFromSqlTables(await readDb());
-    const beforeMedia = collectMediaNames(db);
+    // Claim the section first: if someone else saved it since this admin loaded it, stop here,
+    // before any SQL table or the JSON document is touched.
+    if (!(await claimRevision(body.section, parseBaseRevision(body.baseRevision)))) {
+      return NextResponse.json(
+        { error: SECTION_CONFLICT_MESSAGE, conflict: true },
+        { status: 409, headers: ADMIN_RESPONSE_HEADERS }
+      );
+    }
 
-    if (body.section === "vehicles") {
-      const list = value as Vehicle[];
-      await sqlSyncVehicles(list);
-      db.vehicles = list;
-    } else if (body.section === "gallery") {
-      const list = value as GalleryItem[];
-      await sqlSyncGallery(list);
-      db.gallery = list;
-    } else if (body.section === "services") {
-      const list = value as ServiceContent[];
-      await sqlSyncServices(list);
-      db.services = list;
-      db.siteContent.published.services = list;
-      if (db.siteContent.draft) db.siteContent.draft.services = list;
-    } else if (body.section === "destinations") {
-      const list = value as DestinationEntry[];
-      await sqlSyncDestinations(list);
-      db.siteContent.published.destinations = list;
-      if (db.siteContent.draft) db.siteContent.draft.destinations = list;
-    } else if (body.section === "tourismCards") {
-      const list = value as TourismCard[];
-      await sqlSyncTourismCards(list);
-      db.tourismCards = list;
-    } else if (body.section === "exploreSection") {
-      const cfg = value as { heading: string; viewAllLabel: string };
-      await sqlSaveExploreSection(cfg);
-      if (db.siteContent?.published?.home) {
-        db.siteContent.published.home.exploreHeading = cfg.heading;
-        db.siteContent.published.home.exploreViewAllLabel = cfg.viewAllLabel;
-      }
-      if (db.siteContent?.draft?.home) {
-        db.siteContent.draft.home.exploreHeading = cfg.heading;
-        db.siteContent.draft.home.exploreViewAllLabel = cfg.viewAllLabel;
-      }
-    } else if (body.section === "aboutSection") {
+    // Photos referenced before this save, so ones no longer used can be deleted afterwards.
+    const beforeMedia = collectMediaNames(await hydrateFromSqlTables(await readDb()));
+
+    let nextAbout: AboutPageContent | null = null;
+    if (body.section === "aboutSection") {
       const input = value as {
         eyebrow: string;
         headline: string;
@@ -575,63 +561,115 @@ export async function PATCH(request: Request) {
       };
       const front = input.photos[0];
       const back = input.photos[1] ?? input.photos[0];
-      const nextAbout: AboutPageContent = {
+      nextAbout = {
         ...input,
         photoFront: front?.url || "",
         photoFrontAlt: front?.alt || "",
         photoBack: back?.url || "",
         photoBackAlt: back?.alt || "",
       };
+    }
+
+    // 1. SQL table writes: run exactly once, before the JSON document save below.
+    if (body.section === "vehicles") {
+      await sqlSyncVehicles(value as Vehicle[]);
+    } else if (body.section === "gallery") {
+      await sqlSyncGallery(value as GalleryItem[]);
+    } else if (body.section === "services") {
+      await sqlSyncServices(value as ServiceContent[]);
+    } else if (body.section === "destinations") {
+      await sqlSyncDestinations(value as DestinationEntry[]);
+    } else if (body.section === "tourismCards") {
+      await sqlSyncTourismCards(value as TourismCard[]);
+    } else if (body.section === "exploreSection") {
+      await sqlSaveExploreSection(value as { heading: string; viewAllLabel: string });
+    } else if (body.section === "aboutSection" && nextAbout) {
       await sqlSaveAboutSection(nextAbout);
-      if (db.siteContent?.published) db.siteContent.published.aboutPage = nextAbout;
-      if (db.siteContent?.draft) db.siteContent.draft.aboutPage = nextAbout;
     } else if (body.section === "tourismPage") {
-      const content = value as TourismPageContent;
-      const saved = await sqlSaveTourismPage(content);
+      const saved = await sqlSaveTourismPage(value as TourismPageContent);
       if (!saved && USE_SUPABASE) {
         throw new Error(
           "The tourism_page table was not found. Run supabase/migrations/20261224_10_tourism_page.sql in the Supabase SQL Editor, then save again."
         );
       }
-      db.tourismPage = content;
     } else if (body.section === "rentCarPage") {
-      const content = value as RentCarPageContent;
-      const saved = await sqlSaveRentCarPage(content);
+      const saved = await sqlSaveRentCarPage(value as RentCarPageContent);
       if (!saved && USE_SUPABASE) {
         throw new Error(
           "The rent_a_car_page table was not found. Run supabase/migrations/20261224_11_rent_a_car_page.sql in the Supabase SQL Editor, then save again."
         );
       }
-      db.rentCarPage = content;
     } else if (body.section === "eventsPage") {
-      const content = value as EventsPageContent;
-      const saved = await sqlSaveEventsPage(content);
+      const saved = await sqlSaveEventsPage(value as EventsPageContent);
       if (!saved && USE_SUPABASE) {
         throw new Error(
           "The events_page table was not found. Run supabase/migrations/20261224_12_events_page.sql in the Supabase SQL Editor, then save again."
         );
       }
-      db.eventsPage = content;
     } else if (body.section === "faqs") {
-      const list = value as FAQItem[];
-      await sqlSyncFaqs(list);
-      db.faqs = list;
+      await sqlSyncFaqs(value as FAQItem[]);
     } else if (body.section === "testimonials") {
-      const list = value as Testimonial[];
-      await sqlSyncFeedbacks(list);
-      db.testimonials = list;
-    } else {
-      (db as unknown as Record<string, unknown>)[body.section] = value;
+      await sqlSyncFeedbacks(value as Testimonial[]);
     }
 
-    addActivity(
-      db,
-      session.name,
-      "CMS Updated",
-      body.section,
-      body.summary || `Updated ${body.section} content in Admin Panel.`
-    );
-    await writeDb(db);
+    // 2. JSON document: atomic update that only touches this one section, so a review or another
+    //    admin's save made at the same moment is kept instead of overwritten.
+    const db = await updateDb(async (fresh) => {
+      const db = await hydrateFromSqlTables(fresh);
+      if (body.section === "vehicles") {
+        db.vehicles = value as Vehicle[];
+      } else if (body.section === "gallery") {
+        db.gallery = value as GalleryItem[];
+      } else if (body.section === "services") {
+        const list = value as ServiceContent[];
+        db.services = list;
+        db.siteContent.published.services = list;
+        if (db.siteContent.draft) db.siteContent.draft.services = list;
+      } else if (body.section === "destinations") {
+        const list = value as DestinationEntry[];
+        db.siteContent.published.destinations = list;
+        if (db.siteContent.draft) db.siteContent.draft.destinations = list;
+      } else if (body.section === "tourismCards") {
+        db.tourismCards = value as TourismCard[];
+      } else if (body.section === "exploreSection") {
+        const cfg = value as { heading: string; viewAllLabel: string };
+        if (db.siteContent?.published?.home) {
+          db.siteContent.published.home.exploreHeading = cfg.heading;
+          db.siteContent.published.home.exploreViewAllLabel = cfg.viewAllLabel;
+        }
+        if (db.siteContent?.draft?.home) {
+          db.siteContent.draft.home.exploreHeading = cfg.heading;
+          db.siteContent.draft.home.exploreViewAllLabel = cfg.viewAllLabel;
+        }
+      } else if (body.section === "aboutSection" && nextAbout) {
+        if (db.siteContent?.published) db.siteContent.published.aboutPage = nextAbout;
+        if (db.siteContent?.draft) db.siteContent.draft.aboutPage = nextAbout;
+      } else if (body.section === "tourismPage") {
+        db.tourismPage = value as TourismPageContent;
+      } else if (body.section === "rentCarPage") {
+        db.rentCarPage = value as RentCarPageContent;
+      } else if (body.section === "eventsPage") {
+        db.eventsPage = value as EventsPageContent;
+      } else if (body.section === "faqs") {
+        db.faqs = value as FAQItem[];
+      } else if (body.section === "testimonials") {
+        db.testimonials = value as Testimonial[];
+      } else {
+        (db as unknown as Record<string, unknown>)[body.section] = value;
+      }
+      addActivity(
+        db,
+        session.name,
+        "CMS Updated",
+        body.section,
+        body.summary || `Updated ${body.section} content in Admin Panel.`
+      );
+      // These sections are also part of the page-content editor's data.
+      if (["services", "destinations", "exploreSection", "aboutSection"].includes(body.section)) {
+        bumpRevision(db, "siteContent");
+      }
+      return db;
+    });
     await cleanupRemovedUploads(beforeMedia, db);
 
     // Flush shared Next.js Data Cache tags after writes finish so every Vercel instance sees updates immediately
@@ -702,7 +740,9 @@ export async function PATCH(request: Request) {
   } catch (e) {
     console.error("Admin PATCH /api/admin/data error:", e);
     const msg =
-      e instanceof Error && (e.message.includes("20261224_08_editable_services.sql") || e.message.includes("20261224_10_tourism_page.sql") || e.message.includes("20261224_11_rent_a_car_page.sql") || e.message.includes("20261224_12_events_page.sql"))
+      e instanceof ConcurrentUpdateError
+        ? e.message
+        : e instanceof Error && (e.message.includes("20261224_08_editable_services.sql") || e.message.includes("20261224_10_tourism_page.sql") || e.message.includes("20261224_11_rent_a_car_page.sql") || e.message.includes("20261224_12_events_page.sql"))
         ? e.message
         : "Failed to save changes.";
     return NextResponse.json(

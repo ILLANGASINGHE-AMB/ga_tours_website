@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Eye, ImagePlus, Plus, Rocket, Trash2, Undo2 } from "lucide-react";
 import type {
   GalleryCategory,
@@ -58,12 +58,18 @@ export function ContentEditor({ orderPanel }: { orderPanel?: ReactNode }) {
   const [form, setForm] = useState<SiteContent | null>(null);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
+  const revisionRef = useRef(0);
   const [section, setSection] = useState<Section>("home");
   const [open, setOpen] = useState<string | null>(null);
 
   async function call(init?: RequestInit) {
-    const res = await fetch("/api/admin/site-content", { ...init, headers: { "Content-Type": "application/json" } });
-    const json = (await res.json()) as { siteContent?: SiteContentState; error?: string };
+    // Send the revision this editor started from, so the server can refuse to overwrite someone else's edit.
+    const res = await fetch("/api/admin/site-content", {
+      ...init,
+      headers: { "Content-Type": "application/json", "X-Base-Revision": String(revisionRef.current) },
+    });
+    const json = (await res.json()) as { siteContent?: SiteContentState; error?: string; revision?: number };
+    if (typeof json.revision === "number") revisionRef.current = json.revision;
     if (!res.ok || !json.siteContent) {
       notify("error", json.error || "Request failed.");
       return null;

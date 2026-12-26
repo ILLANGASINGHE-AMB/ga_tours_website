@@ -142,6 +142,53 @@ export async function kvSet(key: string, value: unknown): Promise<void> {
   safeRevalidateTag("site-data");
 }
 
+/* ---------- Versioned read + compare-and-set (Supabase) ---------- */
+
+export interface Versioned<T> {
+  value: T | null;
+  /** The row's updated_at exactly as stored; null if the row has none or does not exist. */
+  version: string | null;
+}
+
+/** Uncached read of a value together with its version, for a later kvCompareAndSet. */
+export async function kvGetVersioned<T>(key: string): Promise<Versioned<T>> {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/${TABLE}?key=eq.${encodeURIComponent(key)}&select=value,updated_at`,
+    { headers: supabaseHeaders(), cache: "no-store" }
+  );
+  if (!res.ok) throw new Error(`Database read failed (${res.status}).`);
+  const rows = (await res.json()) as { value: T; updated_at: string | null }[];
+  return { value: rows[0]?.value ?? null, version: rows[0]?.updated_at ?? null };
+}
+
+/**
+ * Write `value` only if nobody has written the row since `version` was read.
+ * Returns false when another request wrote first: re-read, re-apply the change and try again.
+ */
+export async function kvCompareAndSet(key: string, value: unknown, version: string | null): Promise<boolean> {
+  // The new version must differ from the old one even if both writes land in the same millisecond.
+  const prevMs = version ? Date.parse(version) : NaN;
+  const nextMs = Math.max(Date.now(), Number.isFinite(prevMs) ? prevMs + 1 : 0);
+  const versionFilter =
+    version === null ? "updated_at=is.null" : `updated_at=eq.${encodeURIComponent(version)}`;
+
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/${TABLE}?key=eq.${encodeURIComponent(key)}&${versionFilter}&select=key`,
+    {
+      method: "PATCH",
+      headers: supabaseHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
+      body: JSON.stringify({ value, updated_at: new Date(nextMs).toISOString() }),
+      cache: "no-store",
+    }
+  );
+  if (!res.ok) throw new Error(`Database write failed (${res.status}).`);
+  const rows = (await res.json()) as unknown[];
+  if (rows.length === 0) return false;
+  invalidateKvCache(key);
+  safeRevalidateTag("site-data");
+  return true;
+}
+
 /** Write only if the key does not exist yet (safe against two first-time visitors racing). */
 export async function kvInsertIfMissing(key: string, value: unknown): Promise<void> {
   invalidateKvCache(key);

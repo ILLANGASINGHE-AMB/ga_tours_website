@@ -279,6 +279,8 @@ export interface Database {
   rentalDocSettings?: RentalDocSettings;
   siteConfig: SiteConfigState;
   siteContent: SiteContentState;
+  /** Edit counter per admin section ("vehicles", "siteContent", ...). Detects two people editing the same thing. */
+  revisions?: Record<string, number>;
 }
 
 /* ---------- Site appearance config (draft / publish) ---------- */

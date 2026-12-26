@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { readDb, writeDb, addActivity } from "@/lib/store";
+import { addActivity, bumpRevision, updateDb } from "@/lib/store";
 import { sqlInsertFeedback } from "@/lib/sqlCatalog";
 import { generateId } from "@/lib/utils";
 import {
@@ -108,7 +108,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unknown service." }, { status: 400 });
     }
 
-    const db = await readDb();
     const item = {
       id: generateId("test"),
       customerName: body.customerName.trim(),
@@ -124,15 +123,18 @@ export async function POST(request: Request) {
     };
 
     await sqlInsertFeedback(item);
-    db.testimonials.unshift(item);
-    addActivity(
-      db,
-      "Public Visitor",
-      "Feedback Submitted",
-      item.customerName,
-      `Submitted a ${item.rating}-star review (pending admin moderation).`
-    );
-    await writeDb(db);
+    // Atomic save: a review arriving while an admin saves must not overwrite the admin's changes.
+    await updateDb((db) => {
+      db.testimonials.unshift(item);
+      bumpRevision(db, "testimonials"); // an admin editing reviews must reload before saving
+      addActivity(
+        db,
+        "Public Visitor",
+        "Feedback Submitted",
+        item.customerName,
+        `Submitted a ${item.rating}-star review (pending admin moderation).`
+      );
+    });
     revalidatePath("/feedback");
     revalidatePath("/");
 

@@ -3,7 +3,17 @@ import { revalidatePath } from "next/cache";
 import { draftMode } from "next/headers";
 import { ADMIN_RESPONSE_HEADERS, getAdminSession } from "@/lib/auth";
 import { checkRateLimit, clientIp, rateLimitHeaders } from "@/lib/rateLimit";
-import { addActivity, readDb, writeDb } from "@/lib/store";
+import {
+  BASE_REVISION_HEADER,
+  SECTION_CONFLICT_MESSAGE,
+  addActivity,
+  bumpRevision,
+  claimRevision,
+  parseBaseRevision,
+  readDb,
+  revisionOf,
+  updateDb,
+} from "@/lib/store";
 import { cleanupRemovedUploads, collectMediaNames } from "@/lib/media";
 import {
   mergeSqlDestinations,
@@ -21,6 +31,14 @@ import { PREVIEW_COOKIE } from "@/lib/siteConfig";
 import { siteContentSchema } from "@/lib/siteContent";
 
 export const dynamic = "force-dynamic";
+
+const REV_KEY = "siteContent";
+
+const conflict = () =>
+  NextResponse.json(
+    { error: SECTION_CONFLICT_MESSAGE, conflict: true },
+    { status: 409, headers: ADMIN_RESPONSE_HEADERS }
+  );
 
 const unauthorized = () =>
   NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: ADMIN_RESPONSE_HEADERS });
@@ -55,7 +73,7 @@ export async function GET(request: Request) {
     db.siteContent.published.home.exploreViewAllLabel = sqlExplore.viewAllLabel;
   }
   return NextResponse.json(
-    { siteContent: db.siteContent },
+    { siteContent: db.siteContent, revision: revisionOf(db, REV_KEY) },
     { headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(limit) } }
   );
 }
@@ -84,14 +102,23 @@ export async function PUT(request: Request) {
     );
   }
 
-  const db = await readDb();
-  const beforeMedia = collectMediaNames(db);
-  db.siteContent.draft = parsed.data as typeof db.siteContent.published;
-  addActivity(db, session.name, "Draft Saved", "Site Content", "Saved unpublished page-content draft.");
-  await writeDb(db);
+  const base = parseBaseRevision(request.headers.get(BASE_REVISION_HEADER));
+  const saved = await updateDb((db, tx) => {
+    if (base !== null && revisionOf(db, REV_KEY) !== base) {
+      tx.noWrite();
+      return null;
+    }
+    const beforeMedia = collectMediaNames(db);
+    db.siteContent.draft = parsed.data as typeof db.siteContent.published;
+    bumpRevision(db, REV_KEY);
+    addActivity(db, session.name, "Draft Saved", "Site Content", "Saved unpublished page-content draft.");
+    return { db, beforeMedia };
+  });
+  if (!saved) return conflict();
+  const { db, beforeMedia } = saved;
   await cleanupRemovedUploads(beforeMedia, db);
   return NextResponse.json(
-    { siteContent: db.siteContent },
+    { siteContent: db.siteContent, revision: revisionOf(db, REV_KEY) },
     { headers: { ...ADMIN_RESPONSE_HEADERS, ...rateLimitHeaders(limit) } }
   );
 }
@@ -112,68 +139,89 @@ export async function POST(request: Request) {
   }
 
   const { action } = (await request.json().catch(() => ({}))) as { action?: string };
-  const db = await readDb();
-  const beforeMedia = collectMediaNames(db);
-  const state = db.siteContent;
 
-  switch (action) {
-    case "publish":
-      if (!state.draft) return NextResponse.json({ error: "No draft to publish." }, { status: 400, headers: ADMIN_RESPONSE_HEADERS });
+  if (action === "preview-on" || action === "preview-off") {
+    const dm = await draftMode();
+    if (action === "preview-on") dm.enable();
+    else dm.disable();
+    const db = await readDb();
+    const res = NextResponse.json(
+      { siteContent: db.siteContent, revision: revisionOf(db, REV_KEY) },
+      { headers: ADMIN_RESPONSE_HEADERS }
+    );
+    res.cookies.set(PREVIEW_COOKIE, action === "preview-on" ? "1" : "", {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: action === "preview-on" ? 60 * 60 * 8 : 0,
+    });
+    return res;
+  }
+  if (action !== "publish" && action !== "discard" && action !== "rollback") {
+    return NextResponse.json({ error: "Unknown action." }, { status: 400, headers: ADMIN_RESPONSE_HEADERS });
+  }
+
+  // Claim first so a publish/rollback never acts on a draft this admin has not seen, and is refused
+  // before any SQL table is written.
+  if (!(await claimRevision(REV_KEY, parseBaseRevision(request.headers.get(BASE_REVISION_HEADER))))) {
+    return conflict();
+  }
+
+  // Atomic: decisions are made on the latest saved state. The SQL syncs below replace each table with
+  // the given state, so if this runs again after a conflict, the tables end up matching the saved data.
+  const outcome = await updateDb(async (db, tx) => {
+    const beforeMedia = collectMediaNames(db);
+    const state = db.siteContent;
+    if (action === "discard") {
+      state.draft = null;
+      addActivity(db, session.name, "Draft Discarded", "Site Content", "Discarded unpublished page-content draft.");
+      return { db, beforeMedia } as const;
+    }
+    if (action === "publish") {
+      if (!state.draft) {
+        tx.noWrite();
+        return { error: "No draft to publish." } as const;
+      }
       state.previous = state.published;
       state.published = state.draft;
       state.draft = null;
-      state.publishedAt = new Date().toISOString();
-      db.services = state.published.services;
-      await Promise.all([
-        sqlSyncServices(state.published.services),
-        sqlSyncDestinations(state.published.destinations),
-        sqlSaveExploreSection({
-          heading: state.published.home.exploreHeading,
-          viewAllLabel: state.published.home.exploreViewAllLabel,
-        }),
-        sqlSaveAboutSection(state.published.aboutPage),
-      ]);
-      addActivity(db, session.name, "Published", "Site Content", "Published page-content changes live.");
-      break;
-    case "discard":
-      state.draft = null;
-      addActivity(db, session.name, "Draft Discarded", "Site Content", "Discarded unpublished page-content draft.");
-      break;
-    case "rollback":
-      if (!state.previous) return NextResponse.json({ error: "No previous version." }, { status: 400, headers: ADMIN_RESPONSE_HEADERS });
+    } else {
+      if (!state.previous) {
+        tx.noWrite();
+        return { error: "No previous version." } as const;
+      }
       [state.published, state.previous] = [state.previous, state.published];
-      state.publishedAt = new Date().toISOString();
-      db.services = state.published.services;
-      await Promise.all([
-        sqlSyncServices(state.published.services),
-        sqlSyncDestinations(state.published.destinations),
-        sqlSaveExploreSection({
-          heading: state.published.home.exploreHeading,
-          viewAllLabel: state.published.home.exploreViewAllLabel,
-        }),
-        sqlSaveAboutSection(state.published.aboutPage),
-      ]);
-      addActivity(db, session.name, "Rolled Back", "Site Content", "Restored previous published page content.");
-      break;
-    case "preview-on":
-    case "preview-off": {
-      const dm = await draftMode();
-      if (action === "preview-on") dm.enable();
-      else dm.disable();
-      const res = NextResponse.json({ siteContent: state }, { headers: ADMIN_RESPONSE_HEADERS });
-      res.cookies.set(PREVIEW_COOKIE, action === "preview-on" ? "1" : "", {
-        httpOnly: true,
-        sameSite: "strict",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
-        maxAge: action === "preview-on" ? 60 * 60 * 8 : 0,
-      });
-      return res;
     }
-    default:
-      return NextResponse.json({ error: "Unknown action." }, { status: 400, headers: ADMIN_RESPONSE_HEADERS });
+    state.publishedAt = new Date().toISOString();
+    db.services = state.published.services;
+    // The main admin sections that share this data must reload before their next save.
+    bumpRevision(db, "services", "destinations", "exploreSection", "aboutSection");
+    await Promise.all([
+      sqlSyncServices(state.published.services),
+      sqlSyncDestinations(state.published.destinations),
+      sqlSaveExploreSection({
+        heading: state.published.home.exploreHeading,
+        viewAllLabel: state.published.home.exploreViewAllLabel,
+      }),
+      sqlSaveAboutSection(state.published.aboutPage),
+    ]);
+    if (action === "publish") {
+      addActivity(db, session.name, "Published", "Site Content", "Published page-content changes live.");
+    } else {
+      addActivity(db, session.name, "Rolled Back", "Site Content", "Restored previous published page content.");
+    }
+    return { db, beforeMedia } as const;
+  });
+  if ("error" in outcome) {
+    const current = await readDb();
+    return NextResponse.json(
+      { error: outcome.error, revision: revisionOf(current, REV_KEY) },
+      { status: 400, headers: ADMIN_RESPONSE_HEADERS }
+    );
   }
-  await writeDb(db);
+  const { db, beforeMedia } = outcome;
+  const state = db.siteContent;
   await cleanupRemovedUploads(beforeMedia, db);
   revalidatePath("/", "layout");
   revalidatePath("/destinations");
@@ -184,5 +232,8 @@ export async function POST(request: Request) {
   revalidatePath("/tourism");
   revalidatePath("/about");
   revalidatePath("/sitemap.xml");
-  return NextResponse.json({ siteContent: state }, { headers: ADMIN_RESPONSE_HEADERS });
+  return NextResponse.json(
+    { siteContent: state, revision: revisionOf(db, REV_KEY) },
+    { headers: ADMIN_RESPONSE_HEADERS }
+  );
 }
