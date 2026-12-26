@@ -157,7 +157,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className={fontVars} suppressHydrationWarning>
       <head>
-        <style dangerouslySetInnerHTML={{ __html: themeCss(config) + `:root{--ga-cloud-bank:url(${JSON.stringify(cloud)})}` }} />
+        <style dangerouslySetInnerHTML={{ __html: themeCss(config) + `:root{--ga-cloud-bank:url(${JSON.stringify(cloud).replace(/</g, "\\3c ")})}` }} />
         {config.splash.enabled && (
           <script
             dangerouslySetInnerHTML={{

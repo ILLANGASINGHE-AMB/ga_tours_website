@@ -53,7 +53,9 @@ export const assetPath = z
   .string()
   .min(1)
   .max(500)
-  .refine((v) => (v.startsWith("/") && !v.startsWith("//")) || v.startsWith("https://"), "Must start with / or https://");
+  .refine((v) => (v.startsWith("/") && !v.startsWith("//")) || v.startsWith("https://"), "Must start with / or https://")
+  // Image addresses never need these; rejecting them stops a value from breaking out of HTML/CSS contexts.
+  .refine((v) => !/[<>"'`\\\s]/.test(v), "Image address contains characters that are not allowed.");
 const text = (max: number) => z.string().trim().max(max);
 
 export const siteConfigSchema = z.object({

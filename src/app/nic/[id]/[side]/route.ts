@@ -86,7 +86,9 @@ export async function GET(
     );
   }
 
-  const filename = `NIC-${side === "front" ? "Front" : "Back"}-${record.reference || record.id}.${file.ext}`;
+  // The reference comes from the public booking form: keep only safe characters for the header.
+  const safeRef = (record.reference || record.id).replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 48) || "NIC";
+  const filename = `NIC-${side === "front" ? "Front" : "Back"}-${safeRef}.${file.ext}`;
 
   return new NextResponse(new Uint8Array(file.data), {
     headers: {
