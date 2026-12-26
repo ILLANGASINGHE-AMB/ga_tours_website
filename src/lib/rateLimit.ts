@@ -208,6 +208,42 @@ async function pgDeleteFailure(key: string): Promise<boolean> {
   }
 }
 
+let atomicFailureFnAvailable: boolean | null = null;
+
+/**
+ * Count a failure in one locked database statement (Supabase function from migration 16), so
+ * simultaneous attempts are all counted. Returns null if the function is not available.
+ */
+async function pgRecordFailureAtomic(key: string, max: number): Promise<number | null> {
+  if (!USE_SUPABASE || atomicFailureFnAvailable === false) return null;
+  try {
+    const res = await fetch(`${supabaseUrl()}/rest/v1/rpc/rl_record_failure`, {
+      method: "POST",
+      headers: supabaseHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        p_key: key,
+        p_max: max,
+        p_window_seconds: FAILURE_WINDOW_MS / 1000,
+        p_base_lock_seconds: BASE_LOCKOUT_MS / 1000,
+        p_escalated_lock_seconds: ESCALATED_LOCKOUT_MS / 1000,
+      }),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      if (res.status === 404 || txt.includes("PGRST202")) atomicFailureFnAvailable = false;
+      return null;
+    }
+    const rows = (await res.json()) as { out_count: number }[];
+    const count = rows[0]?.out_count;
+    if (typeof count !== "number") return null;
+    atomicFailureFnAvailable = true;
+    return count;
+  } catch {
+    return null;
+  }
+}
+
 /** Seconds the caller must wait, or 0 if allowed. */
 export async function retryAfter(scope: string, id: string): Promise<number> {
   const key = keyFor(scope, id);
@@ -223,6 +259,10 @@ export async function retryAfter(scope: string, id: string): Promise<number> {
  */
 export async function recordFailure(scope: string, id: string, max: number): Promise<number> {
   const key = keyFor(scope, id);
+  const atomic = await pgRecordFailureAtomic(key, max);
+  if (atomic !== null) return atomic;
+
+  // Fallback (migration 16 not run yet, or no Supabase): read, add 1, write back.
   const now = Date.now();
   const pgEntry = await pgGetFailure(key);
   let e = pgEntry === "unavailable" ? await kvGet<FailureEntry>(key) : pgEntry;
